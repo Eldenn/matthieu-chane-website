@@ -371,6 +371,7 @@ A glitch is a **misregistration**: one pass of the print slips and snaps back. I
 - Next event: random delay, uniform between 5s and 11s after the end of the previous one. **Hard floor: 3000ms between the starts of two events**, enforced in code regardless of the random draw.
 - Choice: slip cyan 35%, slip magenta 25%, tear 40%.
 - Never runs when: paused, reduced motion, `document.hidden`, no candidate visible.
+- Test hook: while an event runs, its streak block carries `data-glitch="slip"` or `"tear"`, and each event starts with a `CustomEvent('mc:glitch')` on `document` (`detail`: `kind`, `target` class, `duration`, `keyframe`).
 
 ### Flash budget (WCAG 2.3.1, three flashes)
 

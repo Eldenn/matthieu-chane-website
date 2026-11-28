@@ -209,10 +209,24 @@ export function startMotionRuntime(): () => void {
       return
     }
     lastStart = performance.now()
+    const kind = target.classList.contains('streaks__tear') ? 'tear' : 'slip'
+    // Test hook (motion.md §8): the block carries data-glitch while the event runs, and
+    // document receives an "mc:glitch" event at its start.
+    block.dataset.glitch = kind
+    document.dispatchEvent(
+      new CustomEvent('mc:glitch', {
+        detail: { kind, target: target.className, duration, keyframe },
+      }),
+    )
     // Two identical keyframes and no fill: the offset appears at once, holds, and is removed at
     // once (a stepped change, one flash at most).
-    running = target.animate([keyframe, keyframe], { duration })
-    running.onfinish = () => {
+    const animation = target.animate([keyframe, keyframe], { duration })
+    running = animation
+    animation.oncancel = () => {
+      delete block.dataset.glitch
+    }
+    animation.onfinish = () => {
+      delete block.dataset.glitch
       running = undefined
       schedule(between(5000, 11000))
     }
