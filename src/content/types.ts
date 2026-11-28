@@ -44,8 +44,6 @@ export interface SocialLink {
 export interface SiteContent {
   /** `<html lang>`. */
   lang: string
-  /** Text appended to the name of every link that opens a new tab, e.g. "(nouvel onglet)". */
-  newTab: string
   meta: {
     title: string
     description: string
