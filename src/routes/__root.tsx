@@ -24,20 +24,14 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
-      // The h2 font, latin subset (the hero name is an SVG and needs no font), and the LCP image.
+      // The h2 font, latin subset (the hero name is an SVG and needs no font). The LCP image is
+      // preloaded by React itself, from the fetchPriority="high" of the hero <img>.
       {
         rel: 'preload',
         href: bigShoulders900,
         as: 'font',
         type: 'font/woff2',
         crossOrigin: 'anonymous',
-      },
-      {
-        rel: 'preload',
-        href: '/brand/logotype-empile-nuit-ombre-cyan.svg',
-        as: 'image',
-        type: 'image/svg+xml',
-        fetchPriority: 'high',
       },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
