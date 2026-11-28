@@ -9,7 +9,10 @@ import { writeFileSync } from 'node:fs'
 const git = (...args) =>
   execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
 
-/** The last release tag, or (before the first one) the commit before Changesets was set up. */
+/**
+ * The last release tag, or (before the first one) the commit before Changesets was set up.
+ * Null when there is no such commit (Changesets came with the root commit): the whole history.
+ */
 function baseRef() {
   try {
     return git('describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'HEAD')
@@ -18,7 +21,12 @@ function baseRef() {
       .split('\n')
       .filter(Boolean)
       .at(-1)
-    return added ? `${added}^` : null
+    if (!added) return null
+    try {
+      return git('rev-parse', '--verify', '-q', `${added}^`)
+    } catch {
+      return null
+    }
   }
 }
 
