@@ -5,8 +5,8 @@
    - Hidden "from" states only exist inside these gates: without support, the content is in place.
    - html[data-motion='paused'] (the pause control) removes every continuous, load and
      scroll-driven animation: elements return to their resting state, not frozen mid-frame.
-   - Continuous effects also need html[data-js]: without scripts there is no pause control, so
-     nothing loops.
+   - Continuous effects also need html[data-motion-ready], set by the hydrated motion runtime:
+     until it runs there is no working pause control, so nothing loops.
    - transform and opacity first; the bounded exceptions are named next to their rule. */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -92,7 +92,7 @@
   }
 
   /* ---- Continuous effects (C1 to C4, C6) -------------------------------------------------- */
-  html[data-js]:not([data-motion='paused']) {
+  html[data-motion-ready]:not([data-motion='paused']) {
     /* C1 Paper feed: the three bar layers drift one period together, under the still mask */
     & .streaks__feed {
       animation: feed 9s linear infinite;

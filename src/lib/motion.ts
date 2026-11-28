@@ -12,11 +12,13 @@ const STORAGE_KEY = 'mc-motion'
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
 
 /**
- * Runs in <head> before the first paint: marks that scripts run (the pause controls only show
- * then) and restores a stored pause, so a paused visitor never sees one frame of motion.
- * Keep in sync with STORAGE_KEY. A Content Security Policy would need this script's hash.
+ * Runs in <head> before the first paint: restores a stored pause, so a paused visitor never sees
+ * one frame of motion. It does not open the motion gate: that is data-motion-ready, set by the
+ * hydrated runtime (startMotionRuntime), so a page whose bundle never runs has no loop and no
+ * dead pause control. Keep in sync with STORAGE_KEY. A Content Security Policy would need this
+ * script's hash.
  */
-export const motionHeadScript = `(function(){var d=document.documentElement;d.setAttribute('data-js','');try{if(localStorage.getItem('${STORAGE_KEY}')==='paused')d.setAttribute('data-motion','paused')}catch(e){}})()`
+export const motionHeadScript = `(function(){try{if(localStorage.getItem('${STORAGE_KEY}')==='paused')document.documentElement.setAttribute('data-motion','paused')}catch(e){}})()`
 
 // --- Pause state -------------------------------------------------------------------------------
 
@@ -90,13 +92,19 @@ function pick<T>(values: readonly T[]): T {
 const between = (min: number, max: number) => min + Math.random() * (max - min)
 
 /**
- * Starts the in-view flags, the glitch scheduler and the end of the load sequence.
- * Call once on the client; returns the cleanup.
+ * Starts the in-view flags, the glitch scheduler and the end of the load sequence, and opens the
+ * gate of the continuous effects and of the pause controls (data-motion-ready on <html>).
+ * Call once on the client, after hydration; returns the cleanup, which closes the gate again.
  */
 export function startMotionRuntime(): () => void {
   const root = document.documentElement
   const reduced = window.matchMedia(REDUCED_QUERY)
   const cleanups: (() => void)[] = []
+
+  root.dataset.motionReady = ''
+  cleanups.push(() => {
+    delete root.dataset.motionReady
+  })
 
   // The load sequence plays once: after it, pausing and resuming must not replay it.
   const introTimer = window.setTimeout(
