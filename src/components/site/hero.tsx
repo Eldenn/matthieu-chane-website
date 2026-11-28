@@ -1,12 +1,12 @@
 import { HudClock } from '@/components/site/hud-clock'
+import { HudSegments } from '@/components/site/hud-segments'
 import { Streaks } from '@/components/site/streaks'
-import { buildSegments, hudSeparator } from '@/lib/build-info'
+import { buildSegments } from '@/lib/build-info'
 import { useContent } from '@/lib/i18n'
 
 /** The Signal-mode hero: role line, the logotype as the h1, tagline, one CTA, the live HUD. */
 export function Hero() {
   const { hero, hud } = useContent()
-  const segments = buildSegments(hud)
   return (
     <section className="hero" id="top">
       <div className="hero__inner">
@@ -37,13 +37,10 @@ export function Hero() {
               <span className="caret" aria-hidden="true" />
             </p>
             <p>
-              {segments.map((segment) => (
-                <span key={segment}>
-                  {segment}
-                  {hudSeparator(hud.separatorSignal)}
-                </span>
-              ))}
-              <HudClock />
+              <HudSegments
+                segments={[...buildSegments(hud), <HudClock key="clock" />]}
+                separator={hud.separatorSignal}
+              />
             </p>
           </div>
         </div>
