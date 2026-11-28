@@ -6,9 +6,6 @@ import { openHome } from './support/home'
 
 for (const width of [1280, 400]) {
   test(`the header does not shift at hydration (${width} px)`, async ({ page }) => {
-    // Known defect QA-HOME-02 (docs/test-plans/home.md): at 1280 px the nav links jump about 208 px
-    // left when the pause control appears after hydration. Remove test.fail() once fixed.
-    test.fail(width === 1280, 'QA-HOME-02')
     await page.setViewportSize({ width, height: 800 })
     await page.addInitScript(() => {
       const shifts: { value: number; nodes: string[] }[] = []
