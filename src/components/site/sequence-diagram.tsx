@@ -92,9 +92,9 @@ export function SequenceDiagram() {
         {/* The owner's three decisions */}
         {[acceptLabel, refuseLabel, cancelLabel].map((label, index) => {
           const y = DECISION_Y[index] ?? 0
-          const role = ['accept', 'refuse', 'cancel'][index]
+          const decision = ['accept', 'refuse', 'cancel'][index]
           return (
-            <g key={label} className={`diagram__decision diagram__decision--${role}`}>
+            <g key={label} className={`diagram__decision diagram__decision--${decision}`}>
               <rect className="diagram__decision-fill" x={258} y={y} width={84} height={28} />
               <rect
                 className="diagram__outline draw draw--decision"

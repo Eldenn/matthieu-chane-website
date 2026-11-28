@@ -9,14 +9,11 @@ export interface Phrase {
   lang?: string
 }
 
-/** Marks a value Matthieu still has to provide. Never rendered: the element is left out instead. */
+/**
+ * Marks a value Matthieu still has to provide. Any string field may hold it; isProvided()
+ * (src/lib/i18n.tsx) filters it out, so it is never rendered: the element is left out instead.
+ */
 export const TO_COMPLETE = '[à compléter]'
-export type ToComplete = typeof TO_COMPLETE
-
-export interface ExternalLinkText {
-  label: string
-  href: string
-}
 
 export interface CareerEntry {
   /** Displayed dates, e.g. "Avr. 2024 — aujourd'hui". */
@@ -49,10 +46,11 @@ export interface SiteContent {
     description: string
     ogType: string
     ogLocale: string
-    ogUrl: string | ToComplete
-    ogImage: string | ToComplete
-    ogImageAlt: string | ToComplete
-    canonical: string | ToComplete
+    /** The values below may be TO_COMPLETE until the site has a URL and a share image. */
+    ogUrl: string
+    ogImage: string
+    ogImageAlt: string
+    canonical: string
     twitterCard: string
     twitterCreator: string
   }
@@ -136,6 +134,7 @@ export interface SiteContent {
     copyright: (year: string) => string
     tagline: Phrase
     source: { label: string; linkText: string; href: string }
-    legal: string | ToComplete
+    /** May be TO_COMPLETE: the legal notice is Matthieu's call. */
+    legal: string
   }
 }
