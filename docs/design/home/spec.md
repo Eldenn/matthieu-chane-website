@@ -48,15 +48,15 @@ Rule of the page: one mode per screen (§6). The hero is Signal, everything belo
 
 ### 2.1 Motif budget (max two motifs per section besides the logotype, §7, §13.10)
 
-| Section | Motif 1 | Motif 2 | Logo | Not used here, on purpose |
-| --- | --- | --- | --- | --- |
-| Nav | none | none | `monogramme-signal.svg` | HUD, streaks |
-| Hero (Signal) | Streaks on yellow (§7.2) | HUD labels (§7.5) | `logotype-empile-nuit-ombre-cyan.svg` (carries the cyan shadow, §7.4, as part of the logo file) | Cut corner: the hero CTA is the outline button, which has no cut corner |
-| Career | HUD labels | none | none | Cards |
-| Pillars | Cut corner (cards) | HUD labels | none | Streaks |
-| Featured project | Cut corner (panel, primary button) | HUD labels | none | Streaks, rule |
-| Contact | Streaks on petrol (§7.3) | Magenta rule (§7.6) | none | HUD eyebrow: the section title has no HUD label |
-| Footer | HUD labels | none | `logotype-horizontal-petrole.svg` | |
+| Section          | Motif 1                            | Motif 2             | Logo                                                                                            | Not used here, on purpose                                               |
+| ---------------- | ---------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Nav              | none                               | none                | `monogramme-signal.svg`                                                                         | HUD, streaks                                                            |
+| Hero (Signal)    | Streaks on yellow (§7.2)           | HUD labels (§7.5)   | `logotype-empile-nuit-ombre-cyan.svg` (carries the cyan shadow, §7.4, as part of the logo file) | Cut corner: the hero CTA is the outline button, which has no cut corner |
+| Career           | HUD labels                         | none                | none                                                                                            | Cards                                                                   |
+| Pillars          | Cut corner (cards)                 | HUD labels          | none                                                                                            | Streaks                                                                 |
+| Featured project | Cut corner (panel, primary button) | HUD labels          | none                                                                                            | Streaks, rule                                                           |
+| Contact          | Streaks on petrol (§7.3)           | Magenta rule (§7.6) | none                                                                                            | HUD eyebrow: the section title has no HUD label                         |
+| Footer           | HUD labels                         | none                | `logotype-horizontal-petrole.svg`                                                               |                                                                         |
 
 The magenta rule appears **once on the page**, in Contact. No other glow anywhere.
 
@@ -81,7 +81,7 @@ The magenta rule appears **once on the page**, in Contact. No other glow anywher
 
 Structure (top to bottom, all left-aligned):
 
-1. Role line, HUD on yellow: `LEAD TECH · SOFTWARE ENGINEER · AGENTIC AI` (`lang="en"`), JetBrains Mono 700, 12px, `--nuit`, separator ` · ` on yellow (§7.5).
+1. Role line, HUD on yellow: `LEAD TECH · SOFTWARE ENGINEER · AGENTIC AI` (`lang="en"`), JetBrains Mono 700, 12px, `--nuit`, separator `·` on yellow (§7.5).
 2. `h1` = the logotype file (see §3.2 for the accessible name).
 3. Tagline `Software with taste.` (`lang="en"`), Chakra Petch 600, `clamp(19px, 2.6vw, 26px)`, line-height 1.3, `--nuit`.
 4. Positioning sentence, Chakra Petch 400, 17 to 18px, `--nuit`, max 46ch.
@@ -108,7 +108,7 @@ Background `--petrole`.
   - for Lead Tech only: the responsibilities as a short list, 16px, `--platine`.
 - A 1px vertical line in `--petrole-trait` runs on the left of the log, each entry has an 8 × 8px square marker on it (outlined `--acier` 1px). The line and markers are decorative (`aria-hidden="true"`). Motion: `motion.md` S3.
 - "Ma façon de travailler": `h3` + an unordered list of the four principles, each in Chakra Petch 600, 17px, `--os`.
-- Facts list: `<dl>`, `dt` in HUD style 12px `--acier`, `dd` in Chakra Petch 16px `--os`. Stack values in JetBrains Mono 13px `--platine`, separated by ` / `.
+- Facts list: `<dl>`, `dt` in HUD style 12px `--acier`, `dd` in Chakra Petch 16px `--os`. Stack values in JetBrains Mono 13px `--platine`, separated by `/`.
 
 ### 2.6 Pillars (`#piliers`, Night)
 
@@ -152,7 +152,7 @@ Background `--nuit`, `position: relative; overflow: clip`.
 Background `--petrole`, `border-top: 1px solid var(--petrole-trait)`, `padding-block: 24px`.
 
 - Left: `logotype-horizontal-petrole.svg` at 24px high (about 167px wide, above the 120px threshold), `alt="Matthieu Chane"` (it is not a heading). Then `© <build year> Matthieu Chane`, Chakra Petch 15px `--platine`.
-- Then HUD lines (`--acier`, 12px): `SOFTWARE WITH TASTE` (§1: no full stop in a capital label), and the build line `VERSION x.y.z // COMMIT abc1234 // BUILD AAAA-MM-JJ` (on petrol the separator is ` // `).
+- Then HUD lines (`--acier`, 12px): `SOFTWARE WITH TASTE` (§1: no full stop in a capital label), and the build line `VERSION x.y.z // COMMIT abc1234 // BUILD AAAA-MM-JJ` (on petrol the separator is `//`).
 - Right (left on mobile, wraps under): the second pause control (same state as the nav one).
 - Source code link: see `copy.md` F-SRC (the repository is public).
 
@@ -164,13 +164,13 @@ Background `--petrole`, `border-top: 1px solid var(--petrole-trait)`, `padding-b
 
 Copy the files from the brand kit `assets/logos/` into `public/brand/` **byte for byte**. Do not run SVGO or any optimiser on them: it would alter the paths and strip the embedded C2PA manifest (`<metadata><c2pa:manifest>`). Never inline them to restyle paths; use `<img>`.
 
-| Place | File | Rendered size | Why |
-| --- | --- | --- | --- |
-| Nav, left | `monogramme-signal.svg` | 32 × 32px | Yellow block, nuit letters, on a dark band (§5 "Sur fond pétrole"). Monogram because the slot is under 120px wide. |
-| Hero `h1` | `logotype-empile-nuit-ombre-cyan.svg` (viewBox 766 × 410) | width `--logo-w` (§3.3), 232px at a 400px viewport, up to 720px | Signal background, large format, always above 48px high, so the cyan-shadow version applies (§5, §7.4). |
-| Footer | `logotype-horizontal-petrole.svg` (viewBox 1283 × 184) | 24px high, about 167px wide | One line where height is short, on petrol (§5). |
-| Favicon | `monogramme-signal.svg` (`<link rel="icon" type="image/svg+xml">`) | 16px and up | Minimum monogram size is 16px (§5). |
-| Apple touch icon | `assets/social/avatar-signal.png` resized to 180 × 180 (rasterising, no redrawing) | 180px | Existing avatar, Signal mode (§10). |
+| Place            | File                                                                               | Rendered size                                                   | Why                                                                                                                |
+| ---------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Nav, left        | `monogramme-signal.svg`                                                            | 32 × 32px                                                       | Yellow block, nuit letters, on a dark band (§5 "Sur fond pétrole"). Monogram because the slot is under 120px wide. |
+| Hero `h1`        | `logotype-empile-nuit-ombre-cyan.svg` (viewBox 766 × 410)                          | width `--logo-w` (§3.3), 232px at a 400px viewport, up to 720px | Signal background, large format, always above 48px high, so the cyan-shadow version applies (§5, §7.4).            |
+| Footer           | `logotype-horizontal-petrole.svg` (viewBox 1283 × 184)                             | 24px high, about 167px wide                                     | One line where height is short, on petrol (§5).                                                                    |
+| Favicon          | `monogramme-signal.svg` (`<link rel="icon" type="image/svg+xml">`)                 | 16px and up                                                     | Minimum monogram size is 16px (§5).                                                                                |
+| Apple touch icon | `assets/social/avatar-signal.png` resized to 180 × 180 (rasterising, no redrawing) | 180px                                                           | Existing avatar, Signal mode (§10).                                                                                |
 
 Not used on this page: `logotype-empile-nuit.svg` (fallback if the shadow version is ever refused), `logotype-empile-signal.svg`, `logotype-empile-os.svg`, `logotype-horizontal-nuit.svg`, `logotype-horizontal-os.svg`, `monogramme-inverse.svg`, `monogramme-platine.svg`.
 
@@ -180,10 +180,14 @@ Rule: wherever a logotype slot would be narrower than 120px, use the monogram in
 
 ```html
 <h1 class="hero__title">
-  <img src="/brand/logotype-empile-nuit-ombre-cyan.svg"
-       alt="Matthieu Chane"
-       width="766" height="410"
-       fetchpriority="high" decoding="async">
+  <img
+    src="/brand/logotype-empile-nuit-ombre-cyan.svg"
+    alt="Matthieu Chane"
+    width="766"
+    height="410"
+    fetchpriority="high"
+    decoding="async"
+  />
 </h1>
 ```
 
@@ -198,39 +202,47 @@ BRAND §5: clear space equal to the height of the letter M all around, "aucun te
 
 Measured on the files (path bounding boxes):
 
-| File | viewBox | M height | Built-in margin | Clear space to add outside the `<img>` box |
-| --- | --- | --- | --- | --- |
-| `logotype-empile-nuit-ombre-cyan.svg` | 766 × 410 | 160 units (≈ 0.209 × width) | 12 to 19 units | **0.2 × rendered width** on all four sides |
-| `logotype-horizontal-petrole.svg` | 1283 × 184 | 160 units (≈ 0.87 × height) | 10 to 20 units | **0.8 × rendered height** on all four sides |
-| `monogramme-signal.svg` | 512 × 512 | 264 units for the letters (≈ 0.52 × size) | the block is the full box | 0.5 × size (see the nav compromise in §2.3) |
+| File                                  | viewBox    | M height                                  | Built-in margin           | Clear space to add outside the `<img>` box  |
+| ------------------------------------- | ---------- | ----------------------------------------- | ------------------------- | ------------------------------------------- |
+| `logotype-empile-nuit-ombre-cyan.svg` | 766 × 410  | 160 units (≈ 0.209 × width)               | 12 to 19 units            | **0.2 × rendered width** on all four sides  |
+| `logotype-horizontal-petrole.svg`     | 1283 × 184 | 160 units (≈ 0.87 × height)               | 10 to 20 units            | **0.8 × rendered height** on all four sides |
+| `monogramme-signal.svg`               | 512 × 512  | 264 units for the letters (≈ 0.52 × size) | the block is the full box | 0.5 × size (see the nav compromise in §2.3) |
 
 The zone is a rectangle around the logo. An element stacked above or below with a vertical gap at least equal to the zone can share the logo's left edge: the HUD role line above the logo and the tagline below it are therefore left-aligned with it, separated by `gap: calc(var(--logo-w) * .2)`.
 
 Hero sizing (container query units, never `vw`, so a desktop scrollbar can never cause overflow):
 
 ```css
-.hero { container-type: inline-size; }
+.hero {
+  container-type: inline-size;
+}
 .hero__inner {
-  --logo-w: min(720px, 48cqi);            /* above 700px */
+  --logo-w: min(720px, 48cqi); /* above 700px */
   /* clear space to the viewport's left edge: */
-  padding-inline-start: max(16px, calc(var(--logo-w) * .2 - max(0px, (100cqi - 1080px) / 2)));
+  padding-inline-start: max(16px, calc(var(--logo-w) * 0.2 - max(0px, (100cqi - 1080px) / 2)));
 }
 @container (max-width: 700px) {
-  .hero__inner { --logo-w: 58cqi; }       /* streaks are 14% wide here */
+  .hero__inner {
+    --logo-w: 58cqi;
+  } /* streaks are 14% wide here */
 }
-.hero__title img { width: var(--logo-w); height: auto; display: block; }
+.hero__title img {
+  width: var(--logo-w);
+  height: auto;
+  display: block;
+}
 ```
 
 Check of the right side (logo + 0.4 × logo must end before the streaks):
 
-| Viewport | Logo | Logo zone ends at | Streaks start at |
-| --- | --- | --- | --- |
-| 400px | 232px | 46 + 232 + 46 = 324px | 344px |
-| 700px | 406px | 81 + 406 + 81 = 568px | 602px |
-| 1024px | 491px | 98 + 491 + 98 = 687px | 717px |
-| 1280px | 614px | 123 + 614 + 123 = 860px | 920px |
-| 1440px | 691px | 196 + 691 + 138 = 1025px | 1080px |
-| 1920px | 720px | 436 + 720 + 144 = 1300px | 1560px |
+| Viewport | Logo  | Logo zone ends at        | Streaks start at |
+| -------- | ----- | ------------------------ | ---------------- |
+| 400px    | 232px | 46 + 232 + 46 = 324px    | 344px            |
+| 700px    | 406px | 81 + 406 + 81 = 568px    | 602px            |
+| 1024px   | 491px | 98 + 491 + 98 = 687px    | 717px            |
+| 1280px   | 614px | 123 + 614 + 123 = 860px  | 920px            |
+| 1440px   | 691px | 196 + 691 + 138 = 1025px | 1080px           |
+| 1920px   | 720px | 436 + 720 + 144 = 1300px | 1560px           |
 
 (At 400px: 58cqi of 400px = 232px; zone 46px; content column gutter therefore 46px in the hero instead of 16px.) Verify these numbers in the browser at 400, 700, 1024, 1280, 1440 px.
 
@@ -249,18 +261,18 @@ All tokens live in a site stylesheet (for example `src/styles/site.css`), import
 ```css
 :root {
   /* Bright */
-  --signal:  #F7E600;
-  --cyan:    #19E3E6;
-  --magenta: #FF2E9E;
+  --signal: #f7e600;
+  --cyan: #19e3e6;
+  --magenta: #ff2e9e;
   /* Dark: petrol blues, never pure black */
-  --nuit:          #06121A;
-  --petrole:       #0B1A22;
-  --petrole-clair: #11262F;
-  --petrole-trait: #1E3945;
+  --nuit: #06121a;
+  --petrole: #0b1a22;
+  --petrole-clair: #11262f;
+  --petrole-trait: #1e3945;
   /* Light and metals */
-  --os:      #E9EEF0;
-  --platine: #C5CDD1;
-  --acier:   #7E96A3;
+  --os: #e9eef0;
+  --platine: #c5cdd1;
+  --acier: #7e96a3;
 }
 ```
 
@@ -274,26 +286,54 @@ Self-hosted with Fontsource (no Google Fonts request at runtime). Packages to ch
 
 ```css
 :root {
-  --font-display: "Big Shoulders Display", Impact, "Arial Narrow", sans-serif;
-  --font-text:    "Chakra Petch", "Segoe UI", system-ui, sans-serif;
-  --font-mono:    "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-display: 'Big Shoulders Display', Impact, 'Arial Narrow', sans-serif;
+  --font-text: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
   /* Type scale, BRAND §4 */
-  --type-hero:   clamp(64px, 17vw, 208px); /* text fallback only; the hero name is the logo SVG */
-  --type-h2:     clamp(38px, 7vw, 68px);   /* 900, uppercase, lh .92, --signal in Night */
-  --type-h3:     28px;                     /* 800, uppercase, lh 1 */
-  --type-lead:   clamp(19px, 2.6vw, 26px); /* Chakra Petch 600, lh 1.3: hero tagline, contact status (max 24px there) */
-  --type-body:   17px;                     /* 16 to 18px, lh 1.6 */
-  --type-small:  15px;                     /* card text; never under 15px for running text (§12) */
-  --type-hud:    12px;                     /* mono, uppercase, .14 to .16em */
-  --type-code:   13px;                     /* mono, lh 1.6; also dates and stack */
+  --type-hero: clamp(64px, 17vw, 208px); /* text fallback only; the hero name is the logo SVG */
+  --type-h2: clamp(38px, 7vw, 68px); /* 900, uppercase, lh .92, --signal in Night */
+  --type-h3: 28px; /* 800, uppercase, lh 1 */
+  --type-lead: clamp(
+    19px,
+    2.6vw,
+    26px
+  ); /* Chakra Petch 600, lh 1.3: hero tagline, contact status (max 24px there) */
+  --type-body: 17px; /* 16 to 18px, lh 1.6 */
+  --type-small: 15px; /* card text; never under 15px for running text (§12) */
+  --type-hud: 12px; /* mono, uppercase, .14 to .16em */
+  --type-code: 13px; /* mono, lh 1.6; also dates and stack */
 }
-h1, h2, h3 { text-transform: uppercase; font-style: normal; text-wrap: balance; }
-h2 { font: 900 var(--type-h2)/.92 var(--font-display); letter-spacing: -.01em; }
-h3 { font: 800 var(--type-h3)/1 var(--font-display); }
-body { font: 400 var(--type-body)/1.6 var(--font-text); color: var(--platine); background: var(--petrole); }
-.hud { font: 400 var(--type-hud)/1.4 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--acier); }
-.hero .hud { font-weight: 700; color: var(--nuit); letter-spacing: .14em; }
+h1,
+h2,
+h3 {
+  text-transform: uppercase;
+  font-style: normal;
+  text-wrap: balance;
+}
+h2 {
+  font: 900 var(--type-h2)/0.92 var(--font-display);
+  letter-spacing: -0.01em;
+}
+h3 {
+  font: 800 var(--type-h3)/1 var(--font-display);
+}
+body {
+  font: 400 var(--type-body)/1.6 var(--font-text);
+  color: var(--platine);
+  background: var(--petrole);
+}
+.hud {
+  font: 400 var(--type-hud)/1.4 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--acier);
+}
+.hero .hud {
+  font-weight: 700;
+  color: var(--nuit);
+  letter-spacing: 0.14em;
+}
 ```
 
 Body text left-aligned, never justified, never centred.
@@ -302,10 +342,19 @@ Body text left-aligned, never justified, never centred.
 
 ```css
 :root {
-  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
-  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-24: 96px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
   /* Coreloom steps that are not on the brand scale, pulled up to the next brand value */
-  --space-5: 24px; --space-10: 48px; --space-20: 96px;
+  --space-5: 24px;
+  --space-10: 48px;
+  --space-20: 96px;
   --section-pad: clamp(56px, 9vw, 104px); /* §9, explicit rule */
   --gutter: max(16px, env(safe-area-inset-left, 0px));
 }
@@ -317,12 +366,20 @@ Exceptions written explicitly in BRAND and kept: button padding 13px 22px (§8),
 
 ```css
 :root {
-  --cut:    polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); /* blocks, cards */
-  --cut-sm: polygon(0 0, 100% 0, 100% 70%, calc(100% - 11px) 100%, 0 100%);                 /* buttons, §8 */
+  --cut: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    0 100%
+  ); /* blocks, cards */
+  --cut-sm: polygon(0 0, 100% 0, 100% 70%, calc(100% - 11px) 100%, 0 100%); /* buttons, §8 */
   /* motion helpers, see motion.md: the cut at rest is 18px; S4 animates from 0 to 18px */
   --cut-at: 18px;
 }
-* { border-radius: 0; }      /* §8 */
+* {
+  border-radius: 0;
+} /* §8 */
 /* no box-shadow anywhere except the magenta rule */
 ```
 
@@ -332,25 +389,63 @@ Exceptions written explicitly in BRAND and kept: button padding 13px 22px (§8),
 
 ```css
 .btn {
-  position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 44px;
-  font: 700 13px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase;
-  padding: 13px 22px; text-decoration: none; border: 0; cursor: pointer; background: none;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 700 13px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 13px 22px;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  background: none;
   color: var(--btn-fg);
 }
 .btn::before {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: var(--btn-bg); clip-path: var(--cut-sm);
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-bg);
+  clip-path: var(--cut-sm);
   transition: background-color 160ms var(--ease-out);
 }
-.btn-primary            { --btn-bg: var(--signal); --btn-fg: var(--nuit); }   /* Night, the one primary of the page */
-.btn-primary:hover::before { --btn-bg: var(--os); }
-.btn-outline-on-signal  { --btn-fg: var(--nuit); box-shadow: inset 0 0 0 2px var(--nuit); } /* hero; no cut corner */
-.btn-outline-on-signal::before { --btn-bg: transparent; clip-path: none; }
-.btn-outline-on-signal:hover { --btn-fg: var(--signal); }
-.btn-outline-on-signal:hover::before { --btn-bg: var(--nuit); }
-.btn-secondary          { --btn-bg: var(--platine); --btn-fg: var(--nuit); }  /* not used on this page */
-.btn-ghost              { --btn-fg: var(--platine); box-shadow: inset 0 0 0 1px var(--acier); }
-.btn-ghost::before      { clip-path: none; --btn-bg: transparent; }
+.btn-primary {
+  --btn-bg: var(--signal);
+  --btn-fg: var(--nuit);
+} /* Night, the one primary of the page */
+.btn-primary:hover::before {
+  --btn-bg: var(--os);
+}
+.btn-outline-on-signal {
+  --btn-fg: var(--nuit);
+  box-shadow: inset 0 0 0 2px var(--nuit);
+} /* hero; no cut corner */
+.btn-outline-on-signal::before {
+  --btn-bg: transparent;
+  clip-path: none;
+}
+.btn-outline-on-signal:hover {
+  --btn-fg: var(--signal);
+}
+.btn-outline-on-signal:hover::before {
+  --btn-bg: var(--nuit);
+}
+.btn-secondary {
+  --btn-bg: var(--platine);
+  --btn-fg: var(--nuit);
+} /* not used on this page */
+.btn-ghost {
+  --btn-fg: var(--platine);
+  box-shadow: inset 0 0 0 1px var(--acier);
+}
+.btn-ghost::before {
+  clip-path: none;
+  --btn-bg: transparent;
+}
 ```
 
 The `inset` box-shadow of the outline buttons is a 1 to 2px border drawn inside, as in BRAND §8 and the layout model; it is not a drop shadow.
@@ -358,14 +453,38 @@ The `inset` box-shadow of the outline buttons is a 1 to 2px border drawn inside,
 **Card:**
 
 ```css
-.card { position: relative; isolation: isolate; padding: 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.card::before { content: ""; position: absolute; inset: 0; z-index: -1;
-  background: var(--petrole-clair); clip-path: var(--cut); }
+.card {
+  position: relative;
+  isolation: isolate;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--petrole-clair);
+  clip-path: var(--cut);
+}
 /* the 1px --petrole-trait border is drawn by a second layer so it follows the cut:
    ::after with the same clip-path, background --petrole-trait, and ::before inset by 1px */
-.card .label { font: 400 12px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--signal); }
-.card h3 { color: var(--os); }
-.card p  { color: var(--platine); font-size: 15px; }
+.card .label {
+  font: 400 12px var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+.card h3 {
+  color: var(--os);
+}
+.card p {
+  color: var(--platine);
+  font-size: 15px;
+}
 ```
 
 **Links:** in text `color: var(--cyan); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em`; hover and focus thickness 2px. In navigation: mono uppercase `--os`, hover `--signal`, no underline. No cyan link on yellow: in the hero, the only link is the outline button.
@@ -373,8 +492,13 @@ The `inset` box-shadow of the outline buttons is a 1 to 2px border drawn inside,
 **Focus:**
 
 ```css
-:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }           /* §8, everywhere in Night */
-.hero :focus-visible { outline-color: var(--nuit); }                               /* see §7 below */
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+} /* §8, everywhere in Night */
+.hero :focus-visible {
+  outline-color: var(--nuit);
+} /* see §7 below */
 ```
 
 Cyan on yellow is about 1.2:1, which fails the 3:1 required for a focus indicator (WCAG 1.4.11); on yellow the outline is `--nuit` (14.7:1), same width and offset. Never remove the outline.
@@ -388,7 +512,8 @@ Cyan on yellow is about 1.2:1, which fails the 3:1 required for a focus indicato
 `<html data-theme="dark">`. The site stylesheet redefines the Coreloom variables after the Coreloom files (unlayered, so they win), as the reference project does with its own accent file:
 
 ```css
-:root, [data-theme="dark"] {
+:root,
+[data-theme='dark'] {
   --bg-base: var(--nuit);
   --bg-1: var(--petrole);
   --surface-1: var(--petrole-clair);
@@ -411,18 +536,35 @@ Cyan on yellow is about 1.2:1, which fails the 3:1 required for a focus indicato
   --accent-subtle: var(--petrole-trait);
   --accent-ring: var(--cyan);
   /* status colours: the palette has no green and no red (§3) */
-  --success: var(--cyan);   --success-subtle: var(--petrole-trait);
-  --warning: var(--signal); --warning-subtle: var(--petrole-trait);
-  --danger: var(--magenta); --danger-subtle: var(--petrole-trait);
-  --info: var(--cyan);      --info-subtle: var(--petrole-trait);
+  --success: var(--cyan);
+  --success-subtle: var(--petrole-trait);
+  --warning: var(--signal);
+  --warning-subtle: var(--petrole-trait);
+  --danger: var(--magenta);
+  --danger-subtle: var(--petrole-trait);
+  --info: var(--cyan);
+  --info-subtle: var(--petrole-trait);
   --scrim: var(--nuit);
-  --chart-1: var(--signal); --chart-2: var(--cyan); --chart-3: var(--magenta);
-  --chart-4: var(--platine); --chart-5: var(--acier);
+  --chart-1: var(--signal);
+  --chart-2: var(--cyan);
+  --chart-3: var(--magenta);
+  --chart-4: var(--platine);
+  --chart-5: var(--acier);
   /* no shadows, no glows (§8, §3) */
-  --shadow-sm: none; --shadow-md: none; --shadow-lg: none; --shadow-xl: none;
-  --glow-accent: none; --hairline-top: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --glow-accent: none;
+  --hairline-top: none;
   /* no rounded corners (§8) */
-  --radius-xs: 0; --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --radius-xl: 0; --radius-2xl: 0; --radius-pill: 0;
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-pill: 0;
   /* fonts */
   --font-sans: var(--font-text);
   --font-heading: var(--font-display);
@@ -437,12 +579,12 @@ Note for the implementation: Coreloom's `theme.css` has a reduced-motion rule th
 
 ## 5. Responsive rules
 
-| Width | Changes |
-| --- | --- |
-| ≥ 960px | Career 7fr/5fr, pillars 5fr/4fr/3fr, project 6fr/5fr. |
-| 700 to 959px | All sections one column. Streaks `min(30%, 360px)` in hero, `min(24%, 280px)` in contact. |
-| < 700px | Streaks 14% wide (§9), hero `--logo-w: 58cqi`, contact padding-right `calc(14% + 16px)`, contact links one per row. |
-| < 600px | Nav on two rows (monogram + pause / links). |
+| Width             | Changes                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ≥ 960px           | Career 7fr/5fr, pillars 5fr/4fr/3fr, project 6fr/5fr.                                                                                                                                                                                                                                                                                                                   |
+| 700 to 959px      | All sections one column. Streaks `min(30%, 360px)` in hero, `min(24%, 280px)` in contact.                                                                                                                                                                                                                                                                               |
+| < 700px           | Streaks 14% wide (§9), hero `--logo-w: 58cqi`, contact padding-right `calc(14% + 16px)`, contact links one per row.                                                                                                                                                                                                                                                     |
+| < 600px           | Nav on two rows (monogram + pause / links).                                                                                                                                                                                                                                                                                                                             |
 | 400px (reference) | No horizontal scroll. Hero logo 232px wide, zone 46px. Every heading fits: the longest single word in an `h2` ("PARCOURS", "CROISEMENT", "CORELOOM") is under 300px at 38px Big Shoulders. Contact addresses wrap with `overflow-wrap: anywhere`. HUD build line wraps on `·` and `//` (separators are plain text with normal spaces, so lines break between segments). |
 
 Rules:
