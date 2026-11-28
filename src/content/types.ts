@@ -136,7 +136,7 @@ export interface SiteContent {
   footer: {
     logoAlt: string
     copyright: (year: string) => string
-    tagline: string
+    tagline: Phrase
     source: { label: string; linkText: string; href: string }
     legal: string | ToComplete
   }

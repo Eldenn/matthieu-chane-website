@@ -217,7 +217,7 @@ export const fr = frenchSpacing<SiteContent>({
   footer: {
     logoAlt: 'Matthieu Chane',
     copyright: (year) => `© ${year} Matthieu Chane`,
-    tagline: 'SOFTWARE WITH TASTE',
+    tagline: { text: 'SOFTWARE WITH TASTE', lang: 'en' },
     source: {
       label: 'Code source : ',
       linkText: 'github.com/Eldenn/matthieu-chane-website',
