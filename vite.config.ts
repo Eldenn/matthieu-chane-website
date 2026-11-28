@@ -10,16 +10,17 @@ import { defineConfig } from 'vite'
 /**
  * The short hash of the commit being built. `BUILD_COMMIT` wins (for a Docker build: the image's
  * build context has no `.git`); otherwise git is asked. Unknown means `null`: the page then leaves
- * the COMMIT segment out instead of showing a made-up value.
+ * the COMMIT segment out instead of showing a made-up value. A working tree with uncommitted or
+ * untracked changes is not that commit either, so it also gives `null`.
  */
 function buildCommit(): string | null {
   const fromEnv = process.env.BUILD_COMMIT?.trim()
   if (fromEnv) return /^[0-9a-f]{7,40}$/i.test(fromEnv) ? fromEnv.slice(0, 7).toLowerCase() : null
+  const git = (...args: string[]) =>
+    execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
   try {
-    const hash = execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim()
+    if (git('status', '--porcelain') !== '') return null
+    const hash = git('rev-parse', '--short=7', 'HEAD')
     return /^[0-9a-f]{7}$/.test(hash) ? hash : null
   } catch {
     return null
