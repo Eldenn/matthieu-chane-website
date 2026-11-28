@@ -176,14 +176,21 @@ html[data-motion='paused'] .motion-toggle__box {
   overflow: clip;
   contain: layout paint;
   pointer-events: none;
-  /* BRAND mask recipe; a mask only reads alpha, so the ink colour is just an opaque value */
-  mask-image: repeating-linear-gradient(
-    90deg,
-    var(--nuit) 0 15px,
-    rgb(from var(--nuit) r g b / 0.5) 15px 23px,
-    var(--nuit) 23px 52px,
-    rgb(from var(--nuit) r g b / 0.15) 52px 57px
-  );
+}
+/* BRAND mask recipe; a mask only reads alpha, so the ink colour is just an opaque value. Written
+   with relative colour syntax (no #000 / rgba(0,0,0) in the site's styles), hence the guard: a
+   browser without it keeps the streaks unmasked, i.e. without the two half-tone bands, instead of
+   dropping an invalid mask-image at computed-value time. */
+@supports (color: rgb(from red r g b / 0.5)) {
+  .streaks {
+    mask-image: repeating-linear-gradient(
+      90deg,
+      var(--nuit) 0 15px,
+      rgb(from var(--nuit) r g b / 0.5) 15px 23px,
+      var(--nuit) 23px 52px,
+      rgb(from var(--nuit) r g b / 0.15) 52px 57px
+    );
+  }
 }
 .streaks--night {
   --streak-ink: var(--signal);
