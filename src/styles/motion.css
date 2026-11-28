@@ -162,8 +162,12 @@
     .panel {
       view-timeline: --card block;
     }
+    /* The project panel is both a .panel (S4 corner cut and lift, on --card) and the diagram
+       (S5, on --diagram): one element, so it declares both names. */
     .diagram {
-      view-timeline: --diagram block;
+      view-timeline:
+        --card block,
+        --diagram block;
     }
 
     html:not([data-motion='paused']) {
