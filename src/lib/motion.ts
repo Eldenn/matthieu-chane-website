@@ -121,23 +121,26 @@ export function startMotionRuntime(): () => void {
   )
   cleanups.push(() => window.clearTimeout(introTimer))
 
-  // In-view flags. Streak blocks: data-inview="false" pauses their drift (CSS); the glitch
-  // scheduler only picks a block at least 20% visible. Diagram: its loop runs from 60% visible
-  // until it leaves the screen.
+  // In-view flags. Streak blocks and the magenta rule: data-inview="false" pauses their
+  // continuous motion (CSS); the glitch scheduler only picks a streak block at least 20% visible.
+  // Diagram: its loop runs from 60% visible until it leaves the screen.
   const visibleStreaks = new Set<HTMLElement>()
-  const streakObserver = new IntersectionObserver(
+  const inViewObserver = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         const block = entry.target as HTMLElement
         block.dataset.inview = String(entry.isIntersecting)
+        if (!block.classList.contains('streaks')) continue
         if (entry.intersectionRatio >= 0.2) visibleStreaks.add(block)
         else visibleStreaks.delete(block)
       }
     },
     { threshold: [0, 0.2] },
   )
-  document.querySelectorAll<HTMLElement>('.streaks').forEach((el) => streakObserver.observe(el))
-  cleanups.push(() => streakObserver.disconnect())
+  document
+    .querySelectorAll<HTMLElement>('.streaks, .rule')
+    .forEach((el) => inViewObserver.observe(el))
+  cleanups.push(() => inViewObserver.disconnect())
 
   const diagramObserver = new IntersectionObserver(
     (entries) => {

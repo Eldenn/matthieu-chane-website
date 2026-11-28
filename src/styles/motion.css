@@ -119,6 +119,9 @@
     & .rule__line {
       animation: carrier 4s ease-in-out infinite alternate;
     }
+    & .rule[data-inview='false'] .rule__line {
+      animation-play-state: paused;
+    }
     /* C6 Proposal loop, from 60% visible until the panel leaves (data-playing). Fill changes are
        stepped, twice per 8s, on a 84 × 28 box. */
     & [data-diagram][data-playing] {
