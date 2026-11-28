@@ -1,0 +1,9 @@
+{
+  "$comment": "Coreloom UI registry items this site uses. Update them with `pnpm dlx shadcn@latest add @coreloom/<name> --overwrite`, or from a local coreloom-ui checkout with `node scripts/sync-coreloom.mjs <path-to-coreloom-ui>`. Installed files are ours: review the diff after an update. `ignoredDependencies`: npm packages the items ask for that the site knowingly leaves out (the theme's own fonts: the site serves the three brand fonts instead, see src/styles/fonts.css).",
+  "items": ["theme", "button", "separator"],
+  "ignoredDependencies": [
+    "@fontsource-variable/geist",
+    "@fontsource-variable/space-grotesk",
+    "@fontsource-variable/jetbrains-mono"
+  ]
+}

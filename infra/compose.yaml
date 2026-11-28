@@ -1,0 +1,21 @@
+# The site's stack, for a local run only (the site is not deployed anywhere).
+# Use it with compose.local.yaml, which builds the image from the working copy:
+#   docker compose -f infra/compose.yaml -f infra/compose.local.yaml up --build   (or: mise run infra:up)
+name: matthieu-chane-website
+
+services:
+  web:
+    image: matthieu-chane-website:local
+    restart: unless-stopped
+    expose:
+      - '3000'
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/robots.txt').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

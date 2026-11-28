@@ -1,0 +1,12 @@
+# Local run of the production image, built from the working copy:
+#   docker compose -f infra/compose.yaml -f infra/compose.local.yaml up --build   (or: mise run infra:up)
+# http://localhost:3000
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    image: matthieu-chane-website:local
+    pull_policy: build
+    ports:
+      - '3000:3000'
