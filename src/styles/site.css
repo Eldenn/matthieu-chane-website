@@ -111,10 +111,13 @@ html[data-motion-ready] .motion-toggle {
   border: 1.5px solid var(--acier);
   background: transparent;
 }
-.motion-toggle[aria-pressed='true'] {
+/* The pressed look follows html[data-motion='paused'], which the head script sets before the
+   first paint for a stored pause: hydration then only syncs aria-pressed, and nothing changes on
+   screen (no transition plays although the visitor did nothing). */
+html[data-motion='paused'] .motion-toggle {
   color: var(--signal);
 }
-.motion-toggle[aria-pressed='true'] .motion-toggle__box {
+html[data-motion='paused'] .motion-toggle__box {
   border-color: var(--signal);
   background: var(--signal);
 }
