@@ -10,6 +10,10 @@ import { seo } from '@/lib/seo'
 import bigShoulders900 from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2?url'
 import appCss from '@/styles/globals.css?url'
 
+// The document's language and head come from the default locale. Where English plugs in: give the
+// route a locale (a `$lang` path segment, or the route context), then build `head()` from
+// seo(getContent(locale)), set <html lang> from the same content, and wrap the layout in
+// <ContentProvider locale={locale}>. The components already read everything through useContent().
 const content = getContent()
 const head = seo(content)
 
