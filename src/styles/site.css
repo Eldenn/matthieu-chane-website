@@ -82,13 +82,16 @@
   color: var(--signal);
 }
 
-/* Pause control (motion.md §6): only once the motion runtime has hydrated (data-motion-ready),
-   since before that it could not work; never under reduced motion (nothing moves). */
+/* Pause control (motion.md §6). Its space is always reserved, so its arrival does not move the
+   nav links (no layout shift). It stays invisible, hence neither focusable nor in the
+   accessibility tree, until the motion runtime has hydrated (data-motion-ready): before that it
+   could not work. Never shown under reduced motion (nothing moves). */
 .motion-toggle {
-  display: none;
+  display: inline-flex;
+  visibility: hidden;
 }
 html[data-motion-ready] .motion-toggle {
-  display: inline-flex;
+  visibility: visible;
 }
 .motion-toggle {
   align-items: center;
@@ -128,7 +131,7 @@ html[data-motion='paused'] .motion-toggle__box {
   border-inline-start: 1px solid var(--petrole-trait);
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-motion-ready] .motion-toggle {
+  .motion-toggle {
     display: none;
   }
 }
