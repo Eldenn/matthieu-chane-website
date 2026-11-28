@@ -52,17 +52,19 @@ export function useMotionPaused(): boolean {
   return React.useSyncExternalStore(subscribePaused, readPaused, () => false)
 }
 
+/** One MediaQueryList for the whole page (null on the server, where there is no window). */
+const reducedQuery = typeof window === 'undefined' ? null : window.matchMedia(REDUCED_QUERY)
+
 function subscribeReduced(listener: () => void) {
-  const query = window.matchMedia(REDUCED_QUERY)
-  query.addEventListener('change', listener)
-  return () => query.removeEventListener('change', listener)
+  reducedQuery?.addEventListener('change', listener)
+  return () => reducedQuery?.removeEventListener('change', listener)
 }
 
 /** Whether the visitor asked the system for reduced motion. */
 export function useReducedMotion(): boolean {
   return React.useSyncExternalStore(
     subscribeReduced,
-    () => window.matchMedia(REDUCED_QUERY).matches,
+    () => reducedQuery?.matches ?? false,
     () => false,
   )
 }
@@ -83,11 +85,15 @@ export function useMotionRunning(): boolean {
 const INTRO_END_MS = 1100
 const FIRST_GLITCH_MS = INTRO_END_MS + 2500
 const GLITCH_FLOOR_MS = 3000
-const CYAN_SLIPS = [-12, -8, -6, 6, 8, 12]
-const MAGENTA_SLIPS = [-6, -4, 4, 6]
+const CYAN_SLIPS = [-12, -8, -6, 6, 8, 12] as const
+const MAGENTA_SLIPS = [-6, -4, 4, 6] as const
+const TEAR_SHIFTS = [-10, 10] as const
 
-function pick<T>(values: readonly T[]): T {
-  return values[Math.floor(Math.random() * values.length)] as T
+/** A random element; only a list that may be empty can give `undefined`. */
+function pick<T>(values: readonly [T, ...T[]]): T
+function pick<T>(values: readonly T[]): T | undefined
+function pick<T>(values: readonly T[]): T | undefined {
+  return values[Math.floor(Math.random() * values.length)]
 }
 const between = (min: number, max: number) => min + Math.random() * (max - min)
 
@@ -98,7 +104,7 @@ const between = (min: number, max: number) => min + Math.random() * (max - min)
  */
 export function startMotionRuntime(): () => void {
   const root = document.documentElement
-  const reduced = window.matchMedia(REDUCED_QUERY)
+  const reduced = reducedQuery ?? window.matchMedia(REDUCED_QUERY)
   const cleanups: (() => void)[] = []
 
   root.dataset.motionReady = ''
@@ -175,12 +181,11 @@ export function startMotionRuntime(): () => void {
       schedule(GLITCH_FLOOR_MS - sinceLast)
       return
     }
-    const blocks = [...visibleStreaks]
-    if (blocks.length === 0) {
+    const block = pick([...visibleStreaks])
+    if (!block) {
       schedule(between(5000, 11000))
       return
     }
-    const block = pick(blocks)
     const roll = Math.random()
     let target: HTMLElement | null
     let keyframe: Keyframe
@@ -201,7 +206,7 @@ export function startMotionRuntime(): () => void {
         const top = between(10, 85 - height)
         target.style.clipPath = `inset(${top.toFixed(1)}% 0 ${(100 - top - height).toFixed(1)}% 0)`
       }
-      keyframe = { opacity: 1, transform: `translateX(${pick([-10, 10])}px)` }
+      keyframe = { opacity: 1, transform: `translateX(${pick(TEAR_SHIFTS)}px)` }
       duration = 110
     }
     if (!target) {
