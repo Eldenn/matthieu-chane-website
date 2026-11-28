@@ -169,19 +169,19 @@ Shows the principle of BRAND §1 ("l'IA propose, l'humain valide", diffs "à acc
 
 The yellow background, the layout and the text are in the first paint. Nothing on the yellow flashes in; the hero never fades from dark to yellow.
 
-| ID  | Element                  | From                                                                                               | To                         | Delay        | Duration                       | Easing                                                                         |
-| --- | ------------------------ | -------------------------------------------------------------------------------------------------- | -------------------------- | ------------ | ------------------------------ | ------------------------------------------------------------------------------ |
-| L1  | Streak layers            | bars `opacity 0`; magenta slip `translateX(28px)`, cyan slip `translateX(-20px)`, both `opacity 0` | recipe, in register        | 0ms          | opacity 160ms; transform 520ms | opacity `linear`; transform `--ease-register`                                  |
-| L2  | Role line HUD            | `clip-path: inset(0 100% 0 0)`                                                                     | `inset(0)`                 | 120ms        | 360ms                          | `steps(24, end)`: printed left to right like a print head, 24 steps over 360ms |
-| L3  | Logo `<img>` (whole)     | `opacity 0; translateY(24px)`                                                                      | `opacity 1; translateY(0)` | 200ms        | 560ms                          | `--ease-out`                                                                   |
-| L4  | Tagline, then sentence   | `opacity 0; translateY(12px)`                                                                      | rest                       | 520ms, 600ms | 320ms                          | `--ease-out`                                                                   |
-| L5  | CTA, then live HUD block | `opacity 0; translateY(8px)`                                                                       | rest                       | 760ms, 820ms | 320ms                          | `--ease-out`                                                                   |
+| ID  | Element                  | From                                                                                               | To                  | Delay        | Duration                       | Easing                                                                         |
+| --- | ------------------------ | -------------------------------------------------------------------------------------------------- | ------------------- | ------------ | ------------------------------ | ------------------------------------------------------------------------------ |
+| L1  | Streak layers            | bars `opacity 0`; magenta slip `translateX(28px)`, cyan slip `translateX(-20px)`, both `opacity 0` | recipe, in register | 0ms          | opacity 160ms; transform 520ms | opacity `linear`; transform `--ease-register`                                  |
+| L2  | Role line HUD            | `clip-path: inset(0 100% 0 0)`                                                                     | `inset(0)`          | 120ms        | 360ms                          | `steps(24, end)`: printed left to right like a print head, 24 steps over 360ms |
+| L3  | Logo `<img>` (whole)     | `translateY(24px)` (no opacity: LCP, see the note below)                                           | `translateY(0)`     | 200ms        | 560ms                          | `--ease-out`                                                                   |
+| L4  | Tagline, then sentence   | `opacity 0; translateY(12px)`                                                                      | rest                | 520ms, 600ms | 320ms                          | `--ease-out`                                                                   |
+| L5  | CTA, then live HUD block | `opacity 0; translateY(8px)`                                                                       | rest                | 760ms, 820ms | 320ms                          | `--ease-out`                                                                   |
 
 - L1 is the "registration": the coloured layers land on the dark bars, the way a second and third screen-print pass land on the first. C1 starts at 520ms.
 - L2 uses `clip-path` (a paint property) on a single 12px line for 360ms, once: negligible. The text is fully readable at the end and is never clipped again.
 - All load animations use `animation-fill-mode: both` inside the motion gate (§7), so without the gate the elements are simply visible.
 - If the stored preference is "paused" (§6), the load sequence is skipped: the hero appears in its final state.
-- LCP note: the logo starts at opacity 0 for 200ms; the expected LCP cost is about 0.3s on a fast connection. Acceptable for a portfolio; if measurement says otherwise, drop the opacity from L3 and keep the translate.
+- LCP note: measurement said otherwise (Lighthouse mobile LCP 2.7s with the logo at opacity 0 for 200ms, then fading in), so L3 has no opacity: the logo paints in the first frame and only settles by translate.
 
 ---
 

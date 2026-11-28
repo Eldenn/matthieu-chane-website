@@ -72,9 +72,9 @@
     & .hero__role {
       animation: print 360ms steps(24, end) 120ms both;
     }
-    /* L3 The logo, whole: opacity and translate only, never anything else */
+    /* L3 The logo, whole: translate only (it paints at first frame), never anything else */
     & .hero__title img {
-      animation: rise-24 560ms var(--ease-out) 200ms both;
+      animation: settle-24 560ms var(--ease-out) 200ms both;
     }
     /* L4, L5 */
     & .hero__tagline {
@@ -316,9 +316,10 @@
     clip-path: inset(0);
   }
 }
-@keyframes rise-24 {
+/* L3 has no opacity: the logo is the LCP element and must paint in the first frame
+   (motion.md §3, LCP note). */
+@keyframes settle-24 {
   from {
-    opacity: 0;
     transform: translateY(24px);
   }
 }
