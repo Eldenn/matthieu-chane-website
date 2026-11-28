@@ -1,0 +1,176 @@
+// Motion: reduced motion, the pause control (WCAG 2.2.2), the glitch scheduler and the flash
+// budget (WCAG 2.3.1). Oracle: document.getAnimations() and the recorded Element.animate calls.
+import { expect, test } from '@playwright/test'
+
+import {
+  listAnimations,
+  openHome,
+  pauseMotion,
+  readGlitches,
+  recordGlitches,
+  runningAnimations,
+  scrollThrough,
+} from './support/home'
+
+const STATIC_CLOCK = 'BORDEAUX · EUROPE/PARIS'
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  test('nothing moves at load, on scroll or over time, and the page is complete', async ({
+    page,
+  }) => {
+    await recordGlitches(page)
+    await openHome(page)
+    expect(await runningAnimations(page)).toEqual([])
+
+    await scrollThrough(page)
+    expect(await runningAnimations(page)).toEqual([])
+
+    // Over the first glitch slot (3.6 s) and beyond: still nothing.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await page.waitForTimeout(5_000)
+    expect(await runningAnimations(page)).toEqual([])
+    expect(await readGlitches(page)).toEqual([])
+
+    // Content in place: every revealed block and heading fully visible, unclipped.
+    const hidden = await page.evaluate(() =>
+      [...document.querySelectorAll('.reveal, .section-title, .card, h1 img, .hero__body > *')]
+        .filter((el) => {
+          const s = getComputedStyle(el)
+          return Number(s.opacity) < 1 || s.clipPath !== 'none' || s.transform !== 'none'
+        })
+        .map((el) => el.className),
+    )
+    expect(hidden).toEqual([])
+    await expect(page.locator('.hud-clock')).toHaveText(STATIC_CLOCK)
+  })
+
+  test('the pause control is hidden in both places', async ({ page }) => {
+    await openHome(page)
+    await expect(page.locator('.motion-toggle--nav')).toBeHidden()
+    await expect(page.locator('.motion-toggle--footer')).toBeHidden()
+  })
+})
+
+test.describe('pause control', () => {
+  test('stops every continuous animation, announces the state on both instances, persists', async ({
+    page,
+  }) => {
+    await recordGlitches(page)
+    await openHome(page)
+    // Precondition: continuous animations run by default.
+    const infiniteBefore = (await runningAnimations(page)).filter((a) => a.iterations === -1)
+    expect(infiniteBefore.length).toBeGreaterThan(0)
+    await expect(page.locator('.hud-clock')).toHaveText(/^BORDEAUX\s\d{2}:\d{2}$/)
+
+    await pauseMotion(page)
+    for (const toggle of await page.locator('.motion-toggle').all()) {
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    }
+    expect(await page.evaluate(() => localStorage.getItem('mc-motion'))).toBe('paused')
+    expect((await listAnimations(page)).filter((a) => a.iterations === -1)).toEqual([])
+    expect(await runningAnimations(page)).toEqual([])
+    await expect(page.locator('.hud-clock')).toHaveText(STATIC_CLOCK)
+
+    // Reload: still paused, before and after hydration, and no glitch over the first slot.
+    // (Colour transitions of the toggle at hydration are covered by their own test below.)
+    await page.reload()
+    expect(await page.locator('html').getAttribute('data-motion')).toBe('paused')
+    expect(await runningAnimations(page, { transitions: false })).toEqual([])
+    await expect(page.locator('html')).toHaveAttribute('data-intro', 'done', { timeout: 10_000 })
+    for (const toggle of await page.locator('.motion-toggle').all()) {
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    }
+    await page.waitForTimeout(4_500)
+    await scrollThrough(page)
+    expect(await runningAnimations(page)).toEqual([])
+    expect(await readGlitches(page)).toEqual([])
+  })
+
+  test('a stored pause means no animation at first paint', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('mc-motion', 'paused'))
+    await page.goto('/', { waitUntil: 'commit' })
+    await page.waitForFunction(() => document.body !== null)
+    expect(await page.locator('html').getAttribute('data-motion')).toBe('paused')
+    await page.waitForLoadState('load')
+    expect(await runningAnimations(page, { transitions: false })).toEqual([])
+  })
+
+  test('a stored pause shows the pressed control without a transition at hydration', async ({
+    page,
+  }) => {
+    // Known defect QA-HOME-01 (docs/test-plans/home.md): the prerendered toggle is "not pressed",
+    // hydration sets aria-pressed="true" and the 160 ms colour transitions of H5 play although
+    // the visitor did nothing. Remove test.fail() once fixed.
+    test.fail()
+    await page.addInitScript(() => localStorage.setItem('mc-motion', 'paused'))
+    await page.goto('/')
+    await expect(page.locator('.motion-toggle--nav')).toHaveAttribute('aria-pressed', 'true')
+    expect(await runningAnimations(page)).toEqual([])
+  })
+
+  test('the footer instance resumes motion for both', async ({ page }) => {
+    await openHome(page)
+    await pauseMotion(page)
+    await page.locator('.motion-toggle--footer').click()
+    await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'paused')
+    for (const toggle of await page.locator('.motion-toggle').all()) {
+      await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    }
+    expect(await page.evaluate(() => localStorage.getItem('mc-motion'))).toBe('running')
+    const infinite = (await runningAnimations(page)).filter((a) => a.iterations === -1)
+    expect(infinite.length).toBeGreaterThan(0)
+  })
+})
+
+test.describe('glitches and flashes', () => {
+  test('glitch events over 20 s: at least 3 s apart, on streaks only, one flash at most each', async ({
+    page,
+  }) => {
+    test.setTimeout(60_000)
+    await recordGlitches(page)
+    await openHome(page)
+    await page.waitForTimeout(20_000)
+    const events = await readGlitches(page)
+
+    // The first slot is 3.6 s, then 5 to 11 s after each event: at least 2 in 20 s.
+    expect(events.length, JSON.stringify(events)).toBeGreaterThanOrEqual(2)
+    expect(events[0]!.at).toBeGreaterThanOrEqual(3_500)
+    for (let i = 1; i < events.length; i++) {
+      expect(events[i]!.at - events[i - 1]!.at).toBeGreaterThanOrEqual(3_000)
+    }
+    for (const event of events) {
+      expect(event.target).toMatch(/streaks__(slip--cyan|slip--magenta|tear)\b/)
+      expect(event.duration).toBeLessThanOrEqual(110)
+    }
+  })
+
+  test('no continuous animation alternates more than 3 times per second', async ({ page }) => {
+    await openHome(page)
+    await page.evaluate(() => {
+      document.querySelector('[data-diagram]')?.scrollIntoView({ block: 'center' })
+    })
+    await page.waitForTimeout(500)
+    const loops = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations === Infinity)
+        .map((a) => {
+          const effect = a.effect as KeyframeEffect
+          return {
+            name: (a as CSSAnimation).animationName,
+            duration: Number(effect.getComputedTiming().duration),
+            keyframes: effect.getKeyframes().length,
+          }
+        }),
+    )
+    expect(loops.length).toBeGreaterThan(0)
+    for (const loop of loops) {
+      // Each keyframe boundary is at most one change: changes per second must stay under 3.
+      const changesPerSecond = (loop.keyframes - 1) / (loop.duration / 1000)
+      expect(changesPerSecond, loop.name).toBeLessThan(3)
+      expect(loop.duration, loop.name).toBeGreaterThanOrEqual(2_000)
+    }
+  })
+})
