@@ -3,5 +3,7 @@
 /* Not coreloom/fonts.css: the site serves the three brand fonts itself (fonts.css). */
 @import './coreloom/tokens.css';
 @import './coreloom/theme.css';
-/* After the Coreloom files, so the brand font stacks win. */
+/* After the Coreloom files and unlayered, so the brand wins: fonts, the eleven colours mapped
+   onto the Coreloom variables, then the page at rest and its motion. */
 @import './fonts.css';
+@import './brand.css';

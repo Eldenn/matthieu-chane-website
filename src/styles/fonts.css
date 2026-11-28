@@ -1,6 +1,7 @@
 /* The three brand fonts, self-hosted from Fontsource (bundled at build time, no font CDN),
    only in the weights the brand uses. No ".css" suffix: Big Shoulders Display only exports
-   "./<weight>". */
+   "./<weight>". Each import carries the latin and latin-ext subsets (French accents), loaded
+   on demand through unicode-range, with font-display: swap. */
 @import '@fontsource/big-shoulders-display/800';
 @import '@fontsource/big-shoulders-display/900';
 @import '@fontsource/chakra-petch/400';
@@ -9,8 +10,11 @@
 @import '@fontsource/jetbrains-mono/400';
 @import '@fontsource/jetbrains-mono/700';
 
+/* BRAND §4 stacks. --font-sans is Coreloom's name for the text font. */
 :root {
   --font-display: 'Big Shoulders Display', Impact, 'Arial Narrow', sans-serif;
-  --font-sans: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --font-text: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --font-sans: var(--font-text);
+  --font-heading: var(--font-display);
 }
