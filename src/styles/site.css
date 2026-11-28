@@ -188,7 +188,10 @@ html[data-js] .motion-toggle {
   --streak-fade-at: 55%;
   width: min(24%, 280px);
 }
-@media (width < 700px) {
+/* Same container query as --streak-w and --logo-w in the hero and contact (their container width
+   excludes a classic scrollbar, a media query would not): the streaks and the space kept free
+   for them always switch together. */
+@container (width < 700px) {
   .streaks,
   .streaks--night {
     width: 14%;
