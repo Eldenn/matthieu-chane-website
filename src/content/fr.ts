@@ -9,7 +9,6 @@ const description =
 
 export const fr = frenchSpacing<SiteContent>({
   lang: 'fr',
-  newTab: '(nouvel onglet)',
   meta: {
     title: 'Matthieu Chane · Software engineer, IA agentique, lead tech', // M-TITLE
     description, // M-DESC
