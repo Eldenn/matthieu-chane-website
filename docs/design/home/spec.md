@@ -162,7 +162,7 @@ Background `--petrole`, `border-top: 1px solid var(--petrole-trait)`, `padding-b
 
 ### 3.1 Files and placement
 
-Copy the files from the brand kit `assets/logos/` into `public/brand/` **byte for byte**. Do not run SVGO or any optimiser on them: it would alter the paths and strip the embedded C2PA manifest (`<metadata><c2pa:manifest>`). Never inline them to restyle paths; use `<img>`.
+Copy the files from the brand kit `assets/logos/` into `public/brand/` with their drawing unchanged: the `<path>` elements, `viewBox`, sizes and colours stay byte for byte as supplied. Only the embedded `<metadata>` block (a content-credentials manifest, not part of the drawing) is removed. Do not run SVGO or any optimiser on them: it would alter the paths. Never inline them to restyle paths; use `<img>`.
 
 | Place            | File                                                                               | Rendered size                                                   | Why                                                                                                                |
 | ---------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
