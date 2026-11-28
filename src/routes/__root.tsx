@@ -51,7 +51,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    // The head script sets data-js and, for a stored pause, data-motion before React hydrates.
+    // The head script sets data-motion for a stored pause before React hydrates.
     <html lang={content.lang} data-theme="dark" suppressHydrationWarning>
       <head>
         <HeadContent />

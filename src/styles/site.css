@@ -82,12 +82,12 @@
   color: var(--signal);
 }
 
-/* Pause control (motion.md §6): only with scripts (it could not work without), never under
-   reduced motion (nothing moves). */
+/* Pause control (motion.md §6): only once the motion runtime has hydrated (data-motion-ready),
+   since before that it could not work; never under reduced motion (nothing moves). */
 .motion-toggle {
   display: none;
 }
-html[data-js] .motion-toggle {
+html[data-motion-ready] .motion-toggle {
   display: inline-flex;
 }
 .motion-toggle {
@@ -125,7 +125,7 @@ html[data-js] .motion-toggle {
   border-inline-start: 1px solid var(--petrole-trait);
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-js] .motion-toggle {
+  html[data-motion-ready] .motion-toggle {
     display: none;
   }
 }
