@@ -1,7 +1,7 @@
 // Layout at 400 px: no horizontal scroll during the load sequence, glitches and a full scroll.
 import { expect, test, type Page } from '@playwright/test'
 
-import { readGlitches, recordGlitches } from './support/home'
+import { openHome, readGlitches, recordGlitches } from './support/home'
 
 test.use({ viewport: { width: 400, height: 800 } })
 
@@ -43,6 +43,29 @@ test('no horizontal scroll during the first 3 s and over 10 s of glitches', asyn
   const glitches = await readGlitches(page)
   expect(glitches.length).toBeGreaterThanOrEqual(1)
   expect(await page.evaluate(() => window.scrollX)).toBe(0)
+})
+
+test('HUD values never break inside a segment at 400 px', async ({ page }) => {
+  await openHome(page)
+  const segments = await page.locator('.hud-segment').evaluateAll((els) =>
+    els.map((el) => {
+      // One client rect per line box for an inline element: more than one means a break inside.
+      const lines = new Set([...el.getClientRects()].map((r) => Math.round(r.top)))
+      return { text: el.textContent ?? '', lines: lines.size, visible: el.getClientRects().length }
+    }),
+  )
+  // Hero (VERSION, COMMIT when the tree was clean, BUILD) and footer segments.
+  expect(segments.length).toBeGreaterThanOrEqual(4)
+  expect(segments.map((s) => s.text).join(' | ')).toMatch(/VERSION\s.*BUILD\s\d{4}-\d{2}-\d{2}/)
+  expect(segments.filter((s) => s.visible > 0 && s.lines !== 1)).toEqual([])
+  // And the HUD itself stays inside the viewport.
+  const overflow = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('.hud')]
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.right > window.innerWidth + 0.5).length,
+  )
+  expect(overflow).toBe(0)
 })
 
 test('no horizontal scroll anywhere on the page, contact glitches included', async ({ page }) => {

@@ -1,4 +1,5 @@
 // Runtime requests and content: same origin only, the copy deck facts, no e-mail or phone.
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
 import { expect, test } from '@playwright/test'
@@ -118,6 +119,32 @@ test('the page states the facts of the copy deck', async ({ page }) => {
   await expect(page.locator('h1 img')).toHaveAttribute('alt', 'Matthieu Chane')
 })
 
+test('external links open in the same tab; the four networks keep rel="me"', async ({
+  page,
+  baseURL,
+}) => {
+  await openHome(page)
+  const origin = new URL(baseURL!).origin
+  const links = await page.locator('a[href]').evaluateAll((els) =>
+    els.map((el) => ({
+      href: (el as HTMLAnchorElement).href,
+      target: el.getAttribute('target'),
+      rel: el.getAttribute('rel') ?? '',
+      text: el.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+    })),
+  )
+  const external = links.filter((link) => new URL(link.href).origin !== origin)
+  expect(external.length).toBeGreaterThanOrEqual(6)
+  // spec: no new tab, so no target at all (nor a "(nouvel onglet)" mention).
+  expect(external.filter((link) => link.target !== null)).toEqual([])
+  expect(await page.locator('[target]').count()).toBe(0)
+  expect(links.filter((link) => /nouvel onglet/i.test(link.text))).toEqual([])
+  const networks = /^https:\/\/(linkedin\.com|github\.com\/Eldenn$|x\.com|instagram\.com)/
+  const social = external.filter((link) => networks.test(link.href))
+  expect(social).toHaveLength(4)
+  for (const link of social) expect(link.rel.split(/\s+/), link.href).toContain('me')
+})
+
 test('no e-mail, phone, invented number or other project in the page', async ({ page }) => {
   await openHome(page)
   const html = await page.content()
@@ -136,6 +163,9 @@ test('the build values of the HUD are true', async ({ page }) => {
   const version = JSON.parse(readFileSync('package.json', 'utf8')).version as string
   const hud = fold((await page.locator('.hero__hud').textContent()) ?? '')
   expect(hud).toContain(`VERSION ${version}`)
-  expect(hud).toMatch(/COMMIT [0-9a-f]{7}\b/)
+  // The build leaves the commit out when its working tree is dirty; when shown, it is a real one.
+  const commit = hud.match(/COMMIT ([0-9a-f]{7})\b/)?.[1]
+  if (commit) execFileSync('git', ['cat-file', '-e', `${commit}^{commit}`])
+  else expect(hud).not.toContain('COMMIT')
   expect(hud).toMatch(/BUILD \d{4}-\d{2}-\d{2}\b/)
 })

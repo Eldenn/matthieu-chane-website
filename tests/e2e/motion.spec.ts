@@ -6,6 +6,7 @@ import {
   listAnimations,
   openHome,
   pauseMotion,
+  readGlitchMarks,
   readGlitches,
   recordGlitches,
   runningAnimations,
@@ -100,10 +101,8 @@ test.describe('pause control', () => {
   test('a stored pause shows the pressed control without a transition at hydration', async ({
     page,
   }) => {
-    // Known defect QA-HOME-01 (docs/test-plans/home.md): the prerendered toggle is "not pressed",
-    // hydration sets aria-pressed="true" and the 160 ms colour transitions of H5 play although
-    // the visitor did nothing. Remove test.fail() once fixed.
-    test.fail()
+    // Regression QA-HOME-01: the pressed look comes from the state set before first paint, so
+    // hydration only changes aria-pressed and no colour transition plays.
     await page.addInitScript(() => localStorage.setItem('mc-motion', 'paused'))
     await page.goto('/')
     await expect(page.locator('.motion-toggle--nav')).toHaveAttribute('aria-pressed', 'true')
@@ -132,7 +131,10 @@ test.describe('glitches and flashes', () => {
     await recordGlitches(page)
     await openHome(page)
     await page.waitForTimeout(20_000)
+    // Read between two events (they are at least 3 s apart), never in the middle of one.
+    await expect(page.locator('[data-glitch]')).toHaveCount(0)
     const events = await readGlitches(page)
+    const marks = await readGlitchMarks(page)
 
     // The first slot is 3.6 s, then 5 to 11 s after each event: at least 2 in 20 s.
     expect(events.length, JSON.stringify(events)).toBeGreaterThanOrEqual(2)
@@ -141,8 +143,28 @@ test.describe('glitches and flashes', () => {
       expect(events[i]!.at - events[i - 1]!.at).toBeGreaterThanOrEqual(3_000)
     }
     for (const event of events) {
-      expect(event.target).toMatch(/streaks__(slip--cyan|slip--magenta|tear)\b/)
+      expect(event.kind).toMatch(/^(slip|tear)$/)
+      expect(event.target).toMatch(
+        event.kind === 'tear' ? /\bstreaks__tear\b/ : /\bstreaks__slip--(cyan|magenta)\b/,
+      )
+      expect(event.block).toMatch(/\bstreaks\b/)
       expect(event.duration).toBeLessThanOrEqual(110)
+    }
+
+    // data-glitch: set once per event on a streak block, removed within the event's duration
+    // (plus a frame or two), never on two blocks at once.
+    const sets = marks.filter((m) => m.value !== null)
+    expect(sets.map((m) => m.value)).toEqual(events.map((e) => e.kind))
+    let open: (typeof marks)[number] | undefined
+    for (const mark of marks) {
+      if (mark.value !== null) {
+        expect(open, 'two glitches overlap').toBeUndefined()
+        open = mark
+      } else {
+        expect(open).toBeDefined()
+        expect(mark.at - open!.at).toBeLessThanOrEqual(110 + 100)
+        open = undefined
+      }
     }
   })
 
