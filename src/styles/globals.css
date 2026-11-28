@@ -1,5 +1,7 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
+/* Tailwind does not scan the Coreloom components the page does not render (button, separator):
+   their utilities would only be dead weight in the stylesheet. */
+@source not '../components/ui';
 /* Not coreloom/fonts.css: the site serves the three brand fonts itself (fonts.css). */
 @import './coreloom/tokens.css';
 @import './coreloom/theme.css';
