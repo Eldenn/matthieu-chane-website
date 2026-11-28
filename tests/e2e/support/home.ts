@@ -52,37 +52,67 @@ export async function pauseMotion(page: Page) {
 }
 
 export interface GlitchEvent {
-  /** performance.now() at the call, in ms since navigation start. */
+  /** performance.now() at the event, in ms since navigation start. */
   at: number
+  kind: string
+  /** Class of the animated layer. */
   target: string
   duration: number
-  keyframes: string
+  keyframe: string
+  /** The streak block that carried data-glitch for this event. */
+  block: string
+}
+
+export interface GlitchMark {
+  at: number
+  block: string
+  /** The data-glitch value, or null when the attribute was removed. */
+  value: string | null
 }
 
 /**
- * Records every Web Animations API call (`Element.animate`), which is how the glitch scheduler
- * plays G1 and G2 (motion.md §8). The page exposes no test hook, so the test wraps the method
- * before any page script runs. CSS animations do not go through `animate()`.
+ * Records the glitch scheduler through its test hook (motion.md §8): each event starts with a
+ * `mc:glitch` CustomEvent on document, and its streak block carries `data-glitch="slip|tear"`
+ * while it runs. Both are recorded from the first page script on.
  */
 export async function recordGlitches(page: Page) {
   await page.addInitScript(() => {
-    const events: unknown[] = []
-    ;(window as unknown as { __glitches: unknown[] }).__glitches = events
-    const original = Element.prototype.animate
-    Element.prototype.animate = function (keyframes, options) {
-      events.push({
+    const store = { events: [] as unknown[], marks: [] as unknown[] }
+    ;(window as unknown as { __glitch: typeof store }).__glitch = store
+    document.addEventListener('mc:glitch', (event) => {
+      const detail = (event as CustomEvent).detail ?? {}
+      store.events.push({
         at: performance.now(),
-        target: typeof this.className === 'string' ? this.className : '',
-        duration: typeof options === 'number' ? options : Number(options?.duration ?? 0),
-        keyframes: JSON.stringify(keyframes),
+        kind: String(detail.kind),
+        target: String(detail.target),
+        duration: Number(detail.duration),
+        keyframe: JSON.stringify(detail.keyframe),
+        block: String(document.querySelector('[data-glitch]')?.getAttribute('class') ?? ''),
       })
-      return original.call(this, keyframes, options)
-    }
+    })
+    new MutationObserver((records) => {
+      for (const record of records) {
+        const el = record.target as Element
+        store.marks.push({
+          at: performance.now(),
+          block: el.getAttribute('class') ?? '',
+          value: el.getAttribute('data-glitch'),
+        })
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-glitch'] })
   })
 }
 
 export function readGlitches(page: Page): Promise<GlitchEvent[]> {
-  return page.evaluate(() => (window as unknown as { __glitches?: GlitchEvent[] }).__glitches ?? [])
+  return page.evaluate(
+    () => (window as unknown as { __glitch?: { events: GlitchEvent[] } }).__glitch?.events ?? [],
+  )
+}
+
+export function readGlitchMarks(page: Page): Promise<GlitchMark[]> {
+  return page.evaluate(
+    () => (window as unknown as { __glitch?: { marks: GlitchMark[] } }).__glitch?.marks ?? [],
+  )
 }
 
 export interface AnimationInfo {
