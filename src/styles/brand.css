@@ -197,6 +197,10 @@ figure {
   text-transform: uppercase;
   color: var(--acier);
 }
+/* A HUD value never breaks inside; lines wrap between segments (HudSegments). */
+.hud-segment {
+  white-space: nowrap;
+}
 
 .text-link {
   color: var(--cyan);
