@@ -3,14 +3,14 @@ import type * as React from 'react'
 import type { StreakPattern } from '@/lib/git-activity'
 import { observeInView } from '@/lib/motion'
 
-/** The barcode's layers and drift as custom properties of the block (site.css, motion.css). */
+/** The data streaks' images and drift, as custom properties of the block (motion.md §2). */
 function patternStyle(pattern: StreakPattern): React.CSSProperties {
   return {
     '--streak-period': `${pattern.period}px`,
-    '--feed-duration': `${pattern.feedDuration}s`,
-    '--streak-ink-bars': pattern.ink,
-    '--streak-magenta-bars': pattern.magenta,
-    '--streak-cyan-bars': pattern.cyan,
+    '--feed-duration': `${pattern.feedDuration}ms`,
+    '--streak-bars-image': pattern.bars,
+    '--streak-magenta-image': pattern.magenta,
+    '--streak-cyan-image': pattern.cyan,
   } as React.CSSProperties
 }
 
@@ -19,8 +19,8 @@ function patternStyle(pattern: StreakPattern): React.CSSProperties {
  * recipe exactly at rest, so each layer can move on its own (docs/design/home/motion.md §2):
  * the fade, the drifting bars (C1), the two slip passes (G1), the tear copy (G2) and the scan gap
  * (C2). Decorative. The block registers its own in-view flag (data-inview) once React owns it.
- * With a `pattern` (the hero's barcode of the site's commits), the periods are the data's; the
- * layers and their motion are the same. Without one, the recipe.
+ * With a `pattern` (the hero's data streaks, one group per commit), the periods are the data's;
+ * the layers and their motion are the same. Without one, the recipe.
  */
 export function Streaks({
   tone,
@@ -31,7 +31,7 @@ export function Streaks({
 }) {
   return (
     <div
-      className={['streaks', `streaks--${tone}`, pattern && 'streaks--barcode']
+      className={['streaks', `streaks--${tone}`, pattern && 'streaks--data']
         .filter(Boolean)
         .join(' ')}
       style={pattern ? patternStyle(pattern) : undefined}

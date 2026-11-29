@@ -276,24 +276,26 @@ html[data-motion='paused'] .motion-toggle__box {
     transparent 33px 44px
   );
 }
-/* The hero's barcode (src/lib/git-activity.ts): the same layers, each painted by one generated,
-   non-repeating gradient as wide as the band (--streak-period) and tiled. The tear copy stacks the
-   three, in register. */
-.streaks--barcode {
+/* The hero's data streaks (motion.md §2, src/lib/git-activity.ts): the same layers, each painted
+   by one generated image as wide as the tile (--streak-period) and repeated. The tear copy stacks
+   the three, in register. */
+.streaks--data {
   & :is(.streaks__bars, .streaks__magenta, .streaks__cyan, .streaks__tear-bars) {
     background-size: var(--streak-period) 100%;
+    background-repeat: repeat-x;
   }
   & .streaks__bars {
-    background-image: var(--streak-ink-bars);
+    background-image: var(--streak-bars-image);
   }
   & .streaks__magenta {
-    background-image: var(--streak-magenta-bars);
+    background-image: var(--streak-magenta-image);
   }
   & .streaks__cyan {
-    background-image: var(--streak-cyan-bars);
+    background-image: var(--streak-cyan-image);
   }
   & .streaks__tear-bars {
-    background-image: var(--streak-cyan-bars), var(--streak-magenta-bars), var(--streak-ink-bars);
+    background-image:
+      var(--streak-cyan-image), var(--streak-magenta-image), var(--streak-bars-image);
   }
 }
 /* C2: a 2px gap in the section's colour; parked above the block at rest. */

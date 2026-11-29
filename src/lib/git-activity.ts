@@ -1,36 +1,37 @@
-// The hero's streaks as a barcode of this repository's own history (docs/design/home/motion.md).
-// Pure functions only: vite.config.ts reads git and fixes the numbers at build time
-// (`__GIT_ACTIVITY__`), the page turns them into gradients. Same commit, same output: no date, no
-// randomness, nothing read at run time.
+// The hero's streaks drawn from this repository's own commits (docs/design/home/motion.md §2,
+// "Data streaks"). Pure functions only: vite.config.ts reads git and fixes the line counts at
+// build time (`__GIT_ACTIVITY__`), the page turns them into gradients. Same history, same output:
+// no date, no randomness, nothing read at run time.
 //
-// Encoding (designer): one non-merge commit = one period of the BRAND §7.2 recipe. The bars keep
-// their exact widths (9px ink, 4px magenta, 2px cyan) and their relative place in the period
-// (13/44, 31/44); only the period varies, on a log scale of the lines the commit changed. The most
-// recent commit is on the left.
+// Encoding: one non-merge commit = one group of the BRAND §7.2 recipe. The bars keep their
+// colours, widths and places in the group (ink 9px at 0, magenta 4px at 13px, cyan 2px at 31px);
+// only the group's period varies, on a log scale of the lines the commit changed. The newest commit
+// is on the left of the tile.
 
-/** Non-merge commits read from git, newest first: the data the scale is normalised on. */
-export const ACTIVITY_WINDOW = 64
+/** At most this many commits, newest first: 24 × 64px = 1536px bounds the layer's size. */
+export const MAX_COMMITS = 24
 
-/** BRAND §7.2 recipe: the period and each bar's start and width, in px. */
-const RECIPE_PERIOD = 44
-const RECIPE_BARS = {
-  ink: { start: 0, width: 9 },
-  magenta: { start: 13, width: 4 },
-  cyan: { start: 31, width: 2 },
+/** Fewer commits draw the recipe: 9 × 40px = 360px, the widest block, so no commit shows twice. */
+export const MIN_COMMITS = 9
+
+/** Each bar's place in its group and its width, px (BRAND §7.2). */
+const BARS = {
+  ink: { at: 0, width: 9 },
+  magenta: { at: 13, width: 4 },
+  cyan: { at: 31, width: 2 },
 } as const
 
-/** period = RECIPE_PERIOD × (PERIOD_BASE + PERIOD_SPAN × n), n in [0, 1]: 26 to 62px. */
-const PERIOD_BASE = 0.6
-const PERIOD_SPAN = 0.8
-
 /**
- * Width the barcode must cover: the widest streak block, min(30%, 360px). The most recent commits
- * that fill it are drawn; with too short a history to fill it, there is no barcode (the recipe).
+ * Group period, px, from the lines a commit changed: 40 + round(2 × log2(clamp(lines, 1, 4096))),
+ * an integer from 40 (1 line) to 64 (4096 lines or more). 40px is the flash budget's minimum
+ * (motion.md §8); the fixed cap keeps every period stable when new commits arrive.
  */
-export const STRIP_WIDTH = 360
+const PERIOD_MIN = 40
+const PERIOD_LOG_FACTOR = 2
+const LINES_CAP = 4096
 
-/** Drift speed of the paper feed (C1), px/s, whatever the band's width. */
-const FEED_SPEED = 5
+/** The recipe's drift speed, kept for any tile: 44px per 9000ms (C1). */
+const FEED_MS_PER_PX = 9000 / 44
 
 // --- Data: git output and the BUILD_ACTIVITY value --------------------------------------------
 
@@ -41,7 +42,7 @@ export const COMMIT_SEPARATOR = '\x1e'
 export const GIT_LOG_ARGS = [
   'log',
   '--no-merges',
-  `--max-count=${ACTIVITY_WINDOW}`,
+  `--max-count=${MAX_COMMITS}`,
   '--format=%x1e',
   '--shortstat',
   'HEAD',
@@ -49,7 +50,7 @@ export const GIT_LOG_ARGS = [
 
 /**
  * Lines changed (insertions + deletions) per commit, newest first, from the output of
- * `git log --format=%x1e --shortstat`. A commit that changed nothing counts 0.
+ * `git log --format=%x1e --shortstat`. A commit that changed no text line counts 0.
  */
 export function parseShortstatLog(log: string): number[] {
   return log
@@ -71,13 +72,13 @@ export function formatActivity(lines: readonly number[]): string {
 export function parseActivity(value: string | undefined): number[] | null {
   const trimmed = value?.trim()
   if (!trimmed || !/^\d+(,\d+)*$/.test(trimmed)) return null
-  return trimmed.split(',').map(Number).slice(0, ACTIVITY_WINDOW)
+  return trimmed.split(',').map(Number).slice(0, MAX_COMMITS)
 }
 
 /**
  * The activity of HEAD, read through `run` (git with these arguments, returning its stdout), or
  * null when git fails or the clone is shallow: a shallow clone only sees its last commits, which
- * would draw a false barcode. The history of HEAD is true even when the working tree is dirty.
+ * would draw a false history. The history of HEAD is true even when the working tree is dirty.
  */
 export function readGitActivity(run: (args: readonly string[]) => string): number[] | null {
   try {
@@ -90,41 +91,30 @@ export function readGitActivity(run: (args: readonly string[]) => string): numbe
 
 // --- Geometry ---------------------------------------------------------------------------------
 
-/**
- * One period per commit, newest first, in whole px: the most recent commits that together cover
- * STRIP_WIDTH. Null when the history is too short to cover it.
- */
-export function commitPeriods(lines: readonly number[]): number[] | null {
-  const max = Math.max(0, ...lines)
-  const scale = Math.log1p(max)
-  const periods: number[] = []
-  let width = 0
-  for (const changed of lines) {
-    const n = scale > 0 ? Math.log1p(changed) / scale : 0
-    const period = Math.round(RECIPE_PERIOD * (PERIOD_BASE + PERIOD_SPAN * n))
-    periods.push(period)
-    width += period
-    if (width >= STRIP_WIDTH) return periods
-  }
-  return null
+/** The period of one commit's group, px (an integer in [40, 64]). */
+export function groupPeriod(lines: number): number {
+  const clamped = Math.min(Math.max(lines, 1), LINES_CAP)
+  return PERIOD_MIN + Math.round(PERIOD_LOG_FACTOR * Math.log2(clamped))
 }
 
 export interface StreakPattern {
-  /** Width of the band, px: the period the paper feed drifts by. */
+  /** Commits drawn (the colophon says it). */
+  commits: number
+  /** Tile width W = Σ periods, px: what the paper feed drifts by. */
   period: number
-  /** Seconds for one drift of the band at FEED_SPEED. */
+  /** One drift of the tile, ms, at the recipe's speed: round(W × 9000 / 44). */
   feedDuration: number
-  /** One non-repeating gradient per layer, `period` px wide (tiled by background-repeat). */
-  ink: string
+  /** One gradient per bar layer, covering [0, W) with two-position stops (tiled by repeat-x). */
+  bars: string
   magenta: string
   cyan: string
 }
 
-/** A bar's [start, end], px from the band's left edge. */
-type Bar = [number, number]
+/** A bar's [start, end), px from the tile's left edge. */
+type Bar = readonly [number, number]
 
-/** A gradient with the given bars on transparent, over `period` px. */
-function barsGradient(color: string, bars: readonly Bar[], period: number): string {
+/** A gradient with the given bars on transparent, over [0, width). */
+function barsGradient(color: string, bars: readonly Bar[], width: number): string {
   const stops: string[] = []
   let at = 0
   for (const [start, end] of bars) {
@@ -132,34 +122,32 @@ function barsGradient(color: string, bars: readonly Bar[], period: number): stri
     stops.push(`${color} ${start}px ${end}px`)
     at = end
   }
-  if (at < period) stops.push(`transparent ${at}px ${period}px`)
+  if (at < width) stops.push(`transparent ${at}px ${width}px`)
   return `linear-gradient(90deg, ${stops.join(', ')})`
 }
 
-/** The barcode's layers, or null for the BRAND recipe (no data, or too little). */
+/** The data streaks for these line counts (newest first), or null for the BRAND recipe. */
 export function streakPattern(lines: readonly number[] | null): StreakPattern | null {
-  const periods = lines && commitPeriods(lines)
-  if (!periods) return null
-  const ink: Bar[] = []
+  if (!lines || lines.length < MIN_COMMITS) return null
+  const commits = lines.slice(0, MAX_COMMITS)
+  const bars: Bar[] = []
   const magenta: Bar[] = []
   const cyan: Bar[] = []
-  let offset = 0
-  for (const period of periods) {
-    // Each bar keeps its width and its relative place in the recipe's period.
-    const place = ({ start, width }: { start: number; width: number }): Bar => {
-      const at = offset + Math.round((start / RECIPE_PERIOD) * period)
-      return [at, at + width]
-    }
-    ink.push(place(RECIPE_BARS.ink))
-    magenta.push(place(RECIPE_BARS.magenta))
-    cyan.push(place(RECIPE_BARS.cyan))
-    offset += period
+  let x = 0
+  for (const changed of commits) {
+    const place = ({ at, width }: { at: number; width: number }): Bar => [x + at, x + at + width]
+    bars.push(place(BARS.ink))
+    magenta.push(place(BARS.magenta))
+    cyan.push(place(BARS.cyan))
+    x += groupPeriod(changed)
   }
   return {
-    period: offset,
-    feedDuration: Math.round((offset / FEED_SPEED) * 10) / 10,
-    ink: barsGradient('var(--streak-ink)', ink, offset),
-    magenta: barsGradient('var(--magenta)', magenta, offset),
-    cyan: barsGradient('var(--cyan)', cyan, offset),
+    commits: commits.length,
+    period: x,
+    feedDuration: Math.round(x * FEED_MS_PER_PX),
+    // The hero's ink is --nuit (Signal mode); --streak-ink keeps the layer tone-agnostic.
+    bars: barsGradient('var(--streak-ink)', bars, x),
+    magenta: barsGradient('var(--magenta)', magenta, x),
+    cyan: barsGradient('var(--cyan)', cyan, x),
   }
 }
