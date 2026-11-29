@@ -10,10 +10,14 @@ RUN npm install --global --no-fund --no-audit pnpm@12.13.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-# The commit shown in the page's HUD. The build context has no .git (Dockerfile.dockerignore), so
-# pass it in: --build-arg BUILD_COMMIT=$(git rev-parse --short HEAD). Without it, the page leaves
-# the COMMIT segment out (vite.config.ts).
+# The commit shown in the page's HUD and the hero's barcode data. The build context has no .git
+# (Dockerfile.dockerignore), so pass them in:
+#   --build-arg BUILD_COMMIT="$(git rev-parse --short=7 HEAD)"
+#   --build-arg BUILD_ACTIVITY="$(node --experimental-strip-types scripts/build-activity.ts)"
+# Without them, the page leaves the COMMIT segment out and draws the BRAND streak recipe
+# (vite.config.ts).
 ARG BUILD_COMMIT=
+ARG BUILD_ACTIVITY=
 RUN pnpm build
 
 # Runtime: only the Nitro output, which bundles its own dependencies.

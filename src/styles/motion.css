@@ -51,6 +51,28 @@
     transform: translate(2px, -2px);
   }
 
+  /* ---- H6 Decision (the project demo): only on the visitor's action, 200ms at most, once per
+     action. Not stopped by the pause control (direct feedback, no loop); instant under reduced
+     motion, since none of this exists there. --------------------------------------------- */
+  .btn-ghost {
+    transition:
+      color var(--dur-hover) var(--ease-out),
+      border-color var(--dur-hover) var(--ease-out),
+      transform var(--dur-press) var(--ease-out);
+  }
+  /* accept: the merged lines go cyan → os; the Paiement box and link cyan → acier (stroke; the
+     dash pattern switches at once) */
+  .demo__line--merged {
+    animation: demo-merge var(--dur-demo) var(--ease-out);
+  }
+  .demo__sketch-new :is(rect, line, polyline) {
+    transition: stroke var(--dur-demo) var(--ease-out);
+  }
+  /* reset: the proposal comes back, opacity and a 4px lift (reject and undo remove it at once) */
+  .demo__back {
+    animation: demo-return var(--dur-demo) var(--ease-out);
+  }
+
   /* ---- Load sequence, hero, ≤ 1.1s, once (L1 to L5). Skipped when the stored state is paused;
      data-intro="done" (set by the runtime after it) keeps a resume from replaying it. ------ */
   html:not([data-motion='paused']):not([data-intro='done']) {
@@ -91,11 +113,12 @@
     }
   }
 
-  /* ---- Continuous effects (C1 to C4, C6) -------------------------------------------------- */
+  /* ---- Continuous effects (C1 to C4) ------------------------------------------------------ */
   html[data-motion-ready]:not([data-motion='paused']) {
-    /* C1 Paper feed: the three bar layers drift one period together, under the still mask */
+    /* C1 Paper feed: the three bar layers drift one period together, under the still mask (the
+       hero's data streaks drift by their whole tile, over --feed-duration, at the same speed) */
     & .streaks__feed {
-      animation: feed 9s linear infinite;
+      animation: feed var(--feed-duration, 9s) linear infinite;
       will-change: transform;
     }
     & .hero .streaks__feed {
@@ -106,7 +129,7 @@
       animation: scan 9s linear infinite;
       will-change: transform;
     }
-    /* Off-screen blocks stop (data-inview is set by the runtime's IntersectionObserver) */
+    /* Off-screen blocks stop (data-inview is set by observeInView, which each block registers) */
     & .streaks[data-inview='false'] :is(.streaks__feed, .streaks__scan) {
       animation-play-state: paused;
       will-change: auto;
@@ -121,25 +144,6 @@
     }
     & .rule[data-inview='false'] .rule__line {
       animation-play-state: paused;
-    }
-    /* C6 Proposal loop, from 60% visible until the panel leaves (data-playing). Fill changes are
-       stepped, twice per 8s, on a 84 × 28 box. */
-    & [data-diagram][data-playing] {
-      & .diagram__token {
-        animation: token 16s infinite;
-      }
-      & .diagram__decision--accept .diagram__decision-fill {
-        animation: accept-fill 16s steps(1, end) infinite;
-      }
-      & .diagram__decision--accept .diagram__decision-label {
-        animation: accept-text 16s steps(1, end) infinite;
-      }
-      & .diagram__decision--refuse .diagram__decision-fill {
-        animation: refuse-fill 16s steps(1, end) infinite;
-      }
-      & .diagram__decision--refuse .diagram__decision-label {
-        animation: refuse-text 16s steps(1, end) infinite;
-      }
     }
   }
 
@@ -161,16 +165,8 @@
     .section-title {
       view-timeline: --title block;
     }
-    .card,
-    .panel {
+    .card {
       view-timeline: --card block;
-    }
-    /* The project panel is both a .panel (S4 corner cut and lift, on --card) and the diagram
-       (S5, on --diagram): one element, so it declares both names. */
-    .diagram {
-      view-timeline:
-        --card block,
-        --diagram block;
     }
 
     html:not([data-motion='paused']) {
@@ -222,61 +218,18 @@
         animation-range: entry 100% cover 50%;
       }
 
-      /* S4 Corner cut: cards lift, then their corner is cut (clip-path on three cards and one
-         panel, scroll-linked). The stagger follows the reading order; every card is finished once
-         it is wholly on screen. */
-      & :is(.card, .panel) {
-        --cut-range: entry 0% entry 100%;
+      /* S4 Corner cut: the project panel lifts, then its corner is cut (clip-path on one card,
+         scroll-linked). It is finished once it is wholly on screen. */
+      & .card {
         animation: lift linear both;
         animation-timeline: --card;
-        animation-range: var(--cut-range);
+        animation-range: entry 0% entry 100%;
       }
-      & .card:nth-child(2) {
-        --cut-range: entry 15% entry 100%;
-      }
-      & .card:nth-child(3) {
-        --cut-range: entry 30% entry 100%;
-      }
-      & :is(.card, .panel)::before,
-      & :is(.card, .panel)::after {
+      & .card::before,
+      & .card::after {
         animation: corner-cut linear both;
         animation-timeline: --card;
-        animation-range: var(--cut-range);
-      }
-
-      /* S5 Diagram draw (stroke-dashoffset on one small SVG), labels after their line */
-      & .draw {
-        stroke-dasharray: 1;
-        animation: draw linear both;
-        animation-timeline: --diagram;
-      }
-      & .fade {
-        animation: fade-in linear both;
-        animation-timeline: --diagram;
-      }
-      & .draw--lifeline {
-        animation-range: entry 0% cover 20%;
-      }
-      & .fade--lifeline {
-        animation-range: entry 10% cover 22%;
-      }
-      & .draw--m1 {
-        animation-range: cover 10% cover 25%;
-      }
-      & .fade--m1 {
-        animation-range: cover 20% cover 28%;
-      }
-      & .draw--m2 {
-        animation-range: cover 15% cover 35%;
-      }
-      & .fade--m2 {
-        animation-range: cover 28% cover 38%;
-      }
-      & .draw--decision {
-        animation-range: cover 30% cover 45%;
-      }
-      & .fade--decision {
-        animation-range: cover 38% cover 48%;
+        animation-range: entry 0% entry 100%;
       }
 
       /* S6 Rule draw, then C4 takes over (on the inner line) */
@@ -371,87 +324,6 @@
     opacity: 0.72;
   }
 }
-/* C6, 16s = two halves of 8s: appear (0.4s), travel (1.2s), wait, decision at 5s, release at
-   7.2s, fade (0.4s), rest. At rest the token waits at the owner's lifeline. */
-@keyframes token {
-  0%,
-  50% {
-    opacity: 0;
-    transform: translateX(-214px);
-    animation-timing-function: linear;
-  }
-  2.5%,
-  52.5% {
-    opacity: 1;
-    transform: translateX(-214px);
-    animation-timing-function: var(--ease-in-out);
-  }
-  10%,
-  45%,
-  60%,
-  95% {
-    opacity: 1;
-    transform: translateX(0);
-    animation-timing-function: linear;
-  }
-  47.5%,
-  97.5% {
-    opacity: 0;
-    transform: translateX(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(-214px);
-  }
-}
-@keyframes accept-fill {
-  0% {
-    fill: var(--petrole-clair);
-  }
-  31.25% {
-    fill: var(--signal);
-  }
-  45%,
-  100% {
-    fill: var(--petrole-clair);
-  }
-}
-@keyframes accept-text {
-  0% {
-    fill: var(--os);
-  }
-  31.25% {
-    fill: var(--nuit);
-  }
-  45%,
-  100% {
-    fill: var(--os);
-  }
-}
-@keyframes refuse-fill {
-  0% {
-    fill: var(--petrole-clair);
-  }
-  81.25% {
-    fill: var(--signal);
-  }
-  95%,
-  100% {
-    fill: var(--petrole-clair);
-  }
-}
-@keyframes refuse-text {
-  0% {
-    fill: var(--os);
-  }
-  81.25% {
-    fill: var(--nuit);
-  }
-  95%,
-  100% {
-    fill: var(--os);
-  }
-}
 @keyframes retract {
   to {
     transform: scaleX(0.4);
@@ -518,16 +390,21 @@
     clip-path: var(--cut);
   }
 }
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
 @keyframes rule-draw {
   from {
     transform: scaleX(0);
+  }
+}
+/* H6 accept: the merged lines start in the proposal's cyan */
+@keyframes demo-merge {
+  from {
+    color: var(--cyan);
+  }
+}
+/* H6 reset: fully opaque at the end, time-based, never left faint */
+@keyframes demo-return {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }

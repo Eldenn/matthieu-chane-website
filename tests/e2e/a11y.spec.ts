@@ -1,7 +1,17 @@
-// Accessibility: axe in the three motion states, decorative motifs hidden, text colour pairs.
+// Accessibility: axe in the three motion states and in the four demo states, decorative motifs
+// hidden, text colour pairs.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
+import {
+  TOUR,
+  button,
+  decide,
+  demo,
+  demoAnimations,
+  openDemo,
+  type DemoState,
+} from './support/demo'
 import {
   BRAND_COLOURS,
   DECORATIVE_SELECTORS,
@@ -20,6 +30,22 @@ async function expectNoAxeViolations(page: Page) {
     nodes: v.nodes.map((n) => n.target.join(' ')),
   }))
   expect(summary).toEqual([])
+}
+
+/** Reaches each of the four demo states once, in the order of the tour, and calls `check`. */
+async function inEveryDemoState(page: Page, check: (state: DemoState) => Promise<void>) {
+  const seen = new Set<DemoState>(['pending'])
+  await check('pending')
+  await button(page, 'accept').focus()
+  for (const step of TOUR) {
+    await decide(page, step.decision, 'Enter')
+    await expect(demo(page)).toHaveAttribute('data-state', step.to)
+    if (seen.has(step.to)) continue
+    seen.add(step.to)
+    await expect.poll(() => demoAnimations(page)).toEqual([]) // past the decision feedback
+    await check(step.to)
+  }
+  expect([...seen].sort()).toEqual(['accepted', 'pending', 'rejected', 'undone'])
 }
 
 test.describe('axe (wcag2a, wcag2aa, wcag21aa, wcag22aa)', () => {
@@ -41,6 +67,11 @@ test.describe('axe (wcag2a, wcag2aa, wcag21aa, wcag22aa)', () => {
     await pauseMotion(page)
     await expectNoAxeViolations(page)
   })
+
+  test('each of the four demo states', async ({ page }) => {
+    await openDemo(page)
+    await inEveryDemoState(page, async () => expectNoAxeViolations(page))
+  })
 })
 
 test('decorative motifs are hidden from assistive technologies', async ({ page }) => {
@@ -53,24 +84,20 @@ test('decorative motifs are hidden from assistive technologies', async ({ page }
       await expect(motifs.nth(i), `${selector} #${i}`).toHaveAttribute('aria-hidden', 'true')
     }
   }
-  // The diagram is one image, named by its caption.
-  await expect(page.locator('.diagram__svg')).toHaveAttribute('role', 'img')
-  await expect(page.locator('.diagram__svg')).toHaveAccessibleName(/^Diagramme de séquence/)
+  // v1 had a sequence diagram (role="img" named by its caption); v2 replaces it by the demo,
+  // whose view is text and whose sketch is decorative: no image role is left in the project.
+  await expect(page.locator('.diagram, [data-diagram]')).toHaveCount(0)
+  await expect(page.locator('#projet [role="img"]')).toHaveCount(0)
+  // The ten swatches carry no text: the colour's name and hex are next to them.
+  const swatches = await page
+    .locator('.swatch')
+    .evaluateAll((els) => els.map((el) => el.textContent))
+  expect(swatches).toEqual(Array(10).fill(''))
 })
 
-test('every text uses a colour pair allowed by BRAND §3', async ({ page }) => {
-  // Paused: the still image of the page, with no box of the diagram highlighted.
-  await openHome(page)
-  await pauseMotion(page)
-  const c = BRAND_COLOURS
-  const darks = [c.petrole, c.nuit, c.petroleClair]
-  const allowed = new Set<string>([
-    `${c.nuit} on ${c.signal}`,
-    ...[c.os, c.signal, c.cyan, c.platine, c.acier, c.magenta].flatMap((fg) =>
-      darks.map((bg) => `${fg} on ${bg}`),
-    ),
-  ])
-  const pairs = await page.evaluate(() => {
+/** Every visible text node, with its colour against the first opaque background below it. */
+function colourPairs(page: Page) {
+  return page.evaluate(() => {
     const rgb = (value: string) => {
       const m = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/)
       if (!m) return null
@@ -78,7 +105,7 @@ test('every text uses a colour pair allowed by BRAND §3', async ({ page }) => {
     }
     const backgroundOf = (start: Element): string => {
       for (let el: Element | null = start; el; el = el.parentElement) {
-        // In the diagram, a label sits on the rect drawn before it in its group.
+        // In an SVG, a label sits on the rect drawn before it in its group.
         if (el instanceof SVGGElement) {
           const rect = el.querySelector(':scope > rect')
           const fill = rect ? rgb(getComputedStyle(rect).fill) : null
@@ -86,7 +113,7 @@ test('every text uses a colour pair allowed by BRAND §3', async ({ page }) => {
         }
         const bg = rgb(getComputedStyle(el).backgroundColor)
         if (bg && bg.alpha > 0) return bg.rgb
-        // Cut-corner buttons paint their background on an absolutely positioned ::before.
+        // Cut-corner buttons and cards paint their background on an absolute ::before.
         const before = getComputedStyle(el, '::before')
         const layer = rgb(before.backgroundColor)
         if (
@@ -118,7 +145,31 @@ test('every text uses a colour pair allowed by BRAND §3', async ({ page }) => {
     }
     return results
   })
+}
+
+const c = BRAND_COLOURS
+const darks = [c.petrole, c.nuit, c.petroleClair]
+const ALLOWED_PAIRS = new Set<string>([
+  `${c.nuit} on ${c.signal}`,
+  ...[c.os, c.signal, c.cyan, c.platine, c.acier, c.magenta].flatMap((fg) =>
+    darks.map((bg) => `${fg} on ${bg}`),
+  ),
+])
+
+test('every text uses a colour pair allowed by BRAND §3', async ({ page }) => {
+  // Paused: the still image of the page.
+  await openHome(page)
+  await pauseMotion(page)
+  const pairs = await colourPairs(page)
   expect(pairs.length).toBeGreaterThan(50)
-  const offenders = pairs.filter((p) => !allowed.has(p.pair))
-  expect(offenders).toEqual([])
+  expect(pairs.filter((p) => !ALLOWED_PAIRS.has(p.pair))).toEqual([])
+})
+
+test('the demo keeps the allowed colour pairs in each of its four states', async ({ page }) => {
+  await openDemo(page)
+  await pauseMotion(page)
+  await inEveryDemoState(page, async (state) => {
+    const offenders = (await colourPairs(page)).filter((p) => !ALLOWED_PAIRS.has(p.pair))
+    expect(offenders, state).toEqual([])
+  })
 })

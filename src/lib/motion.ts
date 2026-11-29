@@ -1,7 +1,8 @@
 // The page's motion runtime, dependency-free (docs/design/home/motion.md §6 to §9):
 // - the pause state (data-motion="paused" on <html>, remembered in localStorage) shared by both
 //   pause controls,
-// - in-view flags that stop off-screen streaks and start the diagram loop,
+// - in-view flags that stop off-screen streaks and the magenta rule, registered by each observed
+//   element once React owns it (observeInView),
 // - the glitch scheduler (one event at a time, at least 3 s apart),
 // - the end of the load sequence.
 // Everything that moves is CSS; this file only flips attributes and runs two WAAPI glitches.
@@ -80,6 +81,71 @@ export function useMotionRunning(): boolean {
   return hydrated && !paused && !reduced
 }
 
+// --- In-view flags -----------------------------------------------------------------------------
+// Each observed element registers itself through a ref callback, i.e. once React has hydrated
+// (or mounted) that very node. A page-wide querySelectorAll at start-up would also reach
+// prerendered nodes React has not hydrated yet (the route component is a lazy chunk, hydrated in
+// time slices after the shell's effects ran): the attribute written there no longer matches the
+// server HTML, and a node React later replaces would stay observed while detached.
+
+/** Streak blocks at least 20% visible: the only ones the glitch scheduler may pick. */
+const visibleStreaks = new Set<HTMLElement>()
+
+/** Streak block heights, px, measured once per resize (never per frame), for the §8 guards. */
+const blockHeights = new WeakMap<Element, number>()
+
+let inViewObserver: IntersectionObserver | undefined
+let sizeObserver: ResizeObserver | undefined
+
+/**
+ * Streak blocks and the magenta rule: data-inview="false" pauses their continuous motion (CSS);
+ * the glitch scheduler only picks a streak block at least 20% visible.
+ */
+function getInViewObserver(): IntersectionObserver {
+  inViewObserver ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const block = entry.target as HTMLElement
+        // unobserve() does not drop entries already queued: a block React has just replaced
+        // must not be flagged again, nor kept as a glitch candidate.
+        if (!block.isConnected) {
+          visibleStreaks.delete(block)
+          continue
+        }
+        block.dataset.inview = String(entry.isIntersecting)
+        if (!block.classList.contains('streaks')) continue
+        if (entry.intersectionRatio >= 0.2) visibleStreaks.add(block)
+        else visibleStreaks.delete(block)
+      }
+    },
+    { threshold: [0, 0.2] },
+  )
+  return inViewObserver
+}
+
+function getSizeObserver(): ResizeObserver {
+  sizeObserver ??= new ResizeObserver((entries) => {
+    for (const entry of entries) blockHeights.set(entry.target, entry.contentRect.height)
+  })
+  return sizeObserver
+}
+
+/**
+ * Ref callback for a streak block or the magenta rule: sets data-inview (motion.md §9); a streak
+ * block is also measured for the glitch guards (§8).
+ */
+export function observeInView(element: HTMLElement | null) {
+  if (!element) return
+  const streaks = element.classList.contains('streaks')
+  getInViewObserver().observe(element)
+  if (streaks) getSizeObserver().observe(element)
+  return () => {
+    getInViewObserver().unobserve(element)
+    visibleStreaks.delete(element)
+    if (streaks) getSizeObserver().unobserve(element)
+  }
+}
+
 // --- Runtime -----------------------------------------------------------------------------------
 
 const INTRO_END_MS = 1100
@@ -88,6 +154,10 @@ const GLITCH_FLOOR_MS = 3000
 const CYAN_SLIPS = [-12, -8, -6, 6, 8, 12] as const
 const MAGENTA_SLIPS = [-6, -4, 4, 6] as const
 const TEAR_SHIFTS = [-10, 10] as const
+/** Flash budget (motion.md §8): above this height a magenta slip would change too much area. */
+const MAGENTA_MAX_BLOCK_HEIGHT = 1090
+/** Flash budget (motion.md §8): the tear band never exceeds this height, px. */
+const TEAR_MAX_BAND = 240
 
 /** A random element; only a list that may be empty can give `undefined`. */
 function pick<T>(values: readonly [T, ...T[]]): T
@@ -98,8 +168,9 @@ function pick<T>(values: readonly T[]): T | undefined {
 const between = (min: number, max: number) => min + Math.random() * (max - min)
 
 /**
- * Starts the in-view flags, the glitch scheduler and the end of the load sequence, and opens the
- * gate of the continuous effects and of the pause controls (data-motion-ready on <html>).
+ * Starts the glitch scheduler and the end of the load sequence, and opens the gate of the
+ * continuous effects and of the pause controls (data-motion-ready on <html>). The in-view flags it
+ * relies on are registered by each element (observeInView).
  * Call once on the client, after hydration; returns the cleanup, which closes the gate again.
  */
 export function startMotionRuntime(): () => void {
@@ -120,42 +191,6 @@ export function startMotionRuntime(): () => void {
     Math.max(0, INTRO_END_MS + 100 - performance.now()),
   )
   cleanups.push(() => window.clearTimeout(introTimer))
-
-  // In-view flags. Streak blocks and the magenta rule: data-inview="false" pauses their
-  // continuous motion (CSS); the glitch scheduler only picks a streak block at least 20% visible.
-  // Diagram: its loop runs from 60% visible until it leaves the screen.
-  const visibleStreaks = new Set<HTMLElement>()
-  const inViewObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        const block = entry.target as HTMLElement
-        block.dataset.inview = String(entry.isIntersecting)
-        if (!block.classList.contains('streaks')) continue
-        if (entry.intersectionRatio >= 0.2) visibleStreaks.add(block)
-        else visibleStreaks.delete(block)
-      }
-    },
-    { threshold: [0, 0.2] },
-  )
-  document
-    .querySelectorAll<HTMLElement>('.streaks, .rule')
-    .forEach((el) => inViewObserver.observe(el))
-  cleanups.push(() => inViewObserver.disconnect())
-
-  const diagramObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        const panel = entry.target as HTMLElement
-        if (entry.intersectionRatio >= 0.6) panel.dataset.playing = ''
-        else if (!entry.isIntersecting) delete panel.dataset.playing
-      }
-    },
-    { threshold: [0, 0.6] },
-  )
-  document
-    .querySelectorAll<HTMLElement>('[data-diagram]')
-    .forEach((el) => diagramObserver.observe(el))
-  cleanups.push(() => diagramObserver.disconnect())
 
   // Glitch scheduler: one event at a time, page-wide, never while paused, reduced or hidden.
   let timer: number | undefined
@@ -184,17 +219,21 @@ export function startMotionRuntime(): () => void {
       schedule(GLITCH_FLOOR_MS - sinceLast)
       return
     }
-    const block = pick([...visibleStreaks])
+    const block = pick([...visibleStreaks].filter((candidate) => candidate.isConnected))
     if (!block) {
       schedule(between(5000, 11000))
       return
     }
     const roll = Math.random()
+    const blockHeight = blockHeights.get(block) ?? 0
+    // Slip cyan 35%, slip magenta 25%, tear 40%; on a block too tall for a magenta slip's area,
+    // its share goes to the tear (motion.md §8).
+    const cyan = roll < 0.35
+    const magenta = !cyan && roll < 0.6 && blockHeight <= MAGENTA_MAX_BLOCK_HEIGHT
     let target: HTMLElement | null
     let keyframe: Keyframe
     let duration: number
-    if (roll < 0.6) {
-      const cyan = roll < 0.35
+    if (cyan || magenta) {
       target = block.querySelector<HTMLElement>(
         cyan ? '.streaks__slip--cyan' : '.streaks__slip--magenta',
       )
@@ -204,8 +243,9 @@ export function startMotionRuntime(): () => void {
       target = block.querySelector<HTMLElement>('.streaks__tear')
       if (target) {
         // The band is chosen while the layer is invisible: only opacity and transform change
-        // during the event.
-        const height = between(3, 10)
+        // during the event. 3 to 10% of the block, never more than TEAR_MAX_BAND px.
+        const cap = blockHeight > 0 ? (TEAR_MAX_BAND / blockHeight) * 100 : 10
+        const height = Math.min(between(3, 10), cap)
         const top = between(10, 85 - height)
         target.style.clipPath = `inset(${top.toFixed(1)}% 0 ${(100 - top - height).toFixed(1)}% 0)`
       }

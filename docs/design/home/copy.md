@@ -1,10 +1,14 @@
 # Homepage copy deck (French)
 
-Every visible text of the page, with its source. Source format: `§section l.line` in `BRAND.md` v1.7 (the brand reference file of the brand kit). "UI" means an interface label that states no fact about Matthieu (navigation, buttons, accessible names). "Build" means a value computed at build time or at runtime, never typed by hand.
+Status: copy deck v2 (anti-slop, wave 1), with `spec.md` v2.
 
-Voice (§2 l.80 to l.95): first person singular, no "nous", short sentences, no exclamation mark, no emoji, no game slang, no superlative. Where BRAND writes in the third person ("il conçoit"), the copy switches to the first person without changing the content (§2 l.92).
+Every visible text of the page, with its source. Source format: `§section l.line` in `BRAND.md` v1.7 (the brand reference file of the brand kit). "README l.N" means the Coreloom UML README (`github.com/Eldenn/coreloom-uml`, file `README.md`, as read on 2026-11-29), which BRAND §1 l.49 names as the source for any other claim about the project. "UI" means an interface label that states no fact about Matthieu (navigation, buttons, accessible names, the demo's fictional example). "Build" means a value computed at build time or at runtime, never typed by hand.
+
+Voice (§2 l.80 to l.95): first person singular, no "nous", short sentences, no exclamation mark, no emoji, no game slang, no superlative. Where BRAND writes in the third person ("il conçoit"), the copy switches to the first person without changing the content (§2 l.92). Interface texts may address the visitor as "vous".
 
 Content lives in `src/content/fr.ts` (typed by a shared interface, so an English file can be added later). The IDs below can be used as keys.
+
+**Removed in v2**: P-EYEBROW, the whole pillars section (R-EYEBROW, R-H2, R-LEAD, R-OSS, R-1, R-2, R-3), J-EYEBROW, the diagram texts (J-FIG-CAPTION, J-FIG-L1 to -L3, J-FIG-M1, -M2, J-FIG-B1 to -B3, J-FIG-NOTE), the P-1 duties list. **Added**: P-1-OUTCOME to P-6-OUTCOME, J-DEMO-\*, K-\* (colophon), N-4 Colophon. **Changed**: N-2, N-3, N-4, P-1 details, the P-F terms, J-META, F-TAG.
 
 ---
 
@@ -31,15 +35,17 @@ Content lives in `src/content/fr.ts` (typed by a shared interface, so an English
 
 ## 2. Navigation
 
-| ID      | Text                                                                                                                           | Source                      |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| N-LABEL | `aria-label="Navigation principale"`                                                                                           | UI                          |
-| N-HOME  | `aria-label="Matthieu Chane, haut de page"` (monogram link, the `<img>` has `alt=""`)                                          | Brand name §1 l.29          |
-| N-1     | `Parcours` → `#parcours`                                                                                                       | UI                          |
-| N-2     | `Piliers` → `#piliers`                                                                                                         | UI; "Trois piliers" §1 l.17 |
-| N-3     | `Projet` → `#projet`                                                                                                           | UI                          |
-| N-4     | `Contact` → `#contact`                                                                                                         | UI                          |
-| N-PAUSE | Accessible name `Pause des animations`; visible `PAUSE DES ANIMATIONS` (≥ 600px) or `PAUSE` (< 600px); state by `aria-pressed` | UI (WCAG 2.2.2)             |
+| ID      | Text                                                                                                                           | Source             |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| N-LABEL | `aria-label="Navigation principale"`                                                                                           | UI                 |
+| N-HOME  | `aria-label="Matthieu Chane, haut de page"` (monogram link, the `<img>` has `alt=""`)                                          | Brand name §1 l.29 |
+| N-1     | `Parcours` → `#parcours`                                                                                                       | UI                 |
+| N-2     | `Projet` → `#projet`                                                                                                           | UI                 |
+| N-3     | `Contact` → `#contact`                                                                                                         | UI                 |
+| N-4     | `Colophon` → `#colophon`                                                                                                       | UI                 |
+| N-PAUSE | Accessible name `Pause des animations`; visible `PAUSE DES ANIMATIONS` (≥ 600px) or `PAUSE` (< 600px); state by `aria-pressed` | UI (WCAG 2.2.2)    |
+
+The v1 link `Piliers` → `#piliers` is removed.
 
 ---
 
@@ -56,28 +62,44 @@ Content lives in `src/content/fr.ts` (typed by a shared interface, so an English
 | H-HUD-BUILD  | `VERSION {version} · COMMIT {hash7} · BUILD {AAAA-MM-JJ}`                                                                       | Build (true values, §2 l.95, §7 l.275). A missing value removes its segment.  |
 | H-HUD-CLOCK  | Running: `BORDEAUX {HH:MM}` (Europe/Paris time). Static (no JS, paused, reduced motion): `BORDEAUX · EUROPE/PARIS`              | Bordeaux §1 l.30; time computed at runtime                                    |
 
+The hero streaks have no text (no text on streaks, §7 l.268). What they encode is said in the colophon (K-STREAKS).
+
 ---
 
 ## 4. Career (`#parcours`)
 
-| ID        | Text                                                              | Source                               |
-| --------- | ----------------------------------------------------------------- | ------------------------------------ |
-| P-EYEBROW | `01 // DEPUIS 2019`                                               | Earliest position, June 2019 §1 l.37 |
-| P-H2      | `Parcours`                                                        | UI                                   |
-| P-INTRO   | `J'ai plus de 7 ans d'expérience en développement web et mobile.` | §1 l.31                              |
+| ID      | Text                                                              | Source  |
+| ------- | ----------------------------------------------------------------- | ------- |
+| P-H2    | `Parcours`                                                        | UI      |
+| P-INTRO | `J'ai plus de 7 ans d'expérience en développement web et mobile.` | §1 l.31 |
+
+No eyebrow (v1 P-EYEBROW `01 // DEPUIS 2019` is removed; the earliest date is in the log, P-6).
 
 ### Log (ordered list, most recent start first)
 
-| ID  | Dates (displayed / `datetime`)                  | Title (`h3`)                         | Organisation line                    | Details                                                                                                                                                                                                                                          | Source  |
-| --- | ----------------------------------------------- | ------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| P-1 | `Avr. 2024 — aujourd'hui` / `2024-04`           | `Lead Tech` (`lang="en"`)            | `Neat Protect, insurtech, Bordeaux`  | List: `Direction technique de la plateforme` · `Architecture` · `Revue de code` · `Standards de livraison` · `Monitoring et réponse aux incidents avec Datadog` · `DevOps et automatisation des mises en production` · `Encadrement de l'équipe` | §1 l.32 |
-| P-2 | `Avr. 2023 — avr. 2024` / `2023-04`, `2024-04`  | `Fullstack Developer` (`lang="en"`)  | `Neat Protect`                       | none                                                                                                                                                                                                                                             | §1 l.33 |
-| P-3 | `Mars 2023 — mai 2025` / `2023-03`, `2025-05`   | `Mentor`                             | `OpenClassrooms`                     | `Accompagnement d'étudiants en développement web.`                                                                                                                                                                                               | §1 l.35 |
-| P-4 | `Juil. 2021 — avr. 2023` / `2021-07`, `2023-04` | `Full Stack Developer` (`lang="en"`) | `Dotmind, agence digitale, Bordeaux` | none                                                                                                                                                                                                                                             | §1 l.36 |
-| P-5 | `Sept. 2020 — aujourd'hui` / `2020-09`          | `Développeur freelance`              | `Clients directs`                    | `Applications web et mobiles, du cadrage à la livraison.`                                                                                                                                                                                        | §1 l.34 |
-| P-6 | `Juin 2019 — sept. 2020` / `2019-06`, `2020-09` | `Analyste programmeur`               | `CRITT Informatique`                 | none                                                                                                                                                                                                                                             | §1 l.37 |
+| ID  | Dates (displayed / `datetime`)                  | Title (`h3`)                         | Organisation line                    | Details (fallback line)                                                                                                                                                                                                   | Source  |
+| --- | ----------------------------------------------- | ------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| P-1 | `Avr. 2024 — aujourd'hui` / `2024-04`           | `Lead Tech` (`lang="en"`)            | `Neat Protect, insurtech, Bordeaux`  | `Direction technique de la plateforme, architecture, revue de code, standards de livraison, monitoring et réponse aux incidents avec Datadog, DevOps et automatisation des mises en production, encadrement de l'équipe.` | §1 l.32 |
+| P-2 | `Avr. 2023 — avr. 2024` / `2023-04`, `2024-04`  | `Fullstack Developer` (`lang="en"`)  | `Neat Protect`                       | none                                                                                                                                                                                                                      | §1 l.33 |
+| P-3 | `Mars 2023 — mai 2025` / `2023-03`, `2025-05`   | `Mentor`                             | `OpenClassrooms`                     | `Accompagnement d'étudiants en développement web.`                                                                                                                                                                        | §1 l.35 |
+| P-4 | `Juil. 2021 — avr. 2023` / `2021-07`, `2023-04` | `Full Stack Developer` (`lang="en"`) | `Dotmind, agence digitale, Bordeaux` | none                                                                                                                                                                                                                      | §1 l.36 |
+| P-5 | `Sept. 2020 — aujourd'hui` / `2020-09`          | `Développeur freelance`              | `Clients directs`                    | `Applications web et mobiles, du cadrage à la livraison.`                                                                                                                                                                 | §1 l.34 |
+| P-6 | `Juin 2019 — sept. 2020` / `2019-06`, `2020-09` | `Analyste programmeur`               | `CRITT Informatique`                 | none                                                                                                                                                                                                                      | §1 l.37 |
 
-Note: the two job titles keep BRAND's spellings ("Fullstack Developer" at Neat Protect, "Full Stack Developer" at Dotmind).
+Note: the two job titles keep BRAND's spellings ("Fullstack Developer" at Neat Protect, "Full Stack Developer" at Dotmind). P-1's details are BRAND §1 l.32's list written as one sentence, words unchanged, first letter capitalised and a full stop added.
+
+### Outcomes (one line per entry, `outcome` field)
+
+| ID          | Text            | Source                     |
+| ----------- | --------------- | -------------------------- |
+| P-1-OUTCOME | `[à compléter]` | Matthieu (not in BRAND §1) |
+| P-2-OUTCOME | `[à compléter]` | Matthieu                   |
+| P-3-OUTCOME | `[à compléter]` | Matthieu                   |
+| P-4-OUTCOME | `[à compléter]` | Matthieu                   |
+| P-5-OUTCOME | `[à compléter]` | Matthieu                   |
+| P-6-OUTCOME | `[à compléter]` | Matthieu                   |
+
+Rendering rule (`spec.md` §2.5): each entry shows **one** line after its organisation: the outcome if provided; otherwise the details if the entry has some (P-1, P-3, P-5); otherwise nothing (P-2, P-4, P-6). `[à compléter]` is never displayed: `isProvided()` filters it out. Writing guide for Matthieu: one sentence, first person, a verb of action, a number when one exists (§2 l.87), no superlative, for example the shape "J'ai … , ce qui a …" (shape only, not content to copy).
 
 ### Way of working
 
@@ -91,68 +113,75 @@ Note: the two job titles keep BRAND's spellings ("Fullstack Developer" at Neat P
 
 ### Facts (description list)
 
-| ID        | Term (`dt`, HUD) | Value (`dd`)                                                                                                              | Source  |
-| --------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------- | ------- |
-| P-F-BASE  | `BASE`           | `Bordeaux (Cenon), France`                                                                                                | §1 l.30 |
-| P-F-LANG  | `LANGUES`        | `Français natif, anglais professionnel`                                                                                   | §1 l.30 |
-| P-F-EDU   | `FORMATION`      | `Licence pro TLWTM, Université de Poitiers (2019-2020)` and `BTS SIO (2017-2019)`                                         | §1 l.38 |
-| P-F-STACK | `STACK`          | `React / React Native / TypeScript / JavaScript / Node.js / PHP / Symfony / MySQL / Redis / Java Android / Datadog / Git` | §1 l.39 |
+| ID        | Term (`dt`, text, not HUD) | Value (`dd`)                                                                                                              | Source  |
+| --------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------- |
+| P-F-BASE  | `Base`                     | `Bordeaux (Cenon), France`                                                                                                | §1 l.30 |
+| P-F-LANG  | `Langues`                  | `Français natif, anglais professionnel`                                                                                   | §1 l.30 |
+| P-F-EDU   | `Formation`                | `Licence pro TLWTM, Université de Poitiers (2019-2020)` and `BTS SIO (2017-2019)`                                         | §1 l.38 |
+| P-F-STACK | `Stack`                    | `React / React Native / TypeScript / JavaScript / Node.js / PHP / Symfony / MySQL / Redis / Java Android / Datadog / Git` | §1 l.39 |
 
 ---
 
-## 5. Pillars (`#piliers`)
+## 5. (removed in v2)
 
-| ID        | Text                                                                                             | Source                                         |
-| --------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| R-EYEBROW | `02 // TROIS PILIERS`                                                                            | §1 l.17                                        |
-| R-H2      | `Le croisement`                                                                                  | §1 l.15 ("Ce qui le rend rare. Le croisement") |
-| R-LEAD    | `Du code solide, des agents IA utiles, et une signature visuelle.`                               | §1 l.15                                        |
-| R-OSS     | `L'open source est la preuve transversale : c'est là que les trois piliers se voient en public.` | §1 l.25                                        |
-
-### Cards
-
-| ID  | Label (HUD) | `h3`                        | Text                                                                                                                                  | Proof                                 | Source                                                                                         |
-| --- | ----------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| R-1 | `PILIER 01` | `Engineering` (`lang="en"`) | `Je construis des logiciels fiables et je sais mener une équipe technique.`                                                           | Link `Voir le parcours` → `#parcours` | §1 l.21 (proof: projects, architecture, lead role)                                             |
-| R-2 | `PILIER 02` | `IA agentique`              | `Je conçois des agents et des workflows IA utiles, pas des démos.`                                                                    | Link `Voir Coreloom UML` → `#projet`  | §1 l.22; Coreloom UML is the main proof of this pillar §1 l.42                                 |
-| R-3 | `PILIER 03` | `Direction artistique`      | `Ce que je livre a une signature visuelle reconnaissable.` then `Ce n'est pas un métier séparé : c'est ma manière de faire le reste.` | HUD `PREUVE // CE SITE`               | §1 l.23 (proof: the branding, the site); §1 l.57 (never a separate job, "sa manière de faire") |
+The pillars section and its texts (R-\*) are removed. Where each pillar is now shown: Engineering in the career log (§4), agentic AI in the project demo (§6), art direction in the colophon (§8). The sentence of R-3 on art direction moves to K-INTRO.
 
 ---
 
 ## 6. Featured project (`#projet`)
 
-| ID             | Text                                                                                                                                                                                                                                                                                                                                                                  | Source                                                    |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| J-EYEBROW      | `03 // PROJET PHARE // EN COURS`                                                                                                                                                                                                                                                                                                                                      | "Projet phare" §1 l.42; in progress §1 l.42, l.49         |
-| J-H2           | `Coreloom UML`                                                                                                                                                                                                                                                                                                                                                        | §1 l.42                                                   |
-| J-SLOGAN       | `Draw your software architectures in UML, and share them with a link.` (`lang="en"`)                                                                                                                                                                                                                                                                                  | §1 l.48                                                   |
-| J-WHAT         | `Coreloom UML est un outil de conception logicielle. On y dessine ses architectures en UML (C4, déploiement, classes, séquence, états, entité-relation, cas d'usage, activité, composants, paquets), écrites en Mermaid, PlantUML ou JSON et rendues en direct, puis on les partage par un lien : privé, public, ou protégé par un code.`                             | §1 l.44                                                   |
-| J-AGENT        | `La partie IA agentique : un assistant d'espace de travail qui tourne sur le modèle de l'utilisateur. Il lit les vues d'une architecture et propose des modifications sous forme de diffs à accepter, refuser ou annuler. En mode auto, il propose des actions sur les projets, toujours mises en attente et appliquées seulement quand le propriétaire les accepte.` | §1 l.45 (first three sentences)                           |
-| J-AGENT-2      | `Il peut aussi lancer une recherche web, résumer des fichiers joints, lire, dans un bac à sable, le dépôt GitHub suivi par un projet, et générer des conventions d'agents pour plusieurs outils de développement.`                                                                                                                                                    | §1 l.45 (the list of named third-party tools is left out) |
-| J-PRINCIPLE-H3 | `L'IA propose, l'humain valide.`                                                                                                                                                                                                                                                                                                                                      | §1 l.46                                                   |
-| J-PRINCIPLE    | `Rien n'est appliqué sans accord.`                                                                                                                                                                                                                                                                                                                                    | §1 l.46                                                   |
-| J-STATUS       | `Le projet est en cours : plusieurs fonctions de l'assistant sont derrière des feature flags désactivés par défaut.`                                                                                                                                                                                                                                                  | §1 l.49                                                   |
-| J-STACK        | `AdonisJS v7 / React 19 / TypeScript strict / pnpm / Turborepo`                                                                                                                                                                                                                                                                                                       | §1 l.47                                                   |
-| J-MONO         | `Monorepo : une API, une application web et un CLI.`                                                                                                                                                                                                                                                                                                                  | §1 l.47                                                   |
-| J-META         | `LICENCE MIT // OPEN SOURCE`                                                                                                                                                                                                                                                                                                                                          | §1 l.42                                                   |
-| J-CTA          | Visible `Voir le dépôt`; `aria-label="Voir le dépôt Coreloom UML sur GitHub"`; `href="https://github.com/Eldenn/coreloom-uml"`                                                                                                                                                                                                                                        | §1 l.42                                                   |
+| ID        | Text                                                                                                                                                                                                                                                                                                                                                                  | Source                                                    |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| J-H2      | `Coreloom UML`                                                                                                                                                                                                                                                                                                                                                        | §1 l.42                                                   |
+| J-SLOGAN  | `Draw your software architectures in UML, and share them with a link.` (`lang="en"`)                                                                                                                                                                                                                                                                                  | §1 l.48                                                   |
+| J-WHAT    | `Coreloom UML est un outil de conception logicielle. On y dessine ses architectures en UML (C4, déploiement, classes, séquence, états, entité-relation, cas d'usage, activité, composants, paquets), écrites en Mermaid, PlantUML ou JSON et rendues en direct, puis on les partage par un lien : privé, public, ou protégé par un code.`                             | §1 l.44                                                   |
+| J-AGENT   | `La partie IA agentique : un assistant d'espace de travail qui tourne sur le modèle de l'utilisateur. Il lit les vues d'une architecture et propose des modifications sous forme de diffs à accepter, refuser ou annuler. En mode auto, il propose des actions sur les projets, toujours mises en attente et appliquées seulement quand le propriétaire les accepte.` | §1 l.45 (first three sentences)                           |
+| J-AGENT-2 | `Il peut aussi lancer une recherche web, résumer des fichiers joints, lire, dans un bac à sable, le dépôt GitHub suivi par un projet, et générer des conventions d'agents pour plusieurs outils de développement.`                                                                                                                                                    | §1 l.45 (the list of named third-party tools is left out) |
+| J-STATUS  | `Le projet est en cours : plusieurs fonctions de l'assistant sont derrière des feature flags désactivés par défaut.`                                                                                                                                                                                                                                                  | §1 l.49                                                   |
+| J-STACK   | `AdonisJS v7 / React 19 / TypeScript strict / pnpm / Turborepo`                                                                                                                                                                                                                                                                                                       | §1 l.47                                                   |
+| J-MONO    | `Monorepo : une API, une application web et un CLI.`                                                                                                                                                                                                                                                                                                                  | §1 l.47                                                   |
+| J-META    | `Open source, licence MIT.` (text, not HUD)                                                                                                                                                                                                                                                                                                                           | §1 l.42                                                   |
+| J-CTA     | Visible `Voir le dépôt`; `aria-label="Voir le dépôt Coreloom UML sur GitHub"`; `href="https://github.com/Eldenn/coreloom-uml"`                                                                                                                                                                                                                                        | §1 l.42                                                   |
 
-No user count, no star count, no download count, no "production-ready", no other project, no mention of the project it derives from (§1 l.49, l.51).
+No eyebrow (v1 J-EYEBROW `03 // PROJET PHARE // EN COURS` is removed; "en cours" is in J-STATUS). No user count, no star count, no download count, no "production-ready", no other project, no mention of the project it derives from (§1 l.49, l.51).
 
-### Diagram (SVG, `role="img"`, labelled by its caption)
+### Demo panel (`spec.md` §2.7.1)
 
-| ID            | Text                                                                                                                                                       | Source                                  |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| J-FIG-CAPTION | `Diagramme de séquence : l'assistant lit les vues et propose un diff ; le propriétaire l'accepte, le refuse ou l'annule. Rien n'est appliqué sans accord.` | §1 l.45, l.46                           |
-| J-FIG-L1      | `Assistant`                                                                                                                                                | §1 l.45                                 |
-| J-FIG-L2      | `Vues`                                                                                                                                                     | §1 l.45 ("les vues d'une architecture") |
-| J-FIG-L3      | `Propriétaire`                                                                                                                                             | §1 l.45                                 |
-| J-FIG-M1      | `lit les vues`                                                                                                                                             | §1 l.45                                 |
-| J-FIG-M2      | `propose un diff`                                                                                                                                          | §1 l.45                                 |
-| J-FIG-B1      | `Accepter`                                                                                                                                                 | §1 l.45                                 |
-| J-FIG-B2      | `Refuser`                                                                                                                                                  | §1 l.45                                 |
-| J-FIG-B3      | `Annuler`                                                                                                                                                  | §1 l.45                                 |
-| J-FIG-NOTE    | `Rien n'est appliqué sans accord.`                                                                                                                         | §1 l.46                                 |
+| ID                | Text                                                                    | Source                                                                          |
+| ----------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| J-PRINCIPLE-H3    | `L'IA propose, l'humain valide.` (the panel's `h3`, names the group)    | §1 l.46                                                                         |
+| J-PRINCIPLE       | `Rien n'est appliqué sans accord.`                                      | §1 l.46                                                                         |
+| J-DEMO-NOTE       | `Simulation : aucun modèle n'est appelé, la vue est un exemple fictif.` | UI (honesty: §1 l.22 "pas des démos", §2 l.94)                                  |
+| J-DEMO-PROPOSAL   | `L'assistant propose d'ajouter une classe Paiement liée à Commande.`    | Mechanism §1 l.45 ("propose des modifications sous forme de diffs"); example UI |
+| J-DEMO-VIEW       | `Vue d'exemple : un diagramme de classes en Mermaid.`                   | Class diagrams and Mermaid §1 l.44; example UI                                  |
+| J-DEMO-ADDED-SR   | `Lignes proposées :` (visually hidden, before the proposed lines)       | UI                                                                              |
+| J-DEMO-B-ACCEPT   | `Accepter`                                                              | §1 l.45; README l.63 ("accept")                                                 |
+| J-DEMO-B-REJECT   | `Refuser`                                                               | §1 l.45; README l.63 ("reject")                                                 |
+| J-DEMO-B-UNDO     | `Annuler` (shown only after Accepter)                                   | §1 l.45; README l.63-64 ("undo")                                                |
+| J-DEMO-B-RESET    | `Revoir la proposition`                                                 | UI                                                                              |
+| J-DEMO-S-PENDING  | `Diff en attente de votre décision.` (prerendered in the status region) | UI; principle §1 l.46                                                           |
+| J-DEMO-S-ACCEPTED | `Diff accepté : la classe Paiement est ajoutée à la vue.`               | UI                                                                              |
+| J-DEMO-S-REJECTED | `Diff refusé : la vue n'a pas changé.`                                  | UI                                                                              |
+| J-DEMO-S-UNDONE   | `Diff annulé : la vue revient à son état d'avant.`                      | UI; README l.63-64 ("undo")                                                     |
+
+### Demo view (code, not translated; fictional example, `white-space: pre`)
+
+| ID             | Line                      | Part                             |
+| -------------- | ------------------------- | -------------------------------- |
+| J-DEMO-CODE-1  | `classDiagram`            | view                             |
+| J-DEMO-CODE-2  | `  Client --> Commande`   | view                             |
+| J-DEMO-CODE-3  | `  class Commande {`      | view                             |
+| J-DEMO-CODE-4  | `    +date`               | view                             |
+| J-DEMO-CODE-5  | `    +total`              | view                             |
+| J-DEMO-CODE-6  | `  }`                     | view                             |
+| J-DEMO-CODE-7  | `  Commande --> Paiement` | proposed (pending: prefixed `+`) |
+| J-DEMO-CODE-8  | `  class Paiement {`      | proposed                         |
+| J-DEMO-CODE-9  | `    +montant`            | proposed                         |
+| J-DEMO-CODE-10 | `  }`                     | proposed                         |
+
+Sketch labels (SVG, `aria-hidden`): `Client`, `Commande`, `Paiement` (same identifiers as the code).
+
+The example names (Client, Commande, Paiement) are invented on purpose and said to be fictional (J-DEMO-NOTE): they describe no project of Matthieu's and no screen of the real product.
 
 ---
 
@@ -172,13 +201,46 @@ No e-mail address, no phone number (§1 l.76).
 
 ---
 
-## 8. Footer
+## 8. Colophon (`#colophon`)
+
+| ID              | Text                                                                                                                                                                                                                                                            | Source                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| K-H2            | `Colophon`                                                                                                                                                                                                                                                      | UI                                                                                                     |
+| K-LEAD          | `Comment ce site est fait.`                                                                                                                                                                                                                                     | UI                                                                                                     |
+| K-INTRO         | `La direction artistique n'est pas un métier séparé : c'est ma manière de faire le reste.`                                                                                                                                                                      | §1 l.57, switched to the first person (§2 l.92); to validate by Matthieu                               |
+| K-T-FONTS       | `Polices` (`dt`)                                                                                                                                                                                                                                                | UI                                                                                                     |
+| K-FONTS-LEAD    | `Trois polices libres, aucune autre.`                                                                                                                                                                                                                           | §4 l.160, l.185                                                                                        |
+| K-FONT-1        | `Big Shoulders Display` (set in Big Shoulders Display 800) then ` : les titres.`                                                                                                                                                                                | §4 l.176 to l.178                                                                                      |
+| K-FONT-2        | `Chakra Petch` (set in Chakra Petch 600) then ` : le texte courant.`                                                                                                                                                                                            | §4 l.179                                                                                               |
+| K-FONT-3        | `JetBrains Mono` (set in JetBrains Mono) then ` : le code, les dates et les valeurs de build.`                                                                                                                                                                  | §4 l.180, l.181; dates and build values `spec.md` §2.5, §4.7                                           |
+| K-T-COLOURS     | `Couleurs` (`dt`)                                                                                                                                                                                                                                               | UI                                                                                                     |
+| K-COLOURS-LEAD  | `Dix couleurs, pas une de plus.`                                                                                                                                                                                                                                | §3 l.108 ("pas une de plus"); count of the list l.113 to l.126 (BRAND says "Onze", lists ten: see §10) |
+| K-C-1 to K-C-10 | Name and hex, in this order: `Signal` `#F7E600`, `Cyan` `#19E3E6`, `Magenta` `#FF2E9E`, `Nuit` `#06121A`, `Pétrole` `#0B1A22`, `Pétrole clair` `#11262F`, `Pétrole trait` `#1E3945`, `Os` `#E9EEF0`, `Platine` `#C5CDD1`, `Acier` `#7E96A3`                     | §3 l.113 to l.126 (names from the token names, accents restored)                                       |
+| K-T-MOTION      | `Mouvement` (`dt`)                                                                                                                                                                                                                                              | UI                                                                                                     |
+| K-MOTION        | `Le mouvement rejoue la fabrication de la marque : les stries se calent, le coin se coupe, les titres s'impriment. Tout s'arrête avec le bouton Pause, ou si votre système demande moins d'animations. Aucun effet ne clignote plus de trois fois par seconde.` | UI: describes `motion.md` §0, §6, §8 (true by construction); to validate by Matthieu                   |
+| K-T-MOTIFS      | `Motifs` (`dt`)                                                                                                                                                                                                                                                 | UI                                                                                                     |
+| K-MOTIFS-LEAD   | `Deux motifs au plus par section, en plus du logo :`                                                                                                                                                                                                            | §7 l.245                                                                                               |
+| K-M-1           | `Navigation : aucun.`                                                                                                                                                                                                                                           | `spec.md` §2.1                                                                                         |
+| K-M-2           | `Haut de page : stries sur jaune, étiquettes HUD.`                                                                                                                                                                                                              | `spec.md` §2.1                                                                                         |
+| K-M-3           | `Parcours : aucun.`                                                                                                                                                                                                                                             | `spec.md` §2.1                                                                                         |
+| K-M-4           | `Coreloom UML : coin coupé.`                                                                                                                                                                                                                                    | `spec.md` §2.1                                                                                         |
+| K-M-5           | `Contact : stries sur pétrole, ligne magenta.`                                                                                                                                                                                                                  | `spec.md` §2.1                                                                                         |
+| K-M-6           | `Colophon : aucun.`                                                                                                                                                                                                                                             | `spec.md` §2.1                                                                                         |
+| K-M-7           | `Pied de page : étiquettes HUD.`                                                                                                                                                                                                                                | `spec.md` §2.1                                                                                         |
+| K-T-STREAKS     | `Stries` (`dt`; the whole row exists only with commit data)                                                                                                                                                                                                     | UI                                                                                                     |
+| K-STREAKS       | `Les stries du haut de page sont les {n} derniers commits de ce dépôt, le plus récent à gauche : un groupe de traits par commit, d'autant plus espacé que le commit a changé de lignes.`                                                                        | Build (`n` = number of commits drawn, 9 to 24, `motion.md` §2); UI                                     |
+
+The colophon makes no claim about Matthieu beyond K-INTRO (BRAND §1 l.57). Every other sentence describes this page and is true by construction; if the page changes, the sentence changes with it.
+
+---
+
+## 9. Footer
 
 | ID      | Text                                                                                                              | Source                                  |
 | ------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | F-LOGO  | `logotype-horizontal-petrole.svg`, `alt="Matthieu Chane"`                                                         | §1 l.29, §5 l.203                       |
 | F-COPY  | `© {année du build} Matthieu Chane`                                                                               | Name §1 l.29; year = build year (build) |
-| F-TAG   | `SOFTWARE WITH TASTE` (capital label, no full stop)                                                               | §1 l.72                                 |
+| F-TAG   | `Software with taste.` (`lang="en"`, text with its full stop, not a HUD label)                                    | §1 l.72 (full stop in a text)           |
 | F-BUILD | `VERSION {version} // COMMIT {hash7} // BUILD {AAAA-MM-JJ}`                                                       | Build (§2 l.95)                         |
 | F-SRC   | `Code source : github.com/Eldenn/matthieu-chane-website`, link `https://github.com/Eldenn/matthieu-chane-website` | The repository is public                |
 | F-LEGAL | `Mentions légales` (editor and host)                                                                              | `[à compléter]`: see open questions     |
@@ -186,28 +248,35 @@ No e-mail address, no phone number (§1 l.76).
 
 ---
 
-## 9. Accessible names and hidden texts (summary)
+## 10. Accessible names and hidden texts (summary)
 
-| Element                                                         | French text                                          |
-| --------------------------------------------------------------- | ---------------------------------------------------- |
-| Skip link                                                       | `Aller au contenu`                                   |
-| `<nav>`                                                         | `aria-label="Navigation principale"`                 |
-| Monogram link                                                   | `aria-label="Matthieu Chane, haut de page"`          |
-| Hero `h1` image                                                 | `alt="Matthieu Chane"`                               |
-| Pause control                                                   | name `Pause des animations`, `aria-pressed="true     | false"` |
-| Project button                                                  | `aria-label="Voir le dépôt Coreloom UML sur GitHub"` |
-| Diagram                                                         | `role="img"` + `aria-labelledby` → J-FIG-CAPTION     |
-| Contact list                                                    | `aria-label="Réseaux"`                               |
-| Footer logo                                                     | `alt="Matthieu Chane"`                               |
-| Sections                                                        | `aria-labelledby` → their `h2` (no extra label)      |
-| Streaks, scan gap, rule, career line and markers, caret, arrows | `aria-hidden="true"`, no text                        |
+| Element                                                                                       | French text                                                                     |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Skip link                                                                                     | `Aller au contenu`                                                              |
+| `<nav>`                                                                                       | `aria-label="Navigation principale"`                                            |
+| Monogram link                                                                                 | `aria-label="Matthieu Chane, haut de page"`                                     |
+| Hero `h1` image                                                                               | `alt="Matthieu Chane"`                                                          |
+| Pause control                                                                                 | name `Pause des animations`, `aria-pressed="true"` or `"false"`                 |
+| Project button                                                                                | `aria-label="Voir le dépôt Coreloom UML sur GitHub"`                            |
+| Demo group                                                                                    | `role="group"`, `aria-labelledby` → J-PRINCIPLE-H3                              |
+| Demo status                                                                                   | `role="status"`, holds J-DEMO-S-\* (visible), prerendered with J-DEMO-S-PENDING |
+| Demo proposed lines                                                                           | visually hidden J-DEMO-ADDED-SR before them; the `+` signs are `aria-hidden`    |
+| Demo buttons                                                                                  | their visible text (J-DEMO-B-\*), no `aria-label`                               |
+| Contact list                                                                                  | `aria-label="Réseaux"`                                                          |
+| Footer logo                                                                                   | `alt="Matthieu Chane"`                                                          |
+| Sections                                                                                      | `aria-labelledby` → their `h2` (no extra label)                                 |
+| Streaks, scan gap, rule, career line and markers, caret, arrows, demo sketch, colour swatches | `aria-hidden="true"`, no text                                                   |
 
 ---
 
-## 10. Fields `[à compléter]`
+## 11. Fields `[à compléter]` and questions for Matthieu
 
 1. **Site URL**: canonical, `og:url` (M-OG-URL, M-CANONICAL). BRAND §15 l.419.
 2. **Open Graph image** (1200 × 630) and its alt text (M-OG-IMAGE, M-OG-IMAGE-ALT). No file of this size in the kit.
 3. **Legal notice** (F-LEGAL): a public French site published by a freelancer usually needs a legal notice (editor, host). Host unknown, no deployment yet; whether to show it, and what Matthieu wants to publish there, is his call (BRAND §1 l.76 forbids publishing his e-mail or address without his agreement).
+4. **Six outcomes** (P-1-OUTCOME to P-6-OUTCOME), one sentence each, a concrete result with a number when one exists: Lead Tech at Neat Protect (first priority), Fullstack Developer at Neat Protect, Mentor at OpenClassrooms, Full Stack Developer at Dotmind, freelance developer, analyst programmer at CRITT Informatique. Until then the fallback of §4 applies and nothing is invented.
+5. **To validate**: K-INTRO (his sentence on art direction in the first person) and K-MOTION (the motion sentence of the colophon).
+6. **To confirm** (non-blocking): "Annuler" undoes an accepted diff (README l.63-64), which is how the demo works.
+7. **To correct in BRAND**: §3 l.108 says "Onze couleurs" and lists ten. The page says "Dix couleurs" (K-COLOURS-LEAD) until Matthieu names an eleventh colour or corrects BRAND.
 
-Everything else on the page is either sourced in BRAND or computed at build time.
+Everything else on the page is either sourced in BRAND, in the Coreloom UML README, an interface label, or computed at build time.

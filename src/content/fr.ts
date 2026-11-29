@@ -27,9 +27,9 @@ export const fr = frenchSpacing<SiteContent>({
     homeLabel: 'Matthieu Chane, haut de page',
     links: [
       { label: 'Parcours', href: '#parcours' },
-      { label: 'Piliers', href: '#piliers' },
       { label: 'Projet', href: '#projet' },
       { label: 'Contact', href: '#contact' },
+      { label: 'Colophon', href: '#colophon' },
     ],
   },
   motionToggle: { short: 'Pause', more: ' des animations' },
@@ -53,7 +53,6 @@ export const fr = frenchSpacing<SiteContent>({
     status: 'STATUT · OUVERT AUX POSTES ET AUX MISSIONS FREELANCE',
   },
   career: {
-    eyebrow: '01 // DEPUIS 2019',
     title: 'Parcours',
     intro: "J'ai plus de 7 ans d'expérience en développement web et mobile.",
     entries: [
@@ -62,27 +61,23 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: "aujourd'hui" },
         title: { text: 'Lead Tech', lang: 'en' },
         organisation: 'Neat Protect, insurtech, Bordeaux',
-        responsibilities: [
-          'Direction technique de la plateforme',
-          'Architecture',
-          'Revue de code',
-          'Standards de livraison',
-          'Monitoring et réponse aux incidents avec Datadog',
-          'DevOps et automatisation des mises en production',
-          "Encadrement de l'équipe",
-        ],
+        outcome: TO_COMPLETE, // P-1-OUTCOME: not provided yet, the details show instead
+        details:
+          "Direction technique de la plateforme, architecture, revue de code, standards de livraison, monitoring et réponse aux incidents avec Datadog, DevOps et automatisation des mises en production, encadrement de l'équipe.",
       },
       {
         start: { label: 'Avr. 2023', datetime: '2023-04' },
         end: { label: 'avr. 2024', datetime: '2024-04' },
         title: { text: 'Fullstack Developer', lang: 'en' },
         organisation: 'Neat Protect',
+        outcome: TO_COMPLETE, // P-2-OUTCOME
       },
       {
         start: { label: 'Mars 2023', datetime: '2023-03' },
         end: { label: 'mai 2025', datetime: '2025-05' },
         title: { text: 'Mentor' },
         organisation: 'OpenClassrooms',
+        outcome: TO_COMPLETE, // P-3-OUTCOME
         details: "Accompagnement d'étudiants en développement web.",
       },
       {
@@ -90,12 +85,14 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: 'avr. 2023', datetime: '2023-04' },
         title: { text: 'Full Stack Developer', lang: 'en' },
         organisation: 'Dotmind, agence digitale, Bordeaux',
+        outcome: TO_COMPLETE, // P-4-OUTCOME
       },
       {
         start: { label: 'Sept. 2020', datetime: '2020-09' },
         end: { label: "aujourd'hui" },
         title: { text: 'Développeur freelance' },
         organisation: 'Clients directs',
+        outcome: TO_COMPLETE, // P-5-OUTCOME
         details: 'Applications web et mobiles, du cadrage à la livraison.',
       },
       {
@@ -103,6 +100,7 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: 'sept. 2020', datetime: '2020-09' },
         title: { text: 'Analyste programmeur' },
         organisation: 'CRITT Informatique',
+        outcome: TO_COMPLETE, // P-6-OUTCOME
       },
     ],
     way: {
@@ -115,14 +113,14 @@ export const fr = frenchSpacing<SiteContent>({
       ],
     },
     facts: [
-      { term: 'BASE', values: ['Bordeaux (Cenon), France'] },
-      { term: 'LANGUES', values: ['Français natif, anglais professionnel'] },
+      { term: 'Base', values: ['Bordeaux (Cenon), France'] },
+      { term: 'Langues', values: ['Français natif, anglais professionnel'] },
       {
-        term: 'FORMATION',
+        term: 'Formation',
         values: ['Licence pro TLWTM, Université de Poitiers (2019-2020)', 'BTS SIO (2017-2019)'],
       },
       {
-        term: 'STACK',
+        term: 'Stack',
         mono: true,
         values: [
           'React / React Native / TypeScript / JavaScript / Node.js / PHP / Symfony / MySQL / Redis / Java Android / Datadog / Git',
@@ -130,38 +128,7 @@ export const fr = frenchSpacing<SiteContent>({
       },
     ],
   },
-  pillars: {
-    eyebrow: '02 // TROIS PILIERS',
-    title: 'Le croisement',
-    lead: 'Du code solide, des agents IA utiles, et une signature visuelle.',
-    openSource:
-      "L'open source est la preuve transversale : c'est là que les trois piliers se voient en public.",
-    items: [
-      {
-        label: 'PILIER 01',
-        title: { text: 'Engineering', lang: 'en' },
-        text: ['Je construis des logiciels fiables et je sais mener une équipe technique.'],
-        proof: { kind: 'link', label: 'Voir le parcours', href: '#parcours' },
-      },
-      {
-        label: 'PILIER 02',
-        title: { text: 'IA agentique' },
-        text: ['Je conçois des agents et des workflows IA utiles, pas des démos.'],
-        proof: { kind: 'link', label: 'Voir Coreloom UML', href: '#projet' },
-      },
-      {
-        label: 'PILIER 03',
-        title: { text: 'Direction artistique' },
-        text: [
-          'Ce que je livre a une signature visuelle reconnaissable.',
-          "Ce n'est pas un métier séparé : c'est ma manière de faire le reste.",
-        ],
-        proof: { kind: 'hud', label: 'PREUVE // CE SITE' },
-      },
-    ],
-  },
   project: {
-    eyebrow: '03 // PROJET PHARE // EN COURS',
     title: 'Coreloom UML',
     slogan: {
       text: 'Draw your software architectures in UML, and share them with a link.',
@@ -172,25 +139,47 @@ export const fr = frenchSpacing<SiteContent>({
       "La partie IA agentique : un assistant d'espace de travail qui tourne sur le modèle de l'utilisateur. Il lit les vues d'une architecture et propose des modifications sous forme de diffs à accepter, refuser ou annuler. En mode auto, il propose des actions sur les projets, toujours mises en attente et appliquées seulement quand le propriétaire les accepte.",
       "Il peut aussi lancer une recherche web, résumer des fichiers joints, lire, dans un bac à sable, le dépôt GitHub suivi par un projet, et générer des conventions d'agents pour plusieurs outils de développement.",
     ],
-    principleTitle: "L'IA propose, l'humain valide.",
-    principle: "Rien n'est appliqué sans accord.",
     status:
       "Le projet est en cours : plusieurs fonctions de l'assistant sont derrière des feature flags désactivés par défaut.",
     stack: 'AdonisJS v7 / React 19 / TypeScript strict / pnpm / Turborepo',
     monorepo: 'Monorepo : une API, une application web et un CLI.',
-    meta: 'LICENCE MIT // OPEN SOURCE',
+    meta: 'Open source, licence MIT.',
     cta: {
       label: 'Voir le dépôt',
       hiddenLabel: ' Coreloom UML sur GitHub',
       href: 'https://github.com/Eldenn/coreloom-uml',
     },
-    figure: {
-      caption:
-        "Diagramme de séquence : l'assistant lit les vues et propose un diff ; le propriétaire l'accepte, le refuse ou l'annule. Rien n'est appliqué sans accord.",
-      lifelines: ['Assistant', 'Vues', 'Propriétaire'],
-      messages: ['lit les vues', 'propose un diff'],
-      decisions: ['Accepter', 'Refuser', 'Annuler'],
-      note: "Rien n'est appliqué sans accord.",
+    demo: {
+      title: "L'IA propose, l'humain valide.", // J-PRINCIPLE-H3
+      principle: "Rien n'est appliqué sans accord.", // J-PRINCIPLE
+      note: "Simulation : aucun modèle n'est appelé, la vue est un exemple fictif.", // J-DEMO-NOTE
+      proposal: "L'assistant propose d'ajouter une classe Paiement liée à Commande.", // J-DEMO-PROPOSAL
+      viewLabel: "Vue d'exemple : un diagramme de classes en Mermaid.", // J-DEMO-VIEW
+      addedLabel: 'Lignes proposées :', // J-DEMO-ADDED-SR
+      // J-DEMO-CODE-1 to -6
+      view: [
+        'classDiagram',
+        '  Client --> Commande',
+        '  class Commande {',
+        '    +date',
+        '    +total',
+        '  }',
+      ],
+      // J-DEMO-CODE-7 to -10
+      proposed: ['  Commande --> Paiement', '  class Paiement {', '    +montant', '  }'],
+      sketch: ['Client', 'Commande', 'Paiement'],
+      decisions: {
+        accept: 'Accepter', // J-DEMO-B-ACCEPT
+        reject: 'Refuser', // J-DEMO-B-REJECT
+        undo: 'Annuler', // J-DEMO-B-UNDO
+        reset: 'Revoir la proposition', // J-DEMO-B-RESET
+      },
+      status: {
+        pending: 'Diff en attente de votre décision.', // J-DEMO-S-PENDING
+        accepted: 'Diff accepté : la classe Paiement est ajoutée à la vue.', // J-DEMO-S-ACCEPTED
+        rejected: "Diff refusé : la vue n'a pas changé.", // J-DEMO-S-REJECTED
+        undone: "Diff annulé : la vue revient à son état d'avant.", // J-DEMO-S-UNDONE
+      },
     },
   },
   contact: {
@@ -213,10 +202,73 @@ export const fr = frenchSpacing<SiteContent>({
       },
     ],
   },
+  colophon: {
+    title: 'Colophon', // K-H2
+    lead: 'Comment ce site est fait.', // K-LEAD
+    intro:
+      "La direction artistique n'est pas un métier séparé : c'est ma manière de faire le reste.", // K-INTRO
+    fonts: {
+      term: 'Polices', // K-T-FONTS
+      lead: 'Trois polices libres, aucune autre.', // K-FONTS-LEAD
+      items: [
+        { name: 'Big Shoulders Display', font: 'display', role: ' : les titres.' }, // K-FONT-1
+        { name: 'Chakra Petch', font: 'text', role: ' : le texte courant.' }, // K-FONT-2
+        {
+          name: 'JetBrains Mono',
+          font: 'mono',
+          role: ' : le code, les dates et les valeurs de build.',
+        }, // K-FONT-3
+      ],
+    },
+    colours: {
+      term: 'Couleurs', // K-T-COLOURS
+      lead: 'Dix couleurs, pas une de plus.', // K-COLOURS-LEAD
+      // K-C-1 to K-C-10, in BRAND §3's order
+      items: [
+        { name: 'Signal', hex: '#F7E600', token: '--signal' },
+        { name: 'Cyan', hex: '#19E3E6', token: '--cyan' },
+        { name: 'Magenta', hex: '#FF2E9E', token: '--magenta' },
+        { name: 'Nuit', hex: '#06121A', token: '--nuit' },
+        { name: 'Pétrole', hex: '#0B1A22', token: '--petrole' },
+        { name: 'Pétrole clair', hex: '#11262F', token: '--petrole-clair' },
+        { name: 'Pétrole trait', hex: '#1E3945', token: '--petrole-trait' },
+        { name: 'Os', hex: '#E9EEF0', token: '--os' },
+        { name: 'Platine', hex: '#C5CDD1', token: '--platine' },
+        { name: 'Acier', hex: '#7E96A3', token: '--acier' },
+      ],
+    },
+    motion: {
+      term: 'Mouvement', // K-T-MOTION
+      // K-MOTION
+      text: "Le mouvement rejoue la fabrication de la marque : les stries se calent, le coin se coupe, les titres s'impriment. Tout s'arrête avec le bouton Pause, ou si votre système demande moins d'animations. Aucun effet ne clignote plus de trois fois par seconde.",
+    },
+    motifs: {
+      term: 'Motifs', // K-T-MOTIFS
+      lead: 'Deux motifs au plus par section, en plus du logo :', // K-MOTIFS-LEAD
+      // K-M-1 to K-M-7
+      items: [
+        'Navigation : aucun.',
+        'Haut de page : stries sur jaune, étiquettes HUD.',
+        'Parcours : aucun.',
+        'Coreloom UML : coin coupé.',
+        'Contact : stries sur pétrole, ligne magenta.',
+        'Colophon : aucun.',
+        'Pied de page : étiquettes HUD.',
+      ],
+    },
+    streaks: {
+      term: 'Stries', // K-T-STREAKS
+      // K-STREAKS; a function, so frenchSpacing() is applied to its result here.
+      text: (commits) =>
+        frenchSpacing(
+          `Les stries du haut de page sont les ${commits} derniers commits de ce dépôt, le plus récent à gauche : un groupe de traits par commit, d'autant plus espacé que le commit a changé de lignes.`,
+        ),
+    },
+  },
   footer: {
     logoAlt: 'Matthieu Chane',
     copyright: (year) => `© ${year} Matthieu Chane`,
-    tagline: { text: 'SOFTWARE WITH TASTE', lang: 'en' },
+    tagline: { text: 'Software with taste.', lang: 'en' },
     source: {
       label: 'Code source : ',
       linkText: 'github.com/Eldenn/matthieu-chane-website',

@@ -1,7 +1,7 @@
 import { HudClock } from '@/components/site/hud-clock'
 import { HudSegments } from '@/components/site/hud-segments'
 import { Streaks } from '@/components/site/streaks'
-import { buildSegments } from '@/lib/build-info'
+import { buildSegments, dataStreaks } from '@/lib/build-info'
 import { useContent } from '@/lib/i18n'
 
 /** The Signal-mode hero: role line, the logotype as the h1, tagline, one CTA, the live HUD. */
@@ -45,7 +45,7 @@ export function Hero() {
           </div>
         </div>
       </div>
-      <Streaks tone="signal" />
+      <Streaks tone="signal" pattern={dataStreaks} />
     </section>
   )
 }

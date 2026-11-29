@@ -152,12 +152,6 @@ html[data-motion='paused'] .motion-toggle__box {
   .nav-link {
     min-height: 44px;
   }
-  a.card__proof {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin-block: -10px;
-  }
   .site-nav__home {
     display: grid;
     place-items: center;
@@ -214,7 +208,7 @@ html[data-motion='paused'] .motion-toggle__box {
 }
 .streaks--night {
   --streak-ink: var(--signal);
-  --streak-bg: var(--nuit);
+  --streak-bg: var(--petrole);
   --streak-fade-at: 55%;
   width: min(24%, 280px);
 }
@@ -281,6 +275,28 @@ html[data-motion='paused'] .motion-toggle__box {
     var(--cyan) 31px 33px,
     transparent 33px 44px
   );
+}
+/* The hero's data streaks (motion.md §2, src/lib/git-activity.ts): the same layers, each painted
+   by one generated image as wide as the tile (--streak-period) and repeated. The tear copy stacks
+   the three, in register. */
+.streaks--data {
+  & :is(.streaks__bars, .streaks__magenta, .streaks__cyan, .streaks__tear-bars) {
+    background-size: var(--streak-period) 100%;
+    background-repeat: repeat-x;
+  }
+  & .streaks__bars {
+    background-image: var(--streak-bars-image);
+  }
+  & .streaks__magenta {
+    background-image: var(--streak-magenta-image);
+  }
+  & .streaks__cyan {
+    background-image: var(--streak-cyan-image);
+  }
+  & .streaks__tear-bars {
+    background-image:
+      var(--streak-cyan-image), var(--streak-magenta-image), var(--streak-bars-image);
+  }
 }
 /* C2: a 2px gap in the section's colour; parked above the block at rest. */
 .streaks__scan {
@@ -420,6 +436,26 @@ html[data-motion='paused'] .motion-toggle__box {
   --btn-bg: var(--nuit);
   --btn-fg: var(--signal);
 }
+/* The demo's decisions (spec §4.5): platine text, 1px acier border, no fill, no cut corner. The
+   border is a real border (1px less padding), not an inset shadow: the page has one shadow, the
+   magenta rule's glow. */
+.btn-ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--platine);
+  padding: 12px 21px;
+  border: 1px solid var(--acier);
+}
+.btn-ghost::before {
+  clip-path: none;
+}
+.btn-ghost:hover,
+.btn-ghost:focus-visible {
+  --btn-fg: var(--os);
+  border-color: var(--os);
+}
+.btn[hidden] {
+  display: none;
+}
 
 /* ---- Night sections --------------------------------------------------------------------------- */
 .section {
@@ -431,8 +467,12 @@ html[data-motion='paused'] .motion-toggle__box {
 .section--nuit {
   background: var(--nuit);
 }
-#piliers {
+/* Spec §2: the project band and the colophon are separated by --petrole-trait lines. */
+#projet {
   border-block: 1px solid var(--petrole-trait);
+}
+#colophon {
+  border-top: 1px solid var(--petrole-trait);
 }
 .section-head {
   display: flex;
@@ -521,18 +561,15 @@ html[data-motion='paused'] .motion-toggle__box {
   margin-block: 8px;
 }
 .log__org,
-.log__details,
-.log__duties {
+.log__details {
   font-size: 16px;
   color: var(--platine);
 }
-.log__duties {
-  margin-block-start: 8px;
-  padding-inline-start: 1.1em;
-  list-style: square;
-}
-.log__duties ::marker {
-  color: var(--acier);
+/* Spec §2.5: the outcome, once Matthieu provides one, reads above the details. */
+.log__outcome {
+  max-width: 62ch;
+  font: 600 17px / 1.5 var(--font-text);
+  color: var(--os);
 }
 .career__side {
   display: flex;
@@ -564,72 +601,36 @@ html[data-motion='paused'] .motion-toggle__box {
 }
 .facts dt {
   margin-block-end: 4px;
+  font: 600 var(--type-small) / 1.4 var(--font-text);
+  color: var(--acier);
 }
 
-/* Cards and the project panel (spec §4.5): two clipped layers, the 1px border follows the cut. */
-.card,
-.panel {
+/* The project panel (spec §4.5): two clipped layers, the 1px border follows the cut. The cut is
+   never on the card itself, so the focus outline of the demo's buttons is not clipped. */
+.card {
   position: relative;
   isolation: isolate;
-  min-width: 0;
-  padding: 24px;
-}
-.card {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  padding: 24px;
 }
 .card::before,
-.card::after,
-.panel::before,
-.panel::after {
+.card::after {
   content: '';
   position: absolute;
   clip-path: var(--cut);
 }
-.card::after,
-.panel::after {
+.card::after {
   inset: 0;
   z-index: -2;
   background: var(--petrole-trait);
 }
-.card::before,
-.panel::before {
+.card::before {
   inset: 1px;
   z-index: -1;
   background: var(--petrole-clair);
-}
-.card__label {
-  font: 400 var(--type-hud) / 1.4 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--signal);
-}
-.card__text {
-  font-size: var(--type-small);
-  color: var(--platine);
-}
-.card__proof {
-  align-self: flex-start;
-  margin-block-start: 4px;
-}
-a.card__proof {
-  font-size: var(--type-small);
-}
-
-/* Pillars (spec §2.6): descending widths, the weight on the left */
-.pillars {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
-  align-items: start;
-  padding: 0;
-  list-style: none;
-}
-@media (width >= 960px) {
-  .pillars {
-    grid-template-columns: 5fr 4fr 3fr;
-  }
 }
 
 /* Featured project (spec §2.7) */
@@ -654,73 +655,130 @@ a.card__proof {
   font: 600 20px / 1.4 var(--font-text);
   color: var(--os);
 }
-.project__principle {
-  color: var(--signal);
-}
 .project__stack {
   font: 400 var(--type-code) / 1.6 var(--font-mono);
   color: var(--platine);
 }
-
-/* Sequence diagram (spec §2.7) */
-.diagram {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.project__meta {
+  font-size: 16px;
+  color: var(--platine);
 }
-.diagram__svg {
-  display: block;
+.project__panel {
   width: 100%;
   max-width: 480px;
+}
+
+/* The demo (spec §2.7.1). Every state keeps the same height: the code block reserves 10 lines,
+   the sketch has a fixed ratio and the status line two lines, so nothing below ever moves. */
+.demo {
+  display: flex;
+  flex-direction: column;
+}
+.demo__title {
+  color: var(--signal);
+}
+.demo__principle {
+  margin-block-start: 8px;
+  font: 600 var(--type-body) / 1.4 var(--font-text);
+  color: var(--os);
+}
+.demo__note {
+  margin-block-start: 8px;
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--acier);
+}
+.demo__proposal {
+  margin-block-start: 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--platine);
+}
+.demo__view-label {
+  margin-block: 4px 8px;
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--acier);
+}
+/* BRAND §8 code block. 10 lines of 1.6em, the padding and the border. */
+.demo__code {
+  min-block-size: calc(10 * 1.6em + 34px);
+  padding: 16px;
+  border: 1px solid var(--petrole-trait);
+  background: var(--nuit);
+  font: 400 var(--type-code) / 1.6 var(--font-mono);
+  /* Mermaid is read as written: "-->" stays three characters, not a ligature arrow. */
+  font-variant-ligatures: none;
+  color: var(--os);
+}
+.demo__lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A 2ch gutter on every line holds the "+", so lines stay aligned in every state. */
+.demo__line {
+  position: relative;
+  padding-inline-start: 2ch;
+}
+.demo__line code {
+  font: inherit;
+  white-space: pre;
+  overflow-wrap: anywhere;
+}
+.demo__sign {
+  position: absolute;
+  inset-inline-start: 0;
+}
+.demo__added {
+  margin-inline-start: -1px;
+  border-inline-start: 1px dashed var(--cyan);
+}
+.demo__line--added {
+  color: var(--cyan);
+}
+.demo__sketch {
+  display: block;
+  width: 100%;
   height: auto;
+  margin-block: 16px;
   overflow: visible;
 }
-.diagram__stroke,
-.diagram__box,
-.diagram__outline {
+.demo__sketch :is(rect, line, polyline) {
+  fill: none;
   stroke: var(--acier);
   stroke-width: 1.5;
   stroke-linecap: square;
   stroke-linejoin: miter;
 }
-.diagram__stroke,
-.diagram__outline {
-  fill: none;
-}
-.diagram__box {
-  fill: var(--petrole-clair);
-}
-.diagram__decision-fill {
-  fill: var(--petrole-clair);
-}
-.diagram__label-bg {
-  fill: var(--petrole-clair);
-}
-.diagram__lifeline-label,
-.diagram__note-label {
-  font: 400 15px var(--font-text);
+.demo__sketch text {
+  font: 400 14px var(--font-text);
   fill: var(--os);
-}
-.diagram__lifeline-label,
-.diagram__message,
-.diagram__decision-label {
   text-anchor: middle;
 }
-.diagram__message,
-.diagram__decision-label {
-  font: 400 14px var(--font-mono);
-  fill: var(--platine);
+/* Pending: the proposed box and its link are cyan and dashed (state said by the code text too). */
+.demo[data-state='pending'] .demo__sketch-new :is(rect, line, polyline) {
+  stroke: var(--cyan);
 }
-.diagram__decision-label {
-  fill: var(--os);
+.demo[data-state='pending'] .demo__sketch-new :is(rect, line) {
+  stroke-dasharray: 4 3;
 }
-.diagram__token {
-  fill: var(--signal);
+.demo__status {
+  min-block-size: 2lh;
+  margin-block: 16px 12px;
+  font: 600 16px / 1.4 var(--font-text);
+  color: var(--os);
 }
-.diagram__caption {
-  font-size: var(--type-small);
-  line-height: 1.5;
-  color: var(--platine);
+.demo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-block-size: 44px;
+}
+/* Before hydration (no JS, bundle blocked) the buttons keep their place but cannot be seen or
+   focused: data-demo-ready is set by the demo component's effect. */
+.demo:not([data-demo-ready]) .demo__actions {
+  visibility: hidden;
 }
 
 /* Contact (spec §2.8) */
@@ -837,5 +895,88 @@ a.card__proof {
 .site-footer__copy,
 .site-footer__source {
   font-size: var(--type-small);
+  color: var(--platine);
+}
+.site-footer__tagline {
+  font: 600 var(--type-small) / 1.4 var(--font-text);
+  color: var(--platine);
+}
+
+/* ---- Colophon (spec §2.9): no motif; the swatches are samples of the palette ---------------- */
+.colophon {
+  max-width: 62rem;
+}
+.colophon__row {
+  display: grid;
+  gap: 8px;
+  padding-block: 16px;
+  border-top: 1px solid var(--petrole-trait);
+}
+@media (width >= 700px) {
+  .colophon__row {
+    grid-template-columns: 10rem 1fr;
+    gap: 24px;
+  }
+}
+.colophon dt {
+  font: 600 var(--type-body) / 1.4 var(--font-text);
+  color: var(--os);
+}
+.colophon dd {
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--platine);
+}
+.colophon__list {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 12px;
+  padding: 0;
+  list-style: none;
+}
+/* Each font name is set in its own font (K-FONT-1 to -3). */
+.colophon__font {
+  color: var(--os);
+}
+.colophon__font--display {
+  font: 800 28px / 1.1 var(--font-display);
+  text-transform: uppercase;
+}
+.colophon__font--text {
+  font: 600 var(--type-body) / 1.4 var(--font-text);
+}
+.colophon__font--mono {
+  font: 400 var(--type-small) / 1.4 var(--font-mono);
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 8px 24px;
+  margin-block-start: 12px;
+  padding: 0;
+  list-style: none;
+}
+.swatches li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+/* A 16px sample of the token; the acier outline shows --nuit and --petrole on night. */
+.swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--swatch);
+  outline: 1px solid var(--acier);
+  outline-offset: -1px;
+}
+.swatch__name {
+  font: 600 var(--type-small) / 1.4 var(--font-text);
+  color: var(--os);
+}
+.swatch__hex {
+  font: 400 var(--type-code) / 1.4 var(--font-mono);
   color: var(--platine);
 }
