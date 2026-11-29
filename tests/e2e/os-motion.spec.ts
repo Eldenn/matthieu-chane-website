@@ -1,4 +1,4 @@
-// The desktop's motion (docs/design/os/design.md §6.7): one short animation when a window comes
+// The desktop's motion (docs/design/os/motion.md): one short animation when a window comes
 // on screen, nothing that runs on its own, nothing under reduced motion.
 import { expect, test, type Page } from '@playwright/test'
 

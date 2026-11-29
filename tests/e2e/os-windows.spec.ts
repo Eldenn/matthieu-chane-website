@@ -1,4 +1,4 @@
-// The desktop's window rules (docs/design/os/design.md §6.4), as pure logic: no browser.
+// The desktop's window rules (docs/design/os/spec.md §6), as pure logic: no browser.
 import { expect, test } from '@playwright/test'
 
 import {

@@ -58,8 +58,8 @@ function usePointerDrag(
 
 /**
  * One window of the desktop. Before the desktop is ready it is a plain section that CSS shows
- * when it is the `:target`, with a close link back to the desktop (docs/design/os/design.md §6.5).
- * Ready, it renders its state from the reducer and sends it every gesture (§6.4).
+ * when it is the `:target`, with a close link back to the desktop (docs/design/os/spec.md §7).
+ * Ready, it renders its state from the reducer and sends it every gesture (§6).
  */
 export function OsWindow({
   id,
@@ -212,7 +212,10 @@ export function OsWindow({
           )}
         </div>
       </header>
-      <div className="os-window__body">{children}</div>
+      {/* Focusable, so a body that scrolls and holds no link can be scrolled with the keyboard. */}
+      <div className="os-window__body" tabIndex={0}>
+        {children}
+      </div>
       {ready && floating && <span className="os-window__resize" aria-hidden="true" {...resize} />}
     </section>
   )

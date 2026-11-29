@@ -179,6 +179,9 @@
   padding: 24px;
   overflow: auto;
 }
+.os-window__body:focus-visible {
+  outline-offset: -2px;
+}
 .os-window__body .log {
   padding: 0;
 }
@@ -309,7 +312,7 @@
   }
 }
 
-/* ---- Motion (design §6.7) ---------------------------------------------------------------------- */
+/* ---- Motion (docs/design/os/motion.md) ---------------------------------------------------------------------- */
 /* A window that comes on screen (opened, or back from the taskbar) fades and rises once. Dragging
    and resizing follow the pointer with no easing; nothing here runs on its own. */
 @media (prefers-reduced-motion: no-preference) {

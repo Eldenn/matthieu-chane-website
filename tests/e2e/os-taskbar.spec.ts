@@ -1,4 +1,4 @@
-// The taskbar and the launcher (docs/design/os/design.md §6.3).
+// The taskbar and the launcher (docs/design/os/spec.md §5).
 import { expect, test } from '@playwright/test'
 
 import { openApp, openDesktop, osWindow } from './support/os'

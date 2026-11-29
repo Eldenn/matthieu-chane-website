@@ -97,7 +97,7 @@ export interface ColophonContent {
   streaks: ColophonRow & { text: (commits: number) => string }
 }
 
-/** The desktop's apps (docs/design/os/design.md §6.3); each has a body in src/components/os/apps.tsx. */
+/** The desktop's apps (docs/design/os/spec.md §5); each has a body in src/components/os/apps.tsx. */
 export type OsAppId = 'cv' | 'stack' | 'projet' | 'contact'
 
 export interface SiteContent {

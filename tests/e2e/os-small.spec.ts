@@ -1,4 +1,4 @@
-// The desktop under 700px (docs/design/os/design.md §6.4): every window fills the desk.
+// The desktop under 700px (docs/design/os/spec.md §6): every window fills the desk.
 import { expect, test, type Page } from '@playwright/test'
 
 import { APP_IDS, openApp, openDesktop, osIcon, osWindow } from './support/os'

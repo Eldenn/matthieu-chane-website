@@ -535,7 +535,7 @@
   }
 }
 
-/* ---- Between the page and the desktop (docs/design/os/design.md §6.7) -------------------------- */
+/* ---- Between the page and the desktop (docs/design/os/motion.md) -------------------------- */
 /* The router's view transition on the title bar's close control and on the desktop's ways back:
    one 200ms cross-fade, and none under reduced motion. */
 ::view-transition-group(root) {

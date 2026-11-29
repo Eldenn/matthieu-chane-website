@@ -1,4 +1,4 @@
-// The desktop's window rules (docs/design/os/design.md §6.4), as a pure reducer: which windows are
+// The desktop's window rules (docs/design/os/spec.md §6), as a pure reducer: which windows are
 // open, where, in which order, and what every action does to them. The components only render this
 // state and dispatch actions.
 

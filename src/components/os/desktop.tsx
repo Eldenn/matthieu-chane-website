@@ -9,11 +9,11 @@ import { useContent } from '@/lib/i18n'
 import { activeId, desktopReducer, initialDesktop, type DesktopAction } from '@/lib/os-windows'
 
 const NO_DESK = { w: 0, h: 0 }
-/** Under this width there is no room for floating windows (docs/design/os/design.md §6.4). */
+/** Under this width there is no room for floating windows (docs/design/os/spec.md §6). */
 const COMPACT = '(width < 700px)'
 
 /**
- * The desktop at /os: icons, one window per app, the taskbar (docs/design/os/design.md §6.3).
+ * The desktop at /os: icons, one window per app, the taskbar (docs/design/os/spec.md §5).
  * The prerendered page is already the desktop; once hydrated (`data-os-ready`) the reducer of
  * src/lib/os-windows.ts owns the windows.
  */

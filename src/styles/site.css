@@ -81,7 +81,7 @@
 .nav-link:focus-visible {
   color: var(--signal);
 }
-/* The title bar's one window control (docs/design/os/design.md §6.2): a 44px target that does not
+/* The title bar's one window control (docs/design/os/spec.md §4): a 44px target that does not
    make the 64px band taller. */
 .window-close {
   display: grid;

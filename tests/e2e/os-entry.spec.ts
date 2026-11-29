@@ -1,4 +1,4 @@
-// The way from the page to the desktop and back (docs/design/os/design.md §6.1, §6.2).
+// The way from the page to the desktop and back (docs/design/os/spec.md §4).
 import { expect, test } from '@playwright/test'
 
 test('the title bar closes onto the desktop and back returns', async ({ page }) => {

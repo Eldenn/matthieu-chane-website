@@ -7,7 +7,7 @@ import type { OsAppId } from '@/content/types'
 import { useContent } from '@/lib/i18n'
 
 // The windows' bodies. They add no fact: each one shows content the home page already has, through
-// the home page's own components (docs/design/os/design.md §6.3).
+// the home page's own components (docs/design/os/spec.md §5).
 
 function Cv() {
   const { career } = useContent()

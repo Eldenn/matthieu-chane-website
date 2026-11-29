@@ -1,4 +1,4 @@
-// The hydrated desktop (docs/design/os/design.md §6.4): windows open, stack, move, resize, close.
+// The hydrated desktop (docs/design/os/spec.md §6): windows open, stack, move, resize, close.
 import { expect, test, type Page } from '@playwright/test'
 
 import { openApp, openDesktop, osIcon, osWindow } from './support/os'

@@ -1,4 +1,4 @@
-// The desktop before any script (docs/design/os/design.md §6.5): the prerendered page is already
+// The desktop before any script (docs/design/os/spec.md §7): the prerendered page is already
 // the desktop, and each icon shows its window alone through :target.
 import { expect, test, type Page } from '@playwright/test'
 
