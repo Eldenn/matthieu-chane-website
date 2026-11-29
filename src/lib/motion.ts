@@ -1,7 +1,8 @@
 // The page's motion runtime, dependency-free (docs/design/home/motion.md §6 to §9):
 // - the pause state (data-motion="paused" on <html>, remembered in localStorage) shared by both
 //   pause controls,
-// - in-view flags that stop off-screen streaks and start the diagram loop,
+// - in-view flags that stop off-screen streaks and start the diagram loop, registered by each
+//   observed element once React owns it (observeInView, observeDiagram),
 // - the glitch scheduler (one event at a time, at least 3 s apart),
 // - the end of the load sequence.
 // Everything that moves is CSS; this file only flips attributes and runs two WAAPI glitches.
@@ -80,6 +81,72 @@ export function useMotionRunning(): boolean {
   return hydrated && !paused && !reduced
 }
 
+// --- In-view flags -----------------------------------------------------------------------------
+// Each observed element registers itself through a ref callback, i.e. once React has hydrated
+// (or mounted) that very node. A page-wide querySelectorAll at start-up would also reach
+// prerendered nodes React has not hydrated yet (the route component is a lazy chunk, hydrated in
+// time slices after the shell's effects ran): the attribute written there no longer matches the
+// server HTML, and a node React later replaces would stay observed while detached.
+
+/** Streak blocks at least 20% visible: the only ones the glitch scheduler may pick. */
+const visibleStreaks = new Set<HTMLElement>()
+
+let inViewObserver: IntersectionObserver | undefined
+let diagramObserver: IntersectionObserver | undefined
+
+/**
+ * Streak blocks and the magenta rule: data-inview="false" pauses their continuous motion (CSS);
+ * the glitch scheduler only picks a streak block at least 20% visible.
+ */
+function getInViewObserver(): IntersectionObserver {
+  inViewObserver ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const block = entry.target as HTMLElement
+        block.dataset.inview = String(entry.isIntersecting)
+        if (!block.classList.contains('streaks')) continue
+        if (entry.intersectionRatio >= 0.2) visibleStreaks.add(block)
+        else visibleStreaks.delete(block)
+      }
+    },
+    { threshold: [0, 0.2] },
+  )
+  return inViewObserver
+}
+
+/** Diagram: its loop runs from 60% visible until it leaves the screen (data-playing). */
+function getDiagramObserver(): IntersectionObserver {
+  diagramObserver ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const panel = entry.target as HTMLElement
+        if (entry.intersectionRatio >= 0.6) panel.dataset.playing = ''
+        else if (!entry.isIntersecting) delete panel.dataset.playing
+      }
+    },
+    { threshold: [0, 0.6] },
+  )
+  return diagramObserver
+}
+
+function observeWith(getObserver: () => IntersectionObserver) {
+  return (element: HTMLElement | null) => {
+    if (!element) return
+    const observer = getObserver()
+    observer.observe(element)
+    return () => {
+      observer.unobserve(element)
+      visibleStreaks.delete(element)
+    }
+  }
+}
+
+/** Ref callback for a streak block or the magenta rule: sets data-inview (motion.md §9). */
+export const observeInView = observeWith(getInViewObserver)
+
+/** Ref callback for the diagram panel: sets data-playing for the C6 loop (motion.md §2). */
+export const observeDiagram = observeWith(getDiagramObserver)
+
 // --- Runtime -----------------------------------------------------------------------------------
 
 const INTRO_END_MS = 1100
@@ -98,8 +165,9 @@ function pick<T>(values: readonly T[]): T | undefined {
 const between = (min: number, max: number) => min + Math.random() * (max - min)
 
 /**
- * Starts the in-view flags, the glitch scheduler and the end of the load sequence, and opens the
- * gate of the continuous effects and of the pause controls (data-motion-ready on <html>).
+ * Starts the glitch scheduler and the end of the load sequence, and opens the gate of the
+ * continuous effects and of the pause controls (data-motion-ready on <html>). The in-view flags it
+ * relies on are registered by each element (observeInView, observeDiagram).
  * Call once on the client, after hydration; returns the cleanup, which closes the gate again.
  */
 export function startMotionRuntime(): () => void {
@@ -120,42 +188,6 @@ export function startMotionRuntime(): () => void {
     Math.max(0, INTRO_END_MS + 100 - performance.now()),
   )
   cleanups.push(() => window.clearTimeout(introTimer))
-
-  // In-view flags. Streak blocks and the magenta rule: data-inview="false" pauses their
-  // continuous motion (CSS); the glitch scheduler only picks a streak block at least 20% visible.
-  // Diagram: its loop runs from 60% visible until it leaves the screen.
-  const visibleStreaks = new Set<HTMLElement>()
-  const inViewObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        const block = entry.target as HTMLElement
-        block.dataset.inview = String(entry.isIntersecting)
-        if (!block.classList.contains('streaks')) continue
-        if (entry.intersectionRatio >= 0.2) visibleStreaks.add(block)
-        else visibleStreaks.delete(block)
-      }
-    },
-    { threshold: [0, 0.2] },
-  )
-  document
-    .querySelectorAll<HTMLElement>('.streaks, .rule')
-    .forEach((el) => inViewObserver.observe(el))
-  cleanups.push(() => inViewObserver.disconnect())
-
-  const diagramObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        const panel = entry.target as HTMLElement
-        if (entry.intersectionRatio >= 0.6) panel.dataset.playing = ''
-        else if (!entry.isIntersecting) delete panel.dataset.playing
-      }
-    },
-    { threshold: [0, 0.6] },
-  )
-  document
-    .querySelectorAll<HTMLElement>('[data-diagram]')
-    .forEach((el) => diagramObserver.observe(el))
-  cleanups.push(() => diagramObserver.disconnect())
 
   // Glitch scheduler: one event at a time, page-wide, never while paused, reduced or hidden.
   let timer: number | undefined

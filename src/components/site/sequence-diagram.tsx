@@ -1,4 +1,5 @@
 import { useContent } from '@/lib/i18n'
+import { observeDiagram } from '@/lib/motion'
 
 const LIFELINE_X = [60, 180, 300] as const
 const DECISION_Y = [184, 222, 260] as const
@@ -15,7 +16,7 @@ export function SequenceDiagram() {
   const { figure } = project
   const [acceptLabel, refuseLabel, cancelLabel] = figure.decisions
   return (
-    <figure className="panel diagram" data-diagram="">
+    <figure className="panel diagram" data-diagram="" ref={observeDiagram}>
       <svg
         className="diagram__svg"
         viewBox="0 0 360 400"

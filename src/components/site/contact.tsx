@@ -1,6 +1,7 @@
 import { ExternalLink } from '@/components/site/external-link'
 import { Streaks } from '@/components/site/streaks'
 import { useContent } from '@/lib/i18n'
+import { observeInView } from '@/lib/motion'
 
 /** 1.5px stroke, square caps, sharp angles (BRAND §11 icons). */
 function ArrowIcon() {
@@ -20,7 +21,7 @@ export function Contact() {
           {contact.title}
         </h2>
         <p className="contact__status">{contact.status}</p>
-        <span className="rule" aria-hidden="true">
+        <span className="rule" aria-hidden="true" ref={observeInView}>
           <span className="rule__line" />
         </span>
         <ul className="contact__links reveal" aria-label={contact.listLabel} role="list">
