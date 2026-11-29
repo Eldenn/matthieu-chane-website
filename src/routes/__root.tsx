@@ -4,7 +4,7 @@ import * as React from 'react'
 
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
-import { bootHeadScript, bootScriptConfig } from '@/lib/boot'
+import { BOOT_SCRIPT_ID, bootHeadScript, bootScriptConfig } from '@/lib/boot'
 import { ContentProvider, getContent, useContent } from '@/lib/i18n'
 import { motionHeadScript, startMotionRuntime } from '@/lib/motion'
 import { seo } from '@/lib/seo'
@@ -17,8 +17,14 @@ import appCss from '@/styles/globals.css?url'
 // <ContentProvider locale={locale}>. The components already read everything through useContent().
 const content = getContent()
 const head = seo(content)
-/** The first-visit boot log's head script (src/lib/boot.ts), built from this build's values. */
-const bootScript = bootHeadScript(bootScriptConfig(content.boot))
+/**
+ * The first-visit boot log's head script (src/lib/boot.ts), built on the server from this build's
+ * values. The client does not ship its source: it reads the prerendered text back, so <head>
+ * hydrates unchanged and the router sees the script already in place (it is not run again).
+ */
+const bootScript = import.meta.env.SSR
+  ? bootHeadScript(bootScriptConfig(content.boot))
+  : (document.getElementById(BOOT_SCRIPT_ID)?.textContent ?? '')
 
 export const Route = createRootRoute({
   head: () => ({
@@ -46,7 +52,7 @@ export const Route = createRootRoute({
     ],
     // The stored pause first, then the boot log's decision (it reads the same key): both before the
     // first paint.
-    scripts: [{ children: motionHeadScript }, { children: bootScript }],
+    scripts: [{ children: motionHeadScript }, { id: BOOT_SCRIPT_ID, children: bootScript }],
   }),
   shellComponent: RootDocument,
   component: Layout,
