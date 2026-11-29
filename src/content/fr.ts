@@ -52,6 +52,18 @@ export const fr = frenchSpacing<SiteContent>({
     cta: { label: 'Voir le projet', href: '#projet' },
     status: 'STATUT · OUVERT AUX POSTES ET AUX MISSIONS FREELANCE',
   },
+  // B1, the first-visit boot log: each value is filled in by src/lib/boot-log.ts (build values)
+  // or measured by the head script (src/lib/boot.ts). Sentence case: .boot sets the capitals.
+  boot: {
+    build: 'Build {date}', // B-1 without a commit
+    buildCommit: 'Build {date} · {commit}', // B-1
+    streaks: 'Stries : {n} commits', // B-2
+    page: 'Page reçue à {t} ms', // B-3
+    logo: 'Logo décodé à {t} ms', // B-4
+    fonts: 'Polices : {k}/{n} chargées', // B-5
+    ui: 'Interface prête à {t} ms', // B-6
+    skip: 'Passer : touche ou clic', // B-SKIP
+  },
   career: {
     title: 'Parcours',
     intro: "J'ai plus de 7 ans d'expérience en développement web et mobile.",

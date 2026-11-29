@@ -113,6 +113,95 @@
     }
   }
 
+  /* ---- B1 Boot log, first visit only (motion.md §3.1). data-boot and the values are set by the
+     head script (src/lib/boot.ts); nothing here exists without it, nor under reduced motion. */
+  html[data-boot='playing']:not([data-motion='paused']) {
+    & .boot {
+      display: flex;
+    }
+    /* Exit: the print head of L2 passes back, 12 steps over 180ms, once */
+    &[data-boot-exit] .boot {
+      animation: boot-exit 180ms steps(12, end) both;
+    }
+    /* L5 waits under the cartouche in its from-state, held by its own animation paused at 0 (not
+       by static styles, which the button's transform transition would ease back on a skip), and
+       out of the pointer's way: a click on the cartouche only skips it, never reaches the CTA. */
+    &:not([data-intro='done']) .hero__cta {
+      animation: rise-8 200ms var(--ease-out) both paused;
+      pointer-events: none;
+    }
+    &:not([data-intro='done']) .hero__hud {
+      animation: rise-8 200ms var(--ease-out) 40ms both paused;
+      pointer-events: none;
+    }
+    & .boot__lines {
+      transform: translateY(calc(-1 * var(--boot-scroll, 0px)));
+    }
+  }
+  /* L5 chained after the exit: the CTA, then the HUD, 240ms in all */
+  html[data-boot='done']:not([data-motion='paused']):not([data-intro='done']) {
+    & .hero__cta {
+      animation: rise-8 200ms var(--ease-out) both;
+    }
+    & .hero__hud {
+      animation: rise-8 200ms var(--ease-out) 40ms both;
+    }
+  }
+  /* A line shows once the head script has measured it (data-boot-lines), in the order of the
+     events (--boot-order-*); the build lines come first. */
+  html[data-boot-lines~='B-1'] [data-boot-line='B-1'],
+  html[data-boot-lines~='B-2'] [data-boot-line='B-2'],
+  html[data-boot-lines~='B-3'] [data-boot-line='B-3'],
+  html[data-boot-lines~='B-4'] [data-boot-line='B-4'],
+  html[data-boot-lines~='B-5'] [data-boot-line='B-5'],
+  html[data-boot-lines~='B-6'] [data-boot-line='B-6'] {
+    display: block;
+  }
+  [data-boot-line='B-1'] {
+    order: -2;
+  }
+  [data-boot-line='B-2'] {
+    order: -1;
+  }
+  [data-boot-line='B-3'] {
+    order: var(--boot-order-nav, 0);
+  }
+  [data-boot-line='B-4'] {
+    order: var(--boot-order-logo, 0);
+  }
+  [data-boot-line='B-5'] {
+    order: var(--boot-order-fonts, 0);
+  }
+  [data-boot-line='B-6'] {
+    order: var(--boot-order-ui, 0);
+  }
+  /* The measured value, printed from the custom property by a counter */
+  .boot__value::before {
+    content: counter(boot-value);
+  }
+  .boot__value[data-boot-value='nav'] {
+    counter-reset: boot-value var(--boot-nav, 0);
+  }
+  .boot__value[data-boot-value='logo'] {
+    counter-reset: boot-value var(--boot-logo, 0);
+  }
+  .boot__value[data-boot-value='fonts'] {
+    counter-reset: boot-value var(--boot-fonts, 0);
+  }
+  .boot__value[data-boot-value='ui'] {
+    counter-reset: boot-value var(--boot-ui, 0);
+  }
+  /* A segment fills at once at its step */
+  html[data-boot-steps~='nav'] [data-step='nav'],
+  html[data-boot-steps~='logo'] [data-step='logo'],
+  html[data-boot-steps~='font-display'] [data-step='font-display'],
+  html[data-boot-steps~='font-text'] [data-step='font-text'],
+  html[data-boot-steps~='font-mono'] [data-step='font-mono'],
+  html[data-boot-steps~='ui'] [data-step='ui'] {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+
   /* ---- Continuous effects (C1 to C4) ------------------------------------------------------ */
   html[data-motion-ready]:not([data-motion='paused']) {
     /* C1 Paper feed: the three bar layers drift one period together, under the still mask (the
@@ -291,6 +380,15 @@
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+/* B1 exit: cut from the right, like L2's print head run backwards */
+@keyframes boot-exit {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 100% 0 0);
   }
 }
 @keyframes feed {

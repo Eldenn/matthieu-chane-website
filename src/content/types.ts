@@ -1,6 +1,7 @@
 // The shape of every visible text of the site. One file per language implements it (fr.ts today);
 // components only read it through useContent() (src/lib/i18n.tsx), so adding a language never
 // touches a component.
+import type { BootLabels } from '@/lib/boot-log'
 
 /** A text that may be in another language than the page (it is then marked with `lang`). */
 export interface Phrase {
@@ -138,6 +139,11 @@ export interface SiteContent {
     cta: { label: string; href: string }
     status: string
   }
+  /**
+   * The first-visit boot log B1 (motion.md §3.1): line templates, `{name}` marking a value
+   * (src/lib/boot-log.ts), and the line that says how to skip it.
+   */
+  boot: BootLabels & { skip: string }
   career: {
     title: string
     intro: string

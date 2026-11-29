@@ -350,11 +350,14 @@ html[data-motion='paused'] .motion-toggle__box {
   max-width: none;
   height: auto;
 }
+/* A one-column grid rather than a column flexbox, for the same layout: the boot log B1 is placed
+   on the grid area of the L5 elements (rows 3 and 4: the CTA, then the HUD). */
 .hero__body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 24px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  row-gap: 24px;
   max-width: 100%;
 }
 .hero__tagline {
@@ -374,6 +377,66 @@ html[data-motion='paused'] .motion-toggle__box {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+/* B1, the first-visit boot log (motion.md §3.1): a --nuit cartouche over the box of the L5
+   elements, down into the empty yellow under the HUD, to 16px above the hero's bottom edge.
+   At most 360 × 220px (under the general-flash area, §8), inside the column, so never on the
+   streaks. Hidden here: only html[data-boot="playing"], in the motion gate, shows it. */
+.boot {
+  position: absolute;
+  z-index: 1;
+  grid-row: 3 / span 2;
+  grid-column: 1;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(360px, 100%);
+  height: min(220px, calc(100% + min(var(--section-pad), 7svh) - 16px));
+  padding: 12px 16px;
+  background: var(--nuit);
+  color: var(--signal);
+  font: 700 var(--type-hud) / 1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* The lines, in the order of their events (newest at the bottom). When they no longer fit, the
+   head script moves the list up by whole lines (--boot-scroll, a transform: no layout shift), so
+   the oldest leaves whole and at once. */
+.boot__window {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.boot__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.boot__line {
+  display: none;
+  white-space: nowrap;
+}
+.boot__skip {
+  color: var(--acier);
+  white-space: nowrap;
+}
+/* The step bar (D5): one segment per real step; done = filled, to do = 1px outline (shape, not
+   only colour). */
+.boot__bar {
+  display: flex;
+  gap: 4px;
+}
+.boot__step {
+  flex: 1 1 0;
+  height: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--acier);
 }
 .caret {
   display: inline-block;

@@ -4,6 +4,7 @@ import * as React from 'react'
 
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
+import { bootHeadScript, bootScriptConfig } from '@/lib/boot'
 import { ContentProvider, getContent, useContent } from '@/lib/i18n'
 import { motionHeadScript, startMotionRuntime } from '@/lib/motion'
 import { seo } from '@/lib/seo'
@@ -16,6 +17,8 @@ import appCss from '@/styles/globals.css?url'
 // <ContentProvider locale={locale}>. The components already read everything through useContent().
 const content = getContent()
 const head = seo(content)
+/** The first-visit boot log's head script (src/lib/boot.ts), built from this build's values. */
+const bootScript = bootHeadScript(bootScriptConfig(content.boot))
 
 export const Route = createRootRoute({
   head: () => ({
@@ -41,7 +44,9 @@ export const Route = createRootRoute({
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ...head.links,
     ],
-    scripts: [{ children: motionHeadScript }],
+    // The stored pause first, then the boot log's decision (it reads the same key): both before the
+    // first paint.
+    scripts: [{ children: motionHeadScript }, { children: bootScript }],
   }),
   shellComponent: RootDocument,
   component: Layout,
