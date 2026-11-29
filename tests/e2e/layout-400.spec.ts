@@ -1,7 +1,7 @@
 // Layout at 400 px: no horizontal scroll during the load sequence, glitches and a full scroll.
 import { expect, test, type Page } from '@playwright/test'
 
-import { openHome, readGlitches, recordGlitches } from './support/home'
+import { openHome, readGlitches, recordGlitches, scrollThrough } from './support/home'
 
 test.use({ viewport: { width: 400, height: 800 } })
 
@@ -72,11 +72,7 @@ test('no horizontal scroll anywhere on the page, contact glitches included', asy
   test.setTimeout(60_000)
   await sampleOverflow(page)
   await page.goto('/')
-  const height = await page.evaluate(() => document.documentElement.scrollHeight)
-  for (let y = 0; y <= height; y += 200) {
-    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
-    await page.waitForTimeout(50)
-  }
+  await scrollThrough(page, 200, 50)
   // Stay on the contact streaks for a glitch slot.
   await page.evaluate(() => document.querySelector('#contact')?.scrollIntoView())
   await page.waitForTimeout(6_000)
@@ -84,7 +80,8 @@ test('no horizontal scroll anywhere on the page, contact glitches included', asy
   // Nothing sticks out of the viewport either (overflow: clip would hide it from scrollWidth).
   const wide = await page.evaluate(() =>
     [...document.querySelectorAll('main *, header *, footer *, .skip-link')]
-      .filter((el) => !el.closest('.streaks, .sr-only'))
+      // The wallpaper is a drawing cropped by the desk.
+      .filter((el) => !el.closest('.streaks, .sr-only, .os-circuit'))
       .filter((el) => {
         const box = el.getBoundingClientRect()
         return box.width > 0 && (box.right > window.innerWidth + 0.5 || box.left < -0.5)

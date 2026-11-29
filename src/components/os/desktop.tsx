@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router'
 import * as React from 'react'
 
 import { APP_BODIES } from '@/components/os/apps'
@@ -13,9 +12,17 @@ const NO_DESK = { w: 0, h: 0 }
 /** Under this width there is no room for floating windows (docs/design/os/spec.md §6). */
 const COMPACT = '(width < 700px)'
 
+/** The app that is open, maximised, when the page loads: the site itself. */
+const FIRST_APP = 'site'
+/** The address that asks for the desk with no window open ("bureau"). */
+const DESK_ANCHOR = 'bureau'
+/** A window's id in the document and in the address: the home sections keep the bare names. */
+export const windowAnchor = (id: string) => `app-${id}`
+
 /**
- * The desktop at /os: icons, one window per app, the taskbar (docs/design/os/spec.md §5).
- * The prerendered page is already the desktop; once hydrated (`data-os-ready`) the reducer of
+ * The page: a desktop with its icons, one window per app and the taskbar
+ * (docs/design/os/spec.md §5). The site is one of the apps, open and maximised at first. The
+ * prerendered page is already the desktop; once hydrated (`data-os-ready`) the reducer of
  * src/lib/os-windows.ts owns the windows.
  */
 export function Desktop() {
@@ -26,7 +33,7 @@ export function Desktop() {
   const [state, dispatch] = React.useReducer(desktopReducer, NO_DESK, initialDesktop)
   const [ready, setReady] = React.useState(false)
   const [compact, setCompact] = React.useState(false)
-  // The window the address opened: it was already on screen, so it gets no entrance.
+  // The window open at load: it was already on screen, so it gets no entrance.
   const [quiet, setQuiet] = React.useState<string | null>(null)
   const root = React.useRef<HTMLElement>(null)
   const desk = React.useRef<HTMLDivElement>(null)
@@ -47,13 +54,14 @@ export function Desktop() {
   const iconOf = (id: string) => `.os-icon[data-app="${id}"]`
   const taskOf = (id: string) => `.os-task[data-app="${id}"]`
 
-  const openApp = (id: string) => act({ type: 'open', id }, () => barOf(id))
+  const openApp = (id: string) =>
+    act({ type: 'open', id, large: id === FIRST_APP }, () => barOf(id))
   function closeApp(id: string) {
     if (id === quiet) setQuiet(null)
     act({ type: 'close', id }, (active) => (active ? barOf(active) : iconOf(id)))
   }
 
-  // The address's window is opened once, even if the effect below runs again.
+  // The first window is opened once, even if the effect below runs again.
   const fromAddress = React.useRef(false)
   const minimizeApp = (id: string) => act({ type: 'minimize', id }, () => taskOf(id))
 
@@ -68,13 +76,16 @@ export function Desktop() {
         compact: narrow.matches,
       })
     measure()
-    // A window the address targets is already on screen, filling the desk (:target): it becomes
-    // the first open window, in place, and the focus is left alone.
-    const target = window.location.hash.slice(1)
-    if (!fromAddress.current && os.apps.some((app) => app.id === target && app.id in APP_BODIES)) {
+    // The window already on screen (the one the address targets, or the site) becomes the first
+    // open window, in place, and the focus is left alone. The desk's own anchor opens none.
+    const hash = window.location.hash.slice(1)
+    const target =
+      os.apps.find((app) => windowAnchor(app.id) === hash && app.id in APP_BODIES)?.id ??
+      (hash === DESK_ANCHOR ? null : FIRST_APP)
+    if (!fromAddress.current && target) {
       fromAddress.current = true
       setQuiet(target)
-      dispatch({ type: 'open', id: target })
+      dispatch({ type: 'open', id: target, large: target === FIRST_APP })
       dispatch({ type: 'toggleMaximize', id: target })
     }
     const onNarrow = () => setCompact(narrow.matches)
@@ -94,9 +105,13 @@ export function Desktop() {
   // accessibility tree with it (WCAG 2.4.11). The launcher opens the apps meanwhile.
   const iconsCovered = state.windows.some((w) => !w.minimized && (compact || w.maximized))
   return (
-    <main id="contenu" className="os" data-os data-os-ready={ready ? '' : undefined} ref={root}>
-      <h1 className="sr-only">{os.meta.title}</h1>
-      <div className="os-desk" ref={desk} data-covered={iconsCovered ? '' : undefined}>
+    <main className="os" data-os data-os-ready={ready ? '' : undefined} ref={root}>
+      <div
+        className="os-desk"
+        id={DESK_ANCHOR}
+        ref={desk}
+        data-covered={iconsCovered ? '' : undefined}
+      >
         <Circuit />
         <nav className="os-icons" aria-label={os.iconsLabel} inert={iconsCovered}>
           <ul role="list">
@@ -104,7 +119,7 @@ export function Desktop() {
               <li key={app.id}>
                 <a
                   className="os-icon"
-                  href={`#${app.id}`}
+                  href={`#${windowAnchor(app.id)}`}
                   data-app={app.id}
                   onClick={(event) => {
                     event.preventDefault()
@@ -116,12 +131,6 @@ export function Desktop() {
                 </a>
               </li>
             ))}
-            <li>
-              <Link className="os-icon" to="/" viewTransition data-app="site">
-                <OsIcon name="site" />
-                <span>{os.site}</span>
-              </Link>
-            </li>
           </ul>
         </nav>
         {apps.map((app) => {
@@ -130,11 +139,14 @@ export function Desktop() {
             <OsWindow
               key={app.id}
               id={app.id}
+              anchor={windowAnchor(app.id)}
+              deskAnchor={DESK_ANCHOR}
               rank={app.rank}
               title={app.title}
               ready={ready}
               compact={compact}
               quiet={quiet === app.id}
+              page={app.id === FIRST_APP}
               win={state.windows.find((w) => w.id === app.id)}
               active={active === app.id}
               dispatch={dispatch}

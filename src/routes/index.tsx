@@ -1,29 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { Career } from '@/components/site/career'
-import { Colophon } from '@/components/site/colophon'
-import { Contact } from '@/components/site/contact'
-import { Hero } from '@/components/site/hero'
-import { Project } from '@/components/site/project'
-import { SiteFooter } from '@/components/site/site-footer'
-import { SiteHeader } from '@/components/site/site-header'
+import { Desktop } from '@/components/os/desktop'
+import osCss from '@/styles/os.css?url'
 
+// The page is the desktop; the site is its first window (docs/design/os/spec.md).
 export const Route = createFileRoute('/')({
-  component: Home,
+  head: () => ({ links: [{ rel: 'stylesheet', href: osCss }] }),
+  component: Desktop,
 })
-
-function Home() {
-  return (
-    <>
-      <SiteHeader />
-      <main id="contenu">
-        <Hero />
-        <Career />
-        <Project />
-        <Contact />
-        <Colophon />
-      </main>
-      <SiteFooter />
-    </>
-  )
-}

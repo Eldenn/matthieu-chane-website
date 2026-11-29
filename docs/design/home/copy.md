@@ -35,16 +35,14 @@ Content lives in `src/content/fr.ts` (typed by a shared interface, so an English
 
 ## 2. Navigation
 
-| ID      | Text                                                                                                                 | Source             |
-| ------- | -------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| N-LABEL | `aria-label="Navigation principale"`                                                                                 | UI                 |
-| N-HOME  | `aria-label="Matthieu Chane, haut de page"` (monogram link, the `<img>` has `alt=""`)                                | Brand name §1 l.29 |
-| N-1     | `Parcours` → `#parcours`                                                                                             | UI                 |
-| N-2     | `Projet` → `#projet`                                                                                                 | UI                 |
-| N-3     | `Contact` → `#contact`                                                                                               | UI                 |
-| N-4     | `Colophon` → `#colophon`                                                                                             | UI                 |
-| N-CLOSE | `aria-label="Fermer la fenêtre et ouvrir le bureau"` (close control, link to `/os`)                                  | UI                 |
-| N-TAB   | `05 Site` (window title tab: the page's rank among the desktop's icons, and `Site`, `docs/design/os/copy.md` O-SITE) | UI                 |
+| ID      | Text                                                                                  | Source             |
+| ------- | ------------------------------------------------------------------------------------- | ------------------ |
+| N-LABEL | `aria-label="Navigation principale"`                                                  | UI                 |
+| N-HOME  | `aria-label="Matthieu Chane, haut de page"` (monogram link, the `<img>` has `alt=""`) | Brand name §1 l.29 |
+| N-1     | `Parcours` → `#parcours`                                                              | UI                 |
+| N-2     | `Projet` → `#projet`                                                                  | UI                 |
+| N-3     | `Contact` → `#contact`                                                                | UI                 |
+| N-4     | `Colophon` → `#colophon`                                                              | UI                 |
 
 The v1 link `Piliers` → `#piliers` is removed.
 

@@ -140,26 +140,27 @@ test.describe('desktop', () => {
   })
 })
 
-test('hash: an app opens at load, anything else is ignored', async ({ page }) => {
+test('hash: an app opens at load, alone; anything else opens the site', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
-  await openDesktop(page, '/os#cv')
+  await openDesktop(page, '/#app-cv')
   await expect(osWindow(page, 'cv')).toBeVisible()
   await page.reload()
   await page.locator('.os[data-os-ready]').waitFor()
   await expect(osWindow(page, 'cv')).toBeVisible()
   // A fresh load: going from one hash to another does not reload the page.
   await page.goto('about:blank')
-  await openDesktop(page, '/os#nope')
-  await expect(page.locator('.os-window:visible')).toHaveCount(0)
+  await openDesktop(page, '/#app-nope')
+  await expect(osWindow(page, 'site')).toBeVisible()
+  await expect(page.locator('.os-window:visible')).toHaveCount(1)
   // Not even a hash that cannot be decoded breaks the desktop.
   await page.goto('about:blank')
-  await openDesktop(page, '/os#%')
+  await openDesktop(page, '/#app-%')
   await expect(page.locator('.os-icon')).toHaveCount(5)
   expect(errors).toEqual([])
 })
 
-for (const path of ['/os', '/os#cv']) {
+for (const path of ['/#bureau', '/#app-cv']) {
   test(`hydration moves nothing on ${path}`, async ({ page }) => {
     await recordShifts(page)
     await openDesktop(page, path)

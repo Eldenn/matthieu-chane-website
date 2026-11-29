@@ -10,17 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as OsRouteImport } from './routes/os'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OsRoute = OsRouteImport.update({
-  id: '/os',
-  path: '/os',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -31,31 +25,27 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/os': typeof OsRoute
   '/robots.txt': typeof RobotsDottxtRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/os': typeof OsRoute
   '/robots.txt': typeof RobotsDottxtRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/os': typeof OsRoute
   '/robots.txt': typeof RobotsDottxtRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/os' | '/robots.txt'
+  fullPaths: '/' | '/robots.txt'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/os' | '/robots.txt'
-  id: '__root__' | '/' | '/os' | '/robots.txt'
+  to: '/' | '/robots.txt'
+  id: '__root__' | '/' | '/robots.txt'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  OsRoute: typeof OsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
 }
 
@@ -66,13 +56,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/os': {
-      id: '/os'
-      path: '/os'
-      fullPath: '/os'
-      preLoaderRoute: typeof OsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -87,7 +70,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  OsRoute: OsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
 }
 export const routeTree = rootRouteImport

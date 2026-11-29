@@ -8,7 +8,8 @@
    - transform and opacity first; the bounded exceptions are named next to their rule. */
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  /* The site scrolls inside its window. */
+  .os-window__body {
     scroll-behavior: smooth;
   }
 
@@ -532,20 +533,5 @@
   from {
     opacity: 0;
     transform: translateY(4px);
-  }
-}
-
-/* ---- Between the page and the desktop (docs/design/os/motion.md) -------------------------- */
-/* The router's view transition on the title bar's close control and on the desktop's ways back:
-   one 200ms cross-fade, and none under reduced motion. */
-::view-transition-group(root) {
-  animation-duration: 200ms;
-  animation-timing-function: var(--ease-out);
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }

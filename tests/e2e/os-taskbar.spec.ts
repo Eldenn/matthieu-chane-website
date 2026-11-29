@@ -51,7 +51,7 @@ test('the launcher opens an app over a maximised window, with the keyboard', asy
   await page.keyboard.press('Enter')
   await expect(page.getByRole('menuitem', { name: 'CV' })).toBeFocused()
   await page.keyboard.press('ArrowUp')
-  await expect(page.getByRole('menuitem', { name: 'Retour au site' })).toBeFocused()
+  await expect(page.getByRole('menuitem', { name: 'Site' })).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await expect(page.getByRole('menuitem', { name: 'CV' })).toBeFocused()
   await page.keyboard.press('Escape')
@@ -71,8 +71,9 @@ test('a click outside closes the launcher; the clock runs', async ({ page }) => 
   await expect(page.locator('.os-taskbar .hud-clock')).toHaveText(/^BORDEAUX\s\d{2}:\d{2}$/)
 })
 
-test('Retour au site leads to the home page', async ({ page }) => {
+test('the launcher opens the site as it opens the other apps', async ({ page }) => {
   await page.getByRole('button', { name: 'Applications' }).click()
-  await page.getByRole('menuitem', { name: 'Retour au site' }).click()
+  await page.getByRole('menuitem', { name: 'Site' }).click()
+  await expect(osWindow(page, 'site')).toHaveAttribute('data-active', 'true')
   await expect(page.locator('.hero')).toBeVisible()
 })

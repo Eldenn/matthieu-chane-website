@@ -157,7 +157,7 @@ test('a window the address opens does not animate at hydration', async ({ page }
       ;((window as unknown as { __started: string[] }).__started ??= []).push(event.animationName)
     })
   })
-  await openDesktop(page, '/os#cv')
+  await openDesktop(page, '/#app-cv')
   await expect(osWindow(page, 'cv')).toBeVisible()
   await page.waitForTimeout(300)
   // The wallpaper's loops start; the window's entrance does not.

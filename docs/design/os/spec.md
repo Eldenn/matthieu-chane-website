@@ -6,53 +6,54 @@ Brand reference: `BRAND.md` and `docs/design/home/spec.md` (quoted as "home §N"
 
 ## 1. Intent
 
-The home page is the short version of Matthieu's profile. Its nav band is a window title bar, as if the page were a window of an operating system. Closing that window shows the desktop behind it, at `/os`: an OS in the brand's style, where each icon opens a window holding one part of the profile in more detail.
+The page is a desktop: an OS in the brand's style, where each icon opens a window holding one part of Matthieu's profile. The site itself, the short version of the profile, is one of its apps, "Site", and it is the one that is open, maximised, when the page loads. A visitor who touches nothing reads the site; one who closes, minimises or restores its window finds the desktop behind it and the other apps.
 
-Why: the curious visitor gets something to explore, and the detail (full CV, stack, projects, later skills, lab, music, a terminal) has a place to live without making the home page longer. The recruiter who closes nothing reads the same page as before.
+Why: the curious visitor gets something to explore, and the detail (full CV, stack, projects, later skills, lab, music, a terminal) has a place to live without making the site longer.
 
-This version is the **skeleton**: the desktop, the window manager and four windows filled from content the site already had. The detailed content comes later, one app at a time (§9).
+This version is the **skeleton**: the desktop, the window manager, the site as an app and four windows filled from content the site already had. The detailed content comes later, one app at a time (§9).
 
 ## 2. Goals, non-goals, anti-goals
 
 **Goals**
 
 - It behaves like an OS: several windows open at once, moved, stacked, minimised, maximised, resized, closed; a taskbar; a launcher.
+- The site is an app like the others: same window, same controls, same place among the icons and in the launcher.
+- Everything is at the root, `/`. There is no second page.
 - Adding an app is one entry in the content and one component for its body (§9).
-- The home page stays as it is for someone who does not close it.
 - WCAG 2.2 AA, usable with the keyboard alone, usable without JavaScript.
 
 **Non-goals (this version)**
 
 - The detailed content of the apps, and the apps Skills, Lab, Terminal, My Music.
-- Remembering the windows between visits (no storage, as on the home page).
+- Remembering the windows between visits (no storage).
 - Several windows of the same app, snapping to screen halves, virtual desktops, a context menu, draggable icons, a wallpaper setting.
-- The boot screen on `/os`: it plays only on a first visit to `/` (`src/lib/boot.ts`).
+- A site that lays itself out on its window's width: its breakpoints read the viewport, so in a restored window narrower than the screen it keeps the screen's layout (open point 5).
 - English.
 
 **Anti-goals** (it fails if it does this, even if it works)
 
 - Decoration that pretends: a control that does nothing, a fake file, a fake process, a made-up value. Every value shown is true (home §1, §4.7).
 - An empty window or a visible `TO_COMPLETE` in production.
-- A visitor stuck on the desktop with no obvious way back to the page.
+- A visitor who closed the site with no obvious way to open it again: its icon and the launcher both do.
 - A look outside the brand: no rounded corner, no gradient wallpaper, no colour outside the ten, no synthwave (home §1).
-- A heavier home page: `/` loads neither the desktop's script nor its stylesheet.
 
 ## 3. Approaches considered
 
-1. **Same page.** The page is a window over the desktop; closing hides it with script. In-place effect, but no desktop without JavaScript, no back button, and the home page carries the whole OS.
-2. **A second page `/os`, windows shown by CSS `:target`.** Works without JavaScript and each window has a URL, but one window at a time and nothing moves.
-3. **A window manager.** Several windows, moved and stacked, with a taskbar. The most work, and the hardest to keep accessible and usable at 400px.
+1. **A second page `/os`**, reached by closing a title bar drawn on the home page. Built first; it kept the home page light and gave the desktop its own address, but the site was not an app: its bar only imitated a window's, and closing it was a navigation.
+2. **One page, the site as a window.** The desktop is the page; the site is its first app, open and maximised. The site scrolls inside its window, and the page carries the whole desktop.
 
-**Chosen: 3, on the route of 2, with 2 as what the page is before its script runs.** Matthieu asked for OS behaviour and several windows at once, which makes 3 the behaviour. The desktop lives on its own route, which keeps the back button, a shareable address and a light home page; and the `:target` windows of 2 are the state of the page without JavaScript.
+**Chosen: 2**, on Matthieu's decision (2026-11-30): "the site must really be treated as another app; everything at the root and no `/os`; by default it opens on the site, full screen, and I can then close it like the other apps." Before its script runs the page shows one window at a time through CSS `:target` (§7).
 
-What Matthieu decided: the title bar on the home page and its close leading to the desktop; a cyberpunk-style OS with icons, each opening a window on a part of his profile in more detail; OS behaviour with several windows at once; a skeleton first. The rest of this file is this design's proposal.
+What Matthieu decided: a cyberpunk-style OS with icons, each opening a window on a part of his profile in more detail; OS behaviour with several windows at once; a skeleton first; the site as one of the apps, at the root. The rest of this file is this design's proposal.
 
-## 4. Routes and layout
+## 4. Route, addresses and the site's window
 
-- `/`: the home page. Its header is the title bar (home §2.3), drawn as a window's: edge to edge, the title tab `05 SITE` (the same `.window-tab`), and one window control, close, the windows' cross, a link to `/os`. No minimise or maximise there: they would do nothing.
-- `/os`: the desktop (`src/routes/os.tsx`). No site header, no site footer. `<title>` and description from `os.meta`; `<meta name="robots" content="noindex">` while the windows only repeat the home page (open point 2).
-- The root layout renders the skip link, the route and the boot screen. Each route brings its own `<main id="contenu">`: the home route between `SiteHeader` and `SiteFooter`, the desktop alone.
-- The desktop's stylesheet (`src/styles/os.css`) is linked by the `/os` route's `head`, and its components are that route's chunk.
+- `/` is the only page (`src/routes/index.tsx` renders `Desktop`). The root layout renders the skip link, the route and the boot screen. The desktop's stylesheet (`src/styles/os.css`) is linked by the route's `head`.
+- The site is the app `site`, the last of the apps (`05 SITE`). Its window's body is the former home page: `SiteHeader` (the nav band, home §2.3), the five sections in `<div id="contenu">`, the skip link's target, and `SiteFooter`.
+- **The site scrolls in its window's body**, not in the document: the document never scrolls, and the taskbar is always on screen. The in-page anchors (`#parcours`…), the scroll-driven effects and the in-view pauses of the home page work on that scroller unchanged.
+- Addresses: `/` opens the site; `/#parcours` (any section) opens the site at that section; `/#app-cv` opens that app alone; `/#bureau` opens the desk with no window. A window's id in the document is `app-<id>`, because the site's sections keep the bare names (`#contact`, `#projet`).
+- At load the site (or the app the address names) is maximised, in place, with no entrance and no focus move. Restored, the site's floating size is large: from the cascade's origin to 24px of the desk's right and bottom edges.
+- The boot screen plays over the page on a first visit, as before (`src/lib/boot.ts`). A wheel turn over it skips it; the next one scrolls the site.
 
 ## 5. The desktop
 
@@ -72,12 +73,11 @@ What Matthieu decided: the title bar on the home page and its close leading to t
 ### 5.1 DOM contract
 
 ```html
-<main id="contenu" class="os" data-os data-os-ready>   <!-- data-os-ready: set by React after hydration -->
-  <h1 class="sr-only">Bureau · Matthieu Chane</h1>
-  <div class="os-desk">                                 <!-- the area the windows live in -->
+<main class="os" data-os data-os-ready>               <!-- data-os-ready: set by React after hydration -->
+  <div class="os-desk" id="bureau">                             <!-- the area the windows live in -->
     <nav class="os-icons" aria-label="Applications du bureau">
       <ul role="list">
-        <li><a class="os-icon" href="#cv" data-app="cv"><svg aria-hidden="true" /><span>CV</span></a></li>
+        <li><a class="os-icon" href="#app-cv" data-app="cv"><svg aria-hidden="true" /><span>CV</span></a></li>
         <!-- one per app, content order, then the way back: -->
         <li><a class="os-icon" href="/" data-app="site">…Site</a></li>
       </ul>
@@ -102,7 +102,6 @@ What Matthieu decided: the title bar on the home page and its close leading to t
       <button class="os-launcher" aria-haspopup="menu" aria-expanded="false" aria-controls="os-menu" aria-label="Applications">
       <ul class="os-menu" id="os-menu" role="menu" hidden>
         <li role="none"><button role="menuitem" data-app="cv">CV</button></li>
-        <li role="none"><a role="menuitem" href="/">Retour au site</a></li>
       </ul>
     </div>
     <ul class="os-taskbar__windows" role="list">
@@ -119,7 +118,7 @@ What Matthieu decided: the title bar on the home page and its close leading to t
 - **Icons**: a column on the left; a desk too short for it wraps them into more columns and scrolls to them, and the launcher menu scrolls too (400% zoom). One per app, plus "Site", a link to `/`. A single click, tap or Enter opens the app (a double click is not asked of a web or touch visitor). Opening an app that is already open brings its window to the front, and restores it if it was minimised.
 - **Taskbar**: at the bottom. Left: the launcher, on the monogram. Middle: one button per open window, in opening order; the active one is a filled, cut `--signal` tab, the others an outlined tab (shape and colour), and `aria-pressed` says it. Right: true values only, in HUD style, reusing the home page's (version, Bordeaux clock via `HudClock`). Under 700px the values are hidden: the band is for the launcher and the windows.
   - A task button brings a background or minimised window to the front; on the active window it minimises it.
-- **Launcher**: a menu on the monogram listing every app and "Retour au site". It is how an app is opened when a maximised window covers the icons. Menu-button pattern: click, Enter, Space or ArrowUp opens it with focus on the first item; ArrowUp and ArrowDown move, wrapping; Escape closes and returns focus to the launcher; choosing an item, clicking outside or tabbing out closes it.
+- **Launcher**: a menu on the monogram listing every app, the site included. It is how an app is opened when a maximised window covers the icons. Menu-button pattern: click, Enter, Space or ArrowUp opens it with focus on the first item; ArrowUp and ArrowDown move, wrapping; Escape closes and returns focus to the launcher; choosing an item, clicking outside or tabbing out closes it.
 - **Apps in this version**, all from existing content through the home page's own components (`src/components/os/apps.tsx`):
   - CV: the career log, "Ma façon de travailler", the facts (not the tracks chart).
   - Stack: the stack facts and the project's stack.
@@ -146,16 +145,16 @@ Constants (all in `os-windows.ts`): default size `min(560, desk.w − 48)` × `m
 
 - The active window is told from the others by more than colour: its title tab is filled `--signal` and cut; the others are outlined.
 - Escape does not close a window (it does not in an OS); it only closes the launcher.
-- `/os#cv` opens that app's window at load, maximised, in the place `:target` already showed it, with no entrance and no focus move. A hash that names no app, or cannot be decoded, is ignored. The windows do not write to the history: back leaves the desktop.
+- The window open at load is the one §4's addresses name. A hash that names no app, or cannot be decoded, opens the site. The windows do not write to the history.
 - The windows sit in `.os-desk`, its own stacking context: no window passes over the taskbar.
 
 **Under 700px** (`(width < 700px)`): no floating windows. Every open window fills the desk; no drag, no resize, no arrow-key move, no maximise control. The taskbar and the launcher switch between windows. Crossing 700px keeps the windows open; above it they float again where they were. While a window fills the desk (under 700px, or maximised) the icons it covers are `inert`, and its title bar is not a tab stop and says nothing about arrows: it cannot move.
 
 ## 7. Before the script, and semantics
 
-- The prerendered `/os` is already the desktop, so nothing moves at hydration and no head script is needed: the same `100dvh` ground, icons and taskbar, and no window showing. Each app is a `<section>`, hidden by CSS unless it is the `:target`.
-- Without JavaScript, or with the bundle blocked, the icons are plain links to `#cv`, `#stack`…: the targeted section shows as one window filling the desk, and its close control is a link to `/os`. One window at a time, nothing moves, but every content is reachable and no control is dead. The controls that need script (minimise, maximise, resize, task buttons, launcher) are not rendered until `data-os-ready`.
-- Hydrated, a window is a named, non-modal `role="dialog"` (no focus trap, nothing `inert` behind). Its title bar is a focusable group whose name says what the arrows do. Its body is focusable so that a body that scrolls and holds no link can be scrolled with the keyboard.
+- The prerendered page is already the desktop with the site filling the desk, so nothing moves at hydration and no head script is needed: the same `100dvh` ground, icons under the window and taskbar. Each app is a `<section>`; before `data-os-ready` CSS shows one of them, filling the desk: the `:target`, else the site, and none when the target is the desk (`#bureau`).
+- Without JavaScript, or with the bundle blocked, the icons are plain links to `#app-cv`, `#app-site`…: the targeted section shows as the one window, and its close control is a link to `#bureau`. One window at a time, nothing moves, but every content is reachable and no control is dead. The controls that need script (minimise, maximise, resize, task buttons, launcher) are not rendered until `data-os-ready`.
+- Hydrated, a window is a named, non-modal `role="dialog"` (no focus trap, nothing `inert` behind). Its title bar is a focusable group whose name says what the arrows do. Its body is focusable so that a body that scrolls and holds no link can be scrolled with the keyboard; the site's body, a page full of links, is not a tab stop.
 - DOM order of the windows is the apps' order in the content and never changes; the stack is only `z-index`. Tab order stays stable.
 - Targets are 44 × 44px at least: icons, window controls, task buttons, launcher, menu items.
 - Focus rings follow home §4.5 (cyan, 2px), drawn inside the element where the desk would clip them. A cut corner is never on a focusable element.
@@ -181,6 +180,8 @@ An app listed in the content with no body is not shown.
 ## 10. Open points
 
 1. **WCAG 2.5.7 (dragging movements).** Moving and resizing by drag have a keyboard alternative (arrows on the title bar) and no single-pointer one. This version's reading: what the visitor must be able to do with a single pointer is reach and read every window, which the taskbar (bring to front) and maximise give in one click each; free placement is a convenience. If a stricter reading is wanted, add move and resize buttons to the window.
-2. `noindex` on `/os` until the detailed content exists: Matthieu's call.
+2. The other windows repeat parts of the site in the same document (hidden until opened). When they get their own detailed content the repetition ends.
 3. The French UI labels of `copy.md` are proposals until Matthieu rereads them.
 4. Under 700px the taskbar shows no live value (version, clock): they did not fit beside the launcher and a task button at 400px.
+5. The site's layout follows the viewport, not its window: restored to a floating window on a wide screen it keeps the wide layout in a narrower box. Container queries on the site's breakpoints would fix it; not done in this version.
+6. Printing prints what is on screen (one desk high), not the whole site.

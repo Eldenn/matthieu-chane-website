@@ -24,9 +24,10 @@ for (const width of [700, 705, 710, 715, 719]) {
     await openHome(page)
     // Still image: no glitch offset, no drift, layout boxes only.
     await pauseMotion(page)
-    const scrollbar = await page.evaluate(
-      () => window.innerWidth - document.documentElement.clientWidth,
-    )
+    // The site scrolls in its window's body: the scrollbar is there.
+    const scrollbar = await page
+      .locator('#app-site .os-window__body')
+      .evaluate((el) => (el as HTMLElement).offsetWidth - el.clientWidth)
     expect(scrollbar, 'classic scrollbar present').toBeGreaterThan(0)
 
     for (const section of ['.hero', '#contact']) {

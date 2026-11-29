@@ -98,7 +98,7 @@ export interface ColophonContent {
 }
 
 /** The desktop's apps (docs/design/os/spec.md §5); each has a body in src/components/os/apps.tsx. */
-export type OsAppId = 'cv' | 'stack' | 'projet' | 'contact'
+export type OsAppId = 'cv' | 'stack' | 'projet' | 'contact' | 'site'
 
 export interface SiteContent {
   /** `<html lang>`. */
@@ -181,19 +181,14 @@ export interface SiteContent {
     links: SocialLink[]
   }
   colophon: ColophonContent
-  /** The desktop at /os and the way to it (docs/design/os/). */
+  /** The desktop the page is, and its windows (docs/design/os/). */
   os: {
-    meta: { title: string; description: string }
-    /** Accessible name of the home title bar's close link. */
-    close: string
     iconsLabel: string
     /** In the order of the icons; `title` is the window's title. */
     apps: { id: OsAppId; label: string; title: string }[]
-    /** The icon that leads back to the home page. */
-    site: string
     /** Accessible names of a window's controls and title bar, from the window's title. */
     window: Record<'minimize' | 'maximize' | 'restore' | 'close' | 'bar', (title: string) => string>
-    taskbar: { label: string; launcher: string; back: string }
+    taskbar: { label: string; launcher: string }
   }
   footer: {
     logoAlt: string

@@ -106,7 +106,7 @@ test('the page states the facts of the copy deck', async ({ page }) => {
 
   // The six career entries, most recent start first, with machine-readable dates.
   const dates = await page
-    .locator('.log time')
+    .locator('#parcours .log time')
     .evaluateAll((els) => els.map((el) => el.getAttribute('datetime')))
   expect(dates).toEqual([
     '2024-04',
@@ -123,7 +123,7 @@ test('the page states the facts of the copy deck', async ({ page }) => {
 
   // Exactly the four networks, with rel="me".
   const links = await page
-    .locator('.contact__links a')
+    .locator('#contact .contact__links a')
     .evaluateAll((els) => els.map((el) => [el.getAttribute('href'), el.getAttribute('rel')]))
   expect(links).toEqual([
     ['https://linkedin.com/in/matthieu-chane-wen-ching', 'me noopener noreferrer'],
@@ -131,7 +131,7 @@ test('the page states the facts of the copy deck', async ({ page }) => {
     ['https://x.com/matthieu_chane', 'me noopener noreferrer'],
     ['https://instagram.com/matthieu_chane', 'me noopener noreferrer'],
   ])
-  await expect(page.locator('a[href*="coreloom-uml"]')).toHaveAttribute(
+  await expect(page.locator('#projet a[href*="coreloom-uml"]')).toHaveAttribute(
     'href',
     'https://github.com/Eldenn/coreloom-uml',
   )
@@ -148,7 +148,8 @@ test('external links open in the same tab; the four networks keep rel="me"', asy
 }) => {
   await openHome(page)
   const origin = new URL(baseURL!).origin
-  const links = await page.locator('a[href]').evaluateAll((els) =>
+  // The site's links; the other windows repeat some of them.
+  const links = await page.locator('#app-site a[href]').evaluateAll((els) =>
     els.map((el) => ({
       href: (el as HTMLAnchorElement).href,
       target: el.getAttribute('target'),

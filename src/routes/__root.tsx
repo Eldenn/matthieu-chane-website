@@ -76,8 +76,6 @@ function Layout() {
   return (
     <ContentProvider>
       <SkipLink />
-      {/* Each route brings its own <main id="contenu">: the home page between the site header
-          and footer, the desktop (/os) alone. */}
       <Outlet />
       <BootLog />
     </ContentProvider>

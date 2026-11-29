@@ -76,7 +76,7 @@ test('the motif list is spec.md §2.1 in words', async ({ page }) => {
       )
   expect(await where('.streaks')).toEqual(['hero', '#contact'])
   expect(await where('.rule')).toEqual(['#contact'])
-  expect([...new Set(await where('.hud'))]).toEqual(['hero', 'footer'])
+  expect([...new Set(await where('#app-site .hud'))]).toEqual(['hero', 'footer'])
 })
 
 test('each font is named in its own font', async ({ page }) => {

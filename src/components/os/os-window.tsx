@@ -53,16 +53,19 @@ function usePointerDrag(
 
 /**
  * One window of the desktop. Before the desktop is ready it is a plain section that CSS shows
- * when it is the `:target`, with a close link back to the desktop (docs/design/os/spec.md §7).
+ * when it is the `:target`, with a close link to the bare desk (docs/design/os/spec.md §7).
  * Ready, it renders its state from the reducer and sends it every gesture (§6).
  */
 export function OsWindow({
   id,
+  anchor,
+  deskAnchor,
   rank,
   title,
   ready,
   compact,
   quiet,
+  page = false,
   win,
   active,
   dispatch,
@@ -71,6 +74,10 @@ export function OsWindow({
   children,
 }: {
   id: string
+  /** The section's id in the document: what the address targets. */
+  anchor: string
+  /** The id of the desk: where the close link leads before the desktop is ready. */
+  deskAnchor: string
   /** Place among the apps, from 1: the "0n" of the title. */
   rank: number
   title: string
@@ -79,6 +86,8 @@ export function OsWindow({
   compact: boolean
   /** No entrance animation: the window was on screen before the desktop was ready. */
   quiet: boolean
+  /** The body is a whole page with its own links: it needs no tab stop to be scrolled. */
+  page?: boolean
   /** Undefined while the window is closed. */
   win: WindowState | undefined
   active: boolean
@@ -122,7 +131,7 @@ export function OsWindow({
   return (
     <section
       className="os-window"
-      id={id}
+      id={anchor}
       data-app={id}
       aria-labelledby={titleId}
       {...(ready && {
@@ -201,7 +210,7 @@ export function OsWindow({
             <a
               className="os-window__control"
               data-control="close"
-              href="/os"
+              href={`#${deskAnchor}`}
               aria-label={os.window.close(title)}
             >
               <OsIcon name="close" />
@@ -210,7 +219,7 @@ export function OsWindow({
         </div>
       </header>
       {/* Focusable, so a body that scrolls and holds no link can be scrolled with the keyboard. */}
-      <div className="os-window__body" tabIndex={0}>
+      <div className="os-window__body" tabIndex={page ? undefined : 0}>
         {children}
       </div>
       {ready && floating && <span className="os-window__resize" aria-hidden="true" {...resize} />}

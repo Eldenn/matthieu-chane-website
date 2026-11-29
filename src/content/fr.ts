@@ -312,20 +312,14 @@ export const fr = frenchSpacing<SiteContent>({
   },
   // docs/design/os/copy.md: proposals until Matthieu rereads them
   os: {
-    meta: {
-      title: 'Bureau · Matthieu Chane',
-      description:
-        'Le bureau du site de Matthieu Chane : parcours, stack, projet et contact, chacun dans sa fenêtre.',
-    },
-    close: 'Fermer la fenêtre et ouvrir le bureau',
     iconsLabel: 'Applications du bureau',
     apps: [
       { id: 'cv', label: 'CV', title: 'CV' },
       { id: 'stack', label: 'Stack', title: 'Stack' },
       { id: 'projet', label: 'Projet', title: 'Projet' },
       { id: 'contact', label: 'Contact', title: 'Contact' },
+      { id: 'site', label: 'Site', title: 'Site' },
     ],
-    site: 'Site',
     window: {
       minimize: (title) => `Réduire ${title}`,
       maximize: (title) => `Agrandir ${title}`,
@@ -333,7 +327,7 @@ export const fr = frenchSpacing<SiteContent>({
       close: (title) => `Fermer ${title}`,
       bar: (title) => `${title}\u00a0: flèches pour déplacer, Maj + flèches pour redimensionner`,
     },
-    taskbar: { label: 'Barre des tâches', launcher: 'Applications', back: 'Retour au site' },
+    taskbar: { label: 'Barre des tâches', launcher: 'Applications' },
   },
   footer: {
     logoAlt: 'Matthieu Chane',

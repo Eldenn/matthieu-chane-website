@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router'
 import * as React from 'react'
 
 import { HudClock } from '@/components/site/hud-clock'
@@ -16,7 +15,7 @@ export interface TaskbarApp {
 }
 
 /**
- * The menu on the monogram: every app, and the way back to the site. It is how an app is opened
+ * The menu on the monogram: every app. It is how an app is opened
  * when a maximised window covers the icons. Menu-button pattern: arrows move, Escape closes.
  */
 function Launcher({ apps, onOpen }: { apps: TaskbarApp[]; onOpen: (id: string) => void }) {
@@ -94,11 +93,6 @@ function Launcher({ apps, onOpen }: { apps: TaskbarApp[]; onOpen: (id: string) =
             </button>
           </li>
         ))}
-        <li role="none">
-          <Link to="/" viewTransition role="menuitem">
-            {os.taskbar.back}
-          </Link>
-        </li>
       </ul>
     </div>
   )

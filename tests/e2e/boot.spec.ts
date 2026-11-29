@@ -466,10 +466,18 @@ test.describe('first visit', () => {
     // when Chakra Petch arrives (0.00008 on a returning visit too, measured), under the header
     // rule of layout-stability.spec.ts (< 0.001); the browser may merge it with a line's move in
     // one entry. Nothing from main (logo, L1 to L5, the rest) and no unattributed source.
+    // The desktop's chrome settles at hydration under the same bound: the taskbar's clock takes
+    // its value (right-aligned, so its start moves) and the window's bar gets its controls.
+    const ALLOWED_SOURCES = [
+      'ul.site-nav__links',
+      'span.hud-clock',
+      'p.os-taskbar__values',
+      'div.os-window__controls',
+    ]
     const fromOutside = shifts.filter(
       (s) =>
         s.unknown > 0 ||
-        s.outside.some((n) => !n.startsWith('ul.site-nav__links')) ||
+        s.outside.some((n) => !ALLOWED_SOURCES.some((allowed) => n.startsWith(allowed))) ||
         (s.outside.length > 0 && s.value >= 0.001),
     )
     expect(fromOutside).toEqual([])
@@ -545,8 +553,12 @@ test.describe('first visit', () => {
           expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true)
         }
         if (skip.name === 'the wheel') {
-          // No preventDefault: the wheel still scrolls.
-          await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+          // The wheel over the cartouche skips; nothing is locked after it: the next one
+          // scrolls the site in its window.
+          await page.mouse.wheel(0, 200)
+          await expect
+            .poll(() => page.locator('#app-site .os-window__body').evaluate((el) => el.scrollTop))
+            .toBeGreaterThan(0)
         }
       })
     }
@@ -896,7 +908,8 @@ test.describe('first visit', () => {
       inert: true,
       live: [],
       focusable: 0,
-      inertElsewhere: [],
+      // The desktop's icons, under the maximised site: not the boot's doing.
+      inertElsewhere: ['os-icons'],
       inertAround: [],
     })
     // What assistive technologies read is the same during the boot log and after it.
@@ -1122,7 +1135,8 @@ test.describe('first visit', () => {
           if (measured.transitions[y * frameWidth + x]! > 0) changed++
         }
       }
-      expect(changed / total, 'the exit is seen on the pixels').toBeGreaterThanOrEqual(0.5)
+      // Under the cartouche, the site's window bar and nav band are as dark as it is.
+      expect(changed / total, 'the exit is seen on the pixels').toBeGreaterThanOrEqual(0.4)
 
       const area = measured.maxFlashPixels / (scale * scale)
       annotate('flash', { frames: sequence.length, maxFlashAreaPx2: Math.round(area) })

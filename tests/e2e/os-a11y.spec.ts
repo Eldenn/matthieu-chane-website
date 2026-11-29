@@ -55,7 +55,7 @@ for (const [name, width, setup] of STATES) {
 // axe needs a script engine, so the page before hydration is audited with the bundle blocked.
 test('axe: no violation before hydration, on a targeted window', async ({ page }) => {
   await page.route('**/assets/*.js', (route) => route.abort())
-  await page.goto('/os#cv')
+  await page.goto('/#app-cv')
   await expect(osWindow(page, 'cv')).toBeVisible()
   await expect(page.locator('.os[data-os-ready]')).toHaveCount(0)
   await expectNoAxeViolations(page)
@@ -98,7 +98,10 @@ test('every colour on the desktop is a brand colour', async ({ page }) => {
         'fill',
         'boxShadow',
       ] as const
+      // The site's own page is checked by brand-styles.spec.ts.
+      const site = document.querySelector('#app-site .os-window__body')
       for (const el of document.querySelectorAll('.os, .os *')) {
+        if (site?.contains(el)) continue
         for (const pseudo of [null, '::before', '::after']) {
           const style = getComputedStyle(el, pseudo)
           for (const property of properties) {
@@ -157,7 +160,7 @@ test('Tab order follows the DOM whatever the stack', async ({ page }) => {
   expect(ring).toBe(`rgb(${BRAND_COLOURS.cyan.split(',').join(', ')})`)
 })
 
-for (const path of ['/os', '/os#cv']) {
+for (const path of ['/#bureau', '/#app-cv']) {
   test(`hydration: no error on ${path}`, async ({ page }) => {
     const problems: string[] = []
     page.on('pageerror', (error) => problems.push(error.message))

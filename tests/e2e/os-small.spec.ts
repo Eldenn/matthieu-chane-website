@@ -59,7 +59,7 @@ test.describe('400px', () => {
   test('the icons fit, are covered by an open window and reachable again once it is closed', async ({
     page,
   }) => {
-    for (const id of [...APP_IDS, 'site']) {
+    for (const id of APP_IDS) {
       await expect(osIcon(page, id)).toBeInViewport({ ratio: 1 })
       expect(await iconIsHit(page, id)).toBe(true)
     }
@@ -136,12 +136,12 @@ test('320 by 256 (400% zoom): every icon and every launcher item can be reached'
 }) => {
   await page.setViewportSize({ width: 320, height: 256 })
   await openDesktop(page)
-  for (const id of [...APP_IDS, 'site']) {
+  for (const id of APP_IDS) {
     await osIcon(page, id).scrollIntoViewIfNeeded()
     await expect(osIcon(page, id)).toBeInViewport({ ratio: 1 })
   }
   await page.getByRole('button', { name: 'Applications' }).click()
-  for (const name of ['CV', 'Stack', 'Projet', 'Contact', 'Retour au site']) {
+  for (const name of ['CV', 'Stack', 'Projet', 'Contact', 'Site']) {
     const item = page.getByRole('menuitem', { name })
     await item.scrollIntoViewIfNeeded()
     await expect(item).toBeInViewport({ ratio: 1 })

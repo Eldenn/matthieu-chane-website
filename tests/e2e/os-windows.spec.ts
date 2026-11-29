@@ -101,3 +101,8 @@ test('a compact desk keeps every floating place for when there is room again', (
   const back = desktopReducer(small, { type: 'desk', size: desk })
   expect(win(back, 'cv').rect).toEqual({ x: 400, y: 100, w: 560, h: 420 })
 })
+
+test('a large window takes the desk from the cascade to its margins', () => {
+  const s = run({ type: 'open', id: 'site', large: true })
+  expect(win(s, 'site').rect).toEqual({ x: 136, y: 24, w: 840, h: 552 })
+})

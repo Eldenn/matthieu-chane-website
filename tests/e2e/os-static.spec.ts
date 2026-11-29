@@ -5,14 +5,15 @@ import { expect, test, type Page } from '@playwright/test'
 import { APP_IDS, osIcon, osWindow } from './support/os'
 
 async function everyIconShowsItsWindowAlone(page: Page) {
-  await page.goto('/os')
+  await page.goto('/#bureau')
   for (const id of APP_IDS) {
     await osIcon(page, id).click()
     await expect(osWindow(page, id)).toBeVisible()
     await expect(osWindow(page, id).locator('.os-window__body')).not.toBeEmpty()
     await expect(page.locator('.os-window:visible')).toHaveCount(1)
     await osWindow(page, id).locator('[data-control="close"]').click()
-    await expect(page).toHaveURL(/\/os$/)
+    await expect(page).toHaveURL(/\/#bureau$/)
+    await expect(page.locator('.os-window:visible')).toHaveCount(0)
   }
 }
 
@@ -20,7 +21,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
   test('an empty desktop that does not scroll', async ({ page }) => {
-    await page.goto('/os')
+    await page.goto('/#bureau')
     await expect(page.locator('.os-icon')).toHaveCount(5)
     for (const id of APP_IDS) await expect(osWindow(page, id)).toBeHidden()
     await expect(page.locator('.os-taskbar .hud-clock')).toHaveText('BORDEAUX · EUROPE/PARIS')
@@ -34,10 +35,24 @@ test.describe('without JavaScript', () => {
     await everyIconShowsItsWindowAlone(page)
   })
 
-  test('Site returns to the home page', async ({ page }) => {
-    await page.goto('/os')
+  test('the page shows the site alone; its close leads to the desk, its icon back', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await expect(page.locator('.hero')).toBeVisible()
+    await expect(page.locator('.os-window:visible')).toHaveCount(1)
+    await osWindow(page, 'site').locator('[data-control="close"]').click()
+    await expect(page).toHaveURL(/\/#bureau$/)
+    await expect(page.locator('.os-window:visible')).toHaveCount(0)
     await osIcon(page, 'site').click()
     await expect(page.locator('.hero')).toBeVisible()
+    await expect(page.locator('.os-window:visible')).toHaveCount(1)
+  })
+
+  test('the address of a section shows the site, at that section', async ({ page }) => {
+    await page.goto('/#contact')
+    await expect(page.locator('.os-window:visible')).toHaveCount(1)
+    await expect(page.locator('#contact')).toBeInViewport()
   })
 })
 

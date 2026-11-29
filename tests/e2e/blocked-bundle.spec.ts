@@ -42,7 +42,7 @@ test('JS bundle blocked: no infinite animation, content visible', async ({ page 
   expect(loops).toEqual([])
   // The gate of the continuous effects is opened by the hydrated runtime only.
   expect(await page.locator('html').getAttribute('data-motion-ready')).toBeNull()
-  await expect(page.locator('.hud-clock')).toHaveText('BORDEAUX · EUROPE/PARIS')
+  await expect(page.locator('.hero .hud-clock')).toHaveText('BORDEAUX · EUROPE/PARIS')
   for (const id of SECTION_IDS) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded()
     await expect(page.locator(`#${id} h2`)).toBeVisible()

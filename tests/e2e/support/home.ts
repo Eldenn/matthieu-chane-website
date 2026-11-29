@@ -176,11 +176,23 @@ export async function runningAnimations(page: Page, options: { transitions?: boo
   )
 }
 
-/** Scrolls the whole page in steps, to run every scroll-driven animation once. */
+/** The site's window: the page's content since the page is a desktop (docs/design/os/). */
+export const SITE = '#app-site'
+/** What scrolls the site: its window's body, not the document. */
+export const SITE_SCROLLER = `${SITE} .os-window__body`
+
+export const scrollSiteTo = (page: Page, top: number) =>
+  page.locator(SITE_SCROLLER).evaluate((el, y) => el.scrollTo({ top: y, behavior: 'instant' }), top)
+
+export const siteScrollTop = (page: Page) =>
+  page.locator(SITE_SCROLLER).evaluate((el) => el.scrollTop)
+
+/** Scrolls the whole site in steps, to run every scroll-driven animation once. */
 export async function scrollThrough(page: Page, step = 300, pauseMs = 60) {
-  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  const height = await page.locator(SITE_SCROLLER).evaluate((el) => el.scrollHeight)
+  expect(height, 'the site scrolls').toBeGreaterThan(2_000)
   for (let y = 0; y <= height; y += step) {
-    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
+    await scrollSiteTo(page, y)
     await page.waitForTimeout(pauseMs)
   }
 }

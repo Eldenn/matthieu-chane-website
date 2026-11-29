@@ -34,7 +34,8 @@ export interface DesktopState {
 
 export type DesktopAction =
   /** Opens the window, or brings it to the front and restores it if it is already open. */
-  | { type: 'open'; id: string }
+  /** `large`: a new window takes the desk from the cascade to its right and bottom margins. */
+  | { type: 'open'; id: string; large?: boolean }
   | { type: 'focus'; id: string }
   | { type: 'close'; id: string }
   | { type: 'minimize'; id: string }
@@ -115,13 +116,16 @@ export function desktopReducer(state: DesktopState, action: DesktopAction): Desk
   }
   const win = state.windows.find((w) => w.id === action.id)
   if (action.type === 'open' && !win) {
-    const offset = CASCADE_STEP * (state.opened % CASCADE_LENGTH)
+    // A large window has no room to step aside: it starts the cascade again.
+    const offset = action.large ? 0 : CASCADE_STEP * (state.opened % CASCADE_LENGTH)
     const rect = clamp(
       {
         x: ORIGIN.x + offset,
         y: ORIGIN.y + offset,
-        w: Math.min(DEFAULT_SIZE.w, state.desk.w - 2 * MARGIN),
-        h: Math.min(DEFAULT_SIZE.h, state.desk.h - 2 * MARGIN),
+        w: action.large
+          ? state.desk.w - ORIGIN.x - MARGIN
+          : Math.min(DEFAULT_SIZE.w, state.desk.w - 2 * MARGIN),
+        h: Math.min(action.large ? Infinity : DEFAULT_SIZE.h, state.desk.h - 2 * MARGIN),
       },
       state.desk,
     )

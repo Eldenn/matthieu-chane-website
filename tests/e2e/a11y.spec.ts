@@ -17,6 +17,7 @@ import {
   DECORATIVE_SELECTORS,
   openHome,
   pauseMotion,
+  scrollSiteTo,
   scrollThrough,
 } from './support/home'
 
@@ -52,7 +53,7 @@ test.describe('axe (wcag2a, wcag2aa, wcag21aa, wcag22aa)', () => {
   test('default state, after the load sequence and a full scroll', async ({ page }) => {
     await openHome(page)
     await scrollThrough(page)
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await scrollSiteTo(page, 0)
     await expectNoAxeViolations(page)
   })
 

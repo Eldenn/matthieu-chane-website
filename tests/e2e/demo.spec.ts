@@ -19,7 +19,14 @@ import {
   type Input,
 } from './support/demo'
 import { FLASH_AREA_PX, flashingPixels } from './support/flash'
-import { fold, pauseMotion, runningAnimations, scrollThrough } from './support/home'
+import {
+  fold,
+  pauseMotion,
+  runningAnimations,
+  scrollSiteTo,
+  scrollThrough,
+  siteScrollTop,
+} from './support/home'
 
 test('the prerendered HTML ships the pending state and its status sentence', async ({
   request,
@@ -114,7 +121,7 @@ for (const input of ['Enter', 'Space', 'click'] as const satisfies readonly Inpu
   }) => {
     await openDemo(page)
     // Reach the demo from the previous stop, as a keyboard user would.
-    await page.locator('a[href*="coreloom-uml"]').focus()
+    await page.locator('#projet a[href*="coreloom-uml"]').focus()
     await page.keyboard.press('Tab')
     expect((await readDemo(page)).focused).toBe('accept')
 
@@ -163,7 +170,7 @@ test('a held Tab walks through the demo and out of it, both ways; a held Enter d
     })
   // Tab held from "Voir le dépôt": repeated keydowns (repeat: true) must keep moving the focus
   // (WCAG 2.1.2, no keyboard trap): Accepter, Refuser, then the first contact link.
-  await page.locator('a[href*="coreloom-uml"]').focus()
+  await page.locator('#projet a[href*="coreloom-uml"]').focus()
   const forward: string[] = []
   for (let i = 0; i < 3; i++) {
     await page.keyboard.down('Tab')
@@ -374,7 +381,7 @@ test.describe('reduced motion', () => {
  */
 async function still(page: Page, scrollY: number) {
   await expect.poll(() => demoAnimations(page)).toEqual([])
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), scrollY)
+  await scrollSiteTo(page, scrollY)
   const inside = await demo(page).evaluate((el) => {
     const r = el.getBoundingClientRect()
     return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth
@@ -393,7 +400,7 @@ for (const width of [1280, 400]) {
     await pauseMotion(page)
     await demo(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await button(page, 'accept').focus()
-    const scrollY = await page.evaluate(() => window.scrollY)
+    const scrollY = await siteScrollTop(page)
     let previous = await still(page, scrollY)
     const areas: Record<string, number> = {}
     for (const step of TOUR) {
@@ -429,7 +436,8 @@ test('no background changes and nothing below the panel moves between states', a
         backgrounds: [...new Set(backgrounds)].sort(),
         panelHeight: Math.round(box.height),
         contactTop: Math.round(
-          document.querySelector('#contact')!.getBoundingClientRect().top + scrollY,
+          document.querySelector('#contact')!.getBoundingClientRect().top +
+            document.querySelector('#app-site .os-window__body')!.scrollTop,
         ),
       }
     })
