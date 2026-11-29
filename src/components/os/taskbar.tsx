@@ -1,12 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import * as React from 'react'
 
-import { windowTitle } from '@/components/os/os-window'
 import { HudClock } from '@/components/site/hud-clock'
 import { HudSegments } from '@/components/site/hud-segments'
 import { buildInfo } from '@/lib/build-info'
 import { useContent } from '@/lib/i18n'
-import type { WindowState } from '@/lib/os-windows'
+import { windowTitle, type WindowState } from '@/lib/os-windows'
 
 export interface TaskbarApp {
   id: string

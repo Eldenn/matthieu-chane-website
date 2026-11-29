@@ -49,7 +49,7 @@ What Matthieu decided: the title bar on the home page and its close leading to t
 
 ## 4. Routes and layout
 
-- `/`: the home page. Its header is the title bar (home §2.3): the nav band plus one window control, close, a link to `/os`. No minimise or maximise there: they would do nothing.
+- `/`: the home page. Its header is the title bar (home §2.3), drawn as a window's: edge to edge, the title tab `05 SITE` (the same `.window-tab`), and one window control, close, the windows' cross, a link to `/os`. No minimise or maximise there: they would do nothing.
 - `/os`: the desktop (`src/routes/os.tsx`). No site header, no site footer. `<title>` and description from `os.meta`; `<meta name="robots" content="noindex">` while the windows only repeat the home page (open point 2).
 - The root layout renders the skip link, the route and the boot screen. Each route brings its own `<main id="contenu">`: the home route between `SiteHeader` and `SiteFooter`, the desktop alone.
 - The desktop's stylesheet (`src/styles/os.css`) is linked by the `/os` route's `head`, and its components are that route's chunk.

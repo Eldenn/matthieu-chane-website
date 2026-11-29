@@ -33,10 +33,9 @@
   background: var(--nuit);
   border-bottom: 1px solid var(--petrole-trait);
 }
+/* Edge to edge, as a window's bar: the close control touches the right edge. */
 .site-header__inner {
-  max-width: var(--column);
-  margin-inline: auto;
-  padding: 16px var(--gutter);
+  padding: 16px 0 16px var(--gutter);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -88,18 +87,37 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: -6px;
+  margin-block: -6px;
   color: var(--os);
 }
 .window-close:hover,
 .window-close:focus-visible {
   color: var(--signal);
 }
-.window-close svg {
+.window-close .os-pictogram {
+  width: 20px;
+  height: 20px;
+}
+/* The pictograms of the desktop and of the title bar: 1.5px stroke, square caps (BRAND §11). */
+.os-pictogram {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
   stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+/* A window's title tab, "0n NAME", as the boot's windows have it (spec §2.4.1): on the home
+   title bar and on every window of the desktop. */
+.window-tab {
+  margin: 0;
+  padding: 3px 24px 3px 12px;
+  font: 700 var(--type-hud) / 18px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--nuit);
+  background: var(--signal);
+  clip-path: var(--cut-sm);
 }
 
 @media (width < 600px) {

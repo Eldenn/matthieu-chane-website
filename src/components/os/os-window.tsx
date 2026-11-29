@@ -2,7 +2,7 @@ import * as React from 'react'
 
 import { OsIcon } from '@/components/os/icons'
 import { useContent } from '@/lib/i18n'
-import type { DesktopAction, Rect, WindowState } from '@/lib/os-windows'
+import { windowTitle, type DesktopAction, type Rect, type WindowState } from '@/lib/os-windows'
 
 /** One press of an arrow key on the title bar moves or resizes the window by this much. */
 const KEY_STEP = 16
@@ -12,11 +12,6 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowRight: [1, 0],
   ArrowUp: [0, -1],
   ArrowDown: [0, 1],
-}
-
-/** "01 CV": the rank on two digits, then the title, as the boot's windows are named. */
-export function windowTitle(rank: number, title: string): string {
-  return `${String(rank).padStart(2, '0')} ${title}`
 }
 
 /**
@@ -166,7 +161,7 @@ export function OsWindow({
           ...move,
         })}
       >
-        <h2 className="os-window__title" id={titleId}>
+        <h2 className="os-window__title window-tab" id={titleId}>
           {windowTitle(rank, title)}
         </h2>
         <div className="os-window__controls">

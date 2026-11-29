@@ -55,6 +55,11 @@ export const BAR_HEIGHT = 44
 /** Width of the title bar that must stay on the desk. */
 export const KEEP_VISIBLE = 48
 
+/** "01 CV": the rank on two digits, then the title, as the boot's windows are named. */
+export function windowTitle(rank: number, title: string): string {
+  return `${String(rank).padStart(2, '0')} ${title}`
+}
+
 const DEFAULT_SIZE: Size = { w: 560, h: 420 }
 const MARGIN = 24
 /** Where the cascade starts: clear of the icon column on the left of the desk. */

@@ -29,3 +29,30 @@ test('/os is prerendered, named and kept out of search engines', async ({ reques
   expect(html).toContain('<title>Bureau · Matthieu Chane</title>')
   expect(html).toMatch(/<meta name="robots" content="noindex"/)
 })
+
+test('the home bar is a window bar like the apps: same title tab, same close control, edge to edge', async ({
+  page,
+}) => {
+  const look = (selector: string) =>
+    page.locator(selector).evaluate((el) => {
+      const s = getComputedStyle(el)
+      return [s.backgroundColor, s.color, s.font, s.letterSpacing, s.clipPath, s.padding]
+    })
+  const size = async (selector: string) => {
+    const b = (await page.locator(selector).boundingBox())!
+    return [b.width, b.height]
+  }
+  await page.goto('/')
+  await expect(page.locator('.site-header .window-tab')).toHaveText('05 Site')
+  const tab = await look('.site-header .window-tab')
+  const control = await size('.window-close')
+  const icon = await size('.window-close svg')
+  const close = (await page.locator('.window-close').boundingBox())!
+  expect(close.x + close.width).toBe(1280)
+
+  await page.goto('/os#cv')
+  await page.locator('.os[data-os-ready]').waitFor()
+  expect(await look('#cv .os-window__title')).toEqual(tab)
+  expect(await size('#cv [data-control="close"]')).toEqual(control)
+  expect(await size('#cv [data-control="close"] svg')).toEqual(icon)
+})

@@ -16,13 +16,6 @@
   overflow: clip;
   isolation: isolate;
 }
-.os-pictogram {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
 
 /* ---- Icons ------------------------------------------------------------------------------------- */
 /* A desk too short for the column wraps the icons into more columns, and scrolls to them. */
@@ -134,18 +127,7 @@
   min-height: 44px;
   border-bottom: 1px solid var(--petrole-trait);
 }
-/* The title tab of the boot's windows (home spec §2.4.1). */
-.os-window__title {
-  margin: 0;
-  padding: 3px 24px 3px 12px;
-  font: 700 var(--type-hud) / 18px var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--nuit);
-  background: var(--signal);
-  clip-path: var(--cut-sm);
-}
+/* The title is the shared .window-tab (site.css). */
 .os-window__controls {
   display: flex;
 }
