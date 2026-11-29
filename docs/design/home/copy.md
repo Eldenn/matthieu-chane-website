@@ -73,7 +73,8 @@ Behaviour: `motion.md` §3.1. Layout: `spec.md` §2.4.1. These texts are the key
 Rules for every line:
 
 - Each line states one true value, read at build time or measured in the visitor's browser. It is never typed letter by letter.
-- A line appears whole, at the event it describes.
+- A line appears whole, at the event it describes. The measured lines form a timeline: they are sorted by the time they state, after B-1 and B-2 (`motion.md` §3.1).
+- When the box cannot hold every line, B-1 and B-2 stay and the oldest measured lines are left out whole; a line is never cut.
 - An unknown value removes its line: no placeholder, no "…", no 0.
 - Times are in ms since the navigation start (`performance.now()` timebase), rounded to the integer, written without a thousands separator (`1620`).
 - A line's text is produced by `bootLines(labels, facts)` in `src/lib/boot-log.ts`.
@@ -86,7 +87,7 @@ Rules for every line:
 | B-4    | `Logo décodé à {t} ms`                                                          | Browser: the time `decode()` of the hero logo `<img>` resolves (`logo.decode`)                                                                                                                                                                                        | `decode()` rejects, or has not resolved before the exit                                       |
 | B-5    | `Polices : {k}/3 chargées`                                                      | Browser: the number of BRAND families (Big Shoulders Display, Chakra Petch, JetBrains Mono) with at least one `FontFace` whose `status` is `loaded`, counted on the fonts' `loadingdone` event; not `document.fonts.ready`, which resolves too early (`fonts.loaded`) | no BRAND family loaded before the exit (k = 0 is never shown)                                 |
 | B-6    | `Interface prête à {t} ms`                                                      | Browser: the effect of the React shell has run, which marks the end of hydration (`src/routes/__root.tsx:66`) (`hydration`)                                                                                                                                           | the effect runs after the exit                                                                |
-| B-SKIP | `Passer : touche ou clic`                                                       | UI. Any key or pointer press ends the log (`motion.md` §3.1). Not a button.                                                                                                                                                                                           | never, while the cartouche is shown                                                           |
+| B-SKIP | `Passer : touche ou clic`                                                       | UI. Any key or pointer press ends the log (`motion.md` §3.1). Not a button. It sits at the top of the cartouche, under the step bar.                                                                                                                                  | never, while the cartouche is shown                                                           |
 
 Rendered example, mobile, cold load. The times are the medians the frontend measured on the base build (CPU ×4, 1.6 Mb/s, 150ms RTT). The build values stay templates here, because on the page they are always the ones of the build:
 

@@ -2,7 +2,12 @@
 
 Status: motion spec v3 (true boot log, ticket #6), to implement with `spec.md` (layout, tokens) and `copy.md` (texts). The decision to animate the page heavily is taken; BRAND §11 is proposed to be rewritten accordingly in `../motion-rules-proposal.md`.
 
-Changes in v3: a first-visit boot log, **B1** (§3.1): a small night cartouche in the hero, over the box of the L5 elements, whose lines are only true values (build data, or steps measured in the visitor's browser) and whose step bar fills only at real events. At most 1.5s from the first paint, skippable by any key or pointer, never under reduced motion, a stored pause or on later visits. Rule 7 is amended to allow this one log, rule 4 gets one narrow exception, L5 is chained after B1 when B1 plays, and the end of the load sequence is now counted from the first paint (it was counted from the navigation start, which cut L5 short on slow phones). §6, §7, §8, §9 and §10 are updated accordingly.
+Changes in v3: a first-visit boot log, **B1** (§3.1): a small night cartouche in the hero, over the box of the L5 elements, whose lines are only true values (build data, or steps measured in the visitor's browser) and whose step bar fills only at real events. At most 1.5s from the first paint, skippable by any key or pointer, never under reduced motion, a stored pause or on later visits. Rule 7 is amended to allow this one log, rule 4 gets one narrow exception, L5 is chained after B1 when B1 plays, and the end of the load sequence is now counted from the first paint (it was counted from the navigation start, which cut L5 short on slow phones). §6, §7, §8, §9 and §10 are updated accordingly. After the design QA of the first build (v3.1), the rules changed in four ways:
+
+- the measured lines form a timeline, sorted by the time they state;
+- only whole lines are shown, and the build lines are always kept;
+- the step bar and B-SKIP move to the top of the cartouche;
+- the exit cap is 1000ms, so the theoretical end is 1420ms, leaving 80ms of margin.
 
 Changes in v2: C6 (proposal loop) and S5 (diagram draw) are removed with the sequence diagram; the project demo moves only when the visitor acts (H6). S4 applies to the project panel only (the pillar cards are gone). The hero streaks can be drawn from commit data (§2, "Data streaks"), which makes the C1 period and duration variables. The flash budget (§8) is recomputed for the densest data streaks.
 
@@ -51,7 +56,7 @@ Rules that every animation below follows:
 | L3  | Logo arrival         | Hero `h1` image (whole)                                                   | Load                              | opacity, transform                                 | 560ms, once                                          | Skipped if stored paused                    | None                                    |
 | L4  | Hero copy lift       | Tagline, sentence                                                         | Load                              | opacity, transform                                 | 320ms, once                                          | Skipped if stored paused                    | None                                    |
 | L5  | Action and telemetry | CTA, live HUD block                                                       | Load                              | opacity, transform                                 | 320ms, once (200ms, chained after B1 when B1 plays)  | Skipped if stored paused                    | None                                    |
-| B1  | Boot log             | Hero cartouche over the L5 box: log lines, step bar                       | Load, first visit only            | clip-path (exit, one-shot)                         | shown ≤ 1080ms, exit 180ms, then L5; total ≤ 1.5s    | Never shown if stored paused; Pause ends it | Never shown                             |
+| B1  | Boot log             | Hero cartouche over the L5 box: log lines, step bar                       | Load, first visit only            | clip-path (exit, one-shot)                         | shown ≤ 1000ms, exit 180ms, then L5; ≤ 1420ms        | Never shown if stored paused; Pause ends it | Never shown                             |
 | C1  | Paper feed           | Streak layers (hero, contact)                                             | Continuous                        | transform                                          | `--feed-duration` per period (9s per 44px), infinite | Yes                                         | None, static streaks                    |
 | C2  | Scan gap             | Streak blocks (hero, contact)                                             | Continuous                        | transform                                          | 9s cycle, infinite                                   | Yes                                         | None                                    |
 | C3  | Status caret         | Hero status line caret                                                    | Continuous                        | opacity (stepped)                                  | 2.4s period                                          | Yes (caret shown solid)                     | Solid caret                             |
@@ -211,7 +216,7 @@ The yellow background, the layout and the text are in the first paint. Nothing o
 - All load animations use `animation-fill-mode: both` inside the motion gate (§7), so without the gate the elements are simply visible.
 - If the stored preference is "paused" (§6), the load sequence is skipped: the hero appears in its final state.
 - LCP note: measurement said otherwise (Lighthouse mobile LCP 2.7s with the logo at opacity 0 for 200ms, then fading in), so L3 has no opacity: the logo paints in the first frame and only settles by translate.
-- When B1 plays (§3.1), L1 to L4 are unchanged; L5 is held in its from-state (`opacity 0; translateY(8px)`) while `data-boot="playing"`, then chained after B1's exit: CTA at E + 180ms, live HUD block at E + 220ms, 200ms each, `--ease-out`, so the sequence ends at E + 420ms ≤ 1500ms. Skipped or paused B1: L5 is at its end at once.
+- When B1 plays (§3.1), L1 to L4 are unchanged; L5 is held in its from-state (`opacity 0; translateY(8px)`) while `data-boot="playing"`, then chained after B1's exit: CTA at E + 180ms, live HUD block at E + 220ms, 200ms each, `--ease-out`, so the sequence ends at E + 420ms ≤ 1420ms (E ≤ 1000ms, §3.1). Skipped or paused B1: L5 is at its end at once.
 
 ### 3.1 B1 Boot log (first visit only)
 
@@ -229,9 +234,10 @@ The yellow background, the layout and the text are in the first paint. Nothing o
 
 - Each line is one value: the build date and commit, the number of commits drawn by the streaks, the time the HTML was received, the time the hero logo was decoded, the number of BRAND font families loaded, the time the interface was hydrated. Times are ms since the navigation start (`performance.now()` timebase), rounded.
 - A line appears **whole**, in one frame, **at the event it describes**: B-1 and B-2 are true at t0 and are there in the first frame; B-3 to B-6 appear when their event happens, or at t0 when it already happened before the first paint. No cadence, no slot, no delay is added between lines: on a warm load the whole log is there at once, because it is.
-- Lines are listed in the order their events happened, newest at the bottom. If the box is shorter than the lines (about 4 lines fit at 1280px, 7 at 768px), only the newest ones are visible: older lines are clipped at the top of the list, at once, without animation.
+- **Order: a timeline.** The build lines B-1 then B-2 come first (they describe the page itself, not a moment). The measured lines come after them, **sorted by the time they state**, earliest at the top. A line whose time is earlier than lines already shown is inserted at its place, in one frame. Example: the logo can be decoded (B-4, 711ms) before the head script reads the end of the HTML response (B-3, 300ms, read at `DOMContentLoaded`). B-3 is then inserted above B-4, because a log whose times go backwards reads as a bug. B-5 states no time: it sorts by the time its first value was measured, and it keeps that place when its count rises. The head script reads `responseEnd` as early as it is known (it may check it during parsing, not only at `DOMContentLoaded`), so B-3 is shown close to its time.
+- **Whole lines only, build lines kept.** A line is never cut by the edge of its area. When the lines do not all fit (in v2 layout terms: 4 lines fit at 1280 × 800, 1280 × 720 and 1440 × 900; 6 at 768; 7 at 360 and 400, see `spec.md` §2.4.1), B-1 and B-2 stay. The measured lines that are shown are the **newest** ones that fit, still in timeline order; the oldest measured lines are left out whole, at once, without animation. The box does not grow, and no line is scrolled by a transform. The selection must be whole-line by construction, for example a wrapping column clipped by the box's width. That needs no layout read in script: the current `--boot-scroll` measurement is removed.
 - A value that is unknown, or not known before the exit, removes its line (never a placeholder, never "…", never 0). B-5 counts families when the fonts' `loadingdone` event fires; if a later `loadingdone` raises the count before the exit, the number changes in place (a true value changing, like the HUD), the line does not move.
-- B-SKIP (`Passer : touche ou clic`) is the last line, always present while the cartouche is.
+- B-SKIP (`Passer : touche ou clic`) is always present while the cartouche is. It sits at the **top**, under the step bar and above the lines (`spec.md` §2.4.1), so the means to skip stays on the first screen even when the bottom of the cartouche is under the fold.
 
 **Step bar.**
 
@@ -246,13 +252,18 @@ The yellow background, the layout and the text are in the first paint. Nothing o
 | ---------------------- | ------------------------------------------------------------------------------------------------------- |
 | 0                      | Cartouche in the first frame with B-1, B-2, B-SKIP and every step already done; L1 to L4 start as in §3 |
 | at each event          | its line appears whole, its segment fills                                                               |
-| E                      | exit starts; `E = clamp(last step + 250ms, 800ms, 1080ms)`                                              |
+| E                      | exit starts; `E = clamp(last step + 250ms, 800ms, 1000ms)`                                              |
 | E to E + 180ms         | exit: `clip-path: inset(0) → inset(0 100% 0 0)`, `steps(12, end)`, the print head of L2 going back      |
 | E + 180ms to E + 420ms | L5 chained (CTA at E + 180, HUD at E + 220, 200ms each)                                                 |
-| E + 420ms (≤ 1500ms)   | `data-boot="done"`, `data-intro="done"`                                                                 |
+| E + 420ms (≤ 1420ms)   | `data-boot="done"`, `data-intro="done"`                                                                 |
 
-- `last step` = the latest of the six steps. The 800ms floor is a reading time, not a measurement: the bar stays true. The 1080ms cap is held by a timer of the inline script itself, so a bundle that fails or hydrates late never keeps the cartouche on screen.
-- Measured references (ms since navigation, base build): desktop cold, t0 ≈ 185 and every step done by then (hydration ≈ 184), so E = t0 + 800 (the floor), end = t0 + 1220; mobile cold, t0 ≈ 874, fonts ≈ 1580 and hydration ≈ 1620 (t0 + 746), E ≈ t0 + 996, end ≈ t0 + 1416 (≈ 2290 from navigation).
+- `last step` = the latest of the six steps. The 800ms floor is a reading time, not a measurement: the bar stays true.
+- The cap of E is **1000ms**, held by a timer of the inline script itself, so a bundle that fails or hydrates late never keeps the cartouche on screen. In theory the end is then at 1000 + 180 + 240 = 1420ms at most. That leaves 80ms of timer lateness under the 1500ms limit. With the earlier cap of 1080ms, the frontend measured ends at 1424 to 1501ms on the throttled mobile profile.
+- Exit (180ms) and L5 (240ms) are not shortened: the exit is 12 print steps of 15ms, and L5 is the interaction clock (150 to 250ms).
+- Measured references (ms since navigation, base build):
+  - Desktop, cold: t0 ≈ 185 and every step is done by then (hydration ≈ 184), so E = t0 + 800 (the floor) and the end is at t0 + 1220.
+  - Mobile, cold: t0 ≈ 874, fonts ≈ 1580, hydration ≈ 1620 (t0 + 746). The rule gives t0 + 996, under the cap, so E ≈ t0 + 996 and the end is ≈ t0 + 1416 (≈ 2290 from navigation).
+  - Any hydration later than t0 + 750 hits the cap: the cartouche then leaves with the "interface" segment still outlined.
 - The end is driven by the script's timers and milestones, never by `animationend`.
 
 **Skip.**
@@ -582,6 +593,13 @@ Sum ≈ 84,850 px², an upper bound that counts whole boxes although only glyphs
   - Pause pressed during B1: `data-boot="done"`, no cartouche, L5 at rest.
   - Truth: every visible line has `data-boot-line` and `data-source`; its text equals `bootLines(labels, facts)` for the facts measured in the page; for each fact set to `null` (no data streaks, no navigation entry, logo decode rejected, no font, hydration after the exit), `bootLines` drops exactly its line, and with no commit B-1 becomes `Build {date}` (pure-function test, no page). No line contains a hexadecimal string other than the build's commit (B-1, equal to `buildInfo.commit`).
   - Lines and bar are driven by events: no line appears before its `mc:boot` `line` event; `data-progress` only increases, never reaches 1 by a timer, and stays below 1 if a step did not happen before the exit.
+  - Timeline and whole lines:
+    - The visible measured lines are in increasing order of the time they state, after B-1 and B-2.
+    - Every visible line's box is wholly inside the cartouche's line area, at 1280 × 720, 1280 × 800, 1440 × 900, 768, 400 and 360px.
+    - B-1, B-2 (when it exists), B-SKIP and the bar are visible in each case.
+    - B-SKIP and the bar are inside the first screen at 360 × 740 and 1280 × 720.
+  - Exit cap: the exit starts no later than the first paint + 1000ms (`mc:boot` `end` or `data-boot-exit`, plus timer lateness).
+  - Test note: Playwright's fake clock (`page.clock.install()`) replaces `performance`, so `getEntriesByType('navigation')` returns nothing. B-3 is then absent and its segment stays outlined, and the run ends by `cap`. This is true behaviour for a missing navigation entry, not a bug. A test that checks B-3 runs without the fake clock.
   - Accessibility: the cartouche is `aria-hidden="true"` and `inert`, contains nothing focusable, no live region; axe passes while it plays; the Tab order is unchanged.
   - Area and flashes: the cartouche box is ≤ 360 × 220px and ≤ 87,296 px² at 360, 400, 768, 1280 and 1440px; it never intersects the logo, the role line, the tagline, the sentence or the streak block; no horizontal scroll.
   - LCP: the LCP element is still the hero logo; every line is its own element.

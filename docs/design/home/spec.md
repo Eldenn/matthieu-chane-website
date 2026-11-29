@@ -123,7 +123,7 @@ Behaviour, timeline and conditions: `motion.md` §3.1. Texts: `copy.md` §3.1. T
 - Top and left: the CTA's top and left.
 - Width: `min(360px, <space up to 8px before the streak block>)`. The hero column already ends 24px before the streak block (`padding-inline-end`, `src/styles/site.css:339`), so this is `min(360px, calc(<column width> + 16px))`. The extra 16px is needed: at 360px the column is 244px wide, and a 26-character line plus the padding needs 255px.
 - Height: `min(220px, <L5 box height> + <hero bottom padding> − 16px)`: at most 220px, and the box ends at least 16px above the hero's bottom edge. The hero bottom padding is `min(var(--section-pad), 7svh)` (`site.css:336`).
-- The box rules are CSS only, with no layout read in script (`motion.md` §9). One way to do it: a wrapper around the CTA and the HUD block as the positioning context. `.hero__body` is a flex column (`site.css:353`), so an absolutely positioned child does not get the CTA's static position. The frontend chooses the method.
+- The box rules are CSS only, with no layout read in script (`motion.md` §9). As built: `.hero__body` is a one-column grid, and the cartouche covers grid rows 3 and 4 (CTA, HUD) (`site.css:355`, `.boot`).
 
 **Measured box** (v2 layout, base build, CSS px; top is from the hero's top):
 
@@ -137,18 +137,50 @@ Behaviour, timeline and conditions: `motion.md` §3.1. Texts: `copy.md` §3.1. T
 
 At 768px the HUD block (431px) is wider than the cartouche: its uncovered part is in its from-state (opacity 0), so nothing visible is uncovered or covered. Every area is under the general-flash area (87,296 px², `motion.md` §8); the hard cap is 360 × 220 = 79,200 px².
 
-**Anatomy** (top to bottom): the log (`<ol>`, one `<li>` per line, `data-boot-line`, `data-source`), the step bar (six segments, `data-progress`), the skip line (B-SKIP). The whole cartouche is `aria-hidden="true"` and `inert`.
+**Measured on the first B1 build** (design QA, viewport top, CSS px). It has no overlap with the positioning sentence, the logo or the streaks, and no horizontal scroll. Its width is still 16px short at 360 and 400 (see the width rule above).
+
+| Viewport   | Box (x, y, w × h)   | Line area height, new anatomy | Whole lines that fit | Box bottom vs first screen |
+| ---------- | ------------------- | ----------------------------- | -------------------- | -------------------------- |
+| 360 × 740  | 42, 610, 244 × 192  | 128                           | 7                    | 802: under the fold        |
+| 400 × 800  | 46, 608, 274 × 196  | 132                           | 7                    | 804: under the fold        |
+| 768 × 1024 | 74, 653, 360 × 176  | 112                           | 6                    | 829: inside                |
+| 1280 × 800 | 116, 662, 360 × 146 | 82                            | 4                    | 808: under the fold        |
+| 1280 × 720 | 116, 621, 360 × 140 | 76                            | 4                    | 761: under the fold        |
+| 1440 × 900 | 196, 714, 360 × 153 | 89                            | 4                    | 867: inside                |
+
+The bottom of the cartouche is often under the first screen, because the hero is taller than short screens. That is why the bar and B-SKIP are at the top, and why the lines keep the build lines first.
+
+**Anatomy** (top to bottom):
+
+1. The step bar: six segments, `data-progress`.
+2. The skip line, B-SKIP.
+3. The line area, with two parts:
+   - the build lines, B-1 and B-2, always shown;
+   - the measured lines, B-3 to B-6: one `<li>` per line, with `data-boot-line` and `data-source`, in timeline order (`motion.md` §3.1).
+
+The whole cartouche is `aria-hidden="true"` and `inert`.
 
 **Tokens.**
 
 - Background `--nuit`. No border, no radius (`border-radius: 0`), no shadow, no glow, no cut corner (the hero is already at two motifs, §2.1: the cartouche is the HUD motif in a solid cartouche, BRAND §7 l.268 "une étiquette sur un cartouche plein", not a third motif).
-- Padding 12px on every side.
-- Log lines: `.hud` on night, JetBrains Mono 400, `--type-hud` (12px), uppercase, `letter-spacing: .14em`, line-height 1.4 (≈ 17px), `--signal`. One line never wraps (`white-space: nowrap`): every text is ≤ 26 characters, ≈ 231px at 12px with .14em, inside the 236px of the narrowest box (360px viewport).
-- Step bar: 12px under the log; six segments, `flex: 1`, gap 4px, height 6px; done = background `--signal`; to do = `box-shadow: inset 0 0 0 1px var(--acier)` (an inset stroke, not a drop shadow), no fill.
-- Skip line: 8px under the bar, same type as the log, `--acier`.
+- Padding 12px on every side (`padding: 12px`).
+- Text, all rows: the hero HUD's type on night. JetBrains Mono **700**, `--type-hud` (12px), uppercase, `letter-spacing: .14em`, `line-height: 18px`, no gap between lines, `--signal`. One line never wraps (`white-space: nowrap`). Every text is ≤ 26 characters, ≈ 225px at 12px with .14em (7.2px advance + 1.68px), inside the 236px of the narrowest box (360px viewport, 260px wide minus 24px of padding).
+- Step bar: first row, six segments, `flex: 1`, gap 4px, **height 6px**. Done: background `--signal`. To do: a 1px `--acier` stroke drawn inside the segment (`box-shadow: inset 0 0 0 1px var(--acier)` or `border` with `box-sizing: border-box`), no fill, leaving a 4px hollow so outline and fill are told apart at a glance.
+- Skip line: 8px under the bar, same type, `--acier`.
+- Line area: 8px under the skip line, down to the bottom padding.
 - Allowed pairs (§4.1): signal and acier on nuit (nuit is within 1% of petrol's luminance: ≈ 13.7 and ≈ 5.7, both pass 4.5:1). No other colour, no text on yellow inside the cartouche.
 
-**Overflow.** The list is anchored to the bottom of its area (`justify-content: flex-end`, `overflow: clip`): when the box is shorter than the lines (≈ 4 log lines fit at 1280px, 7 at 768px), the oldest lines are clipped at the top, at once. The bar and the skip line are always visible.
+**Overflow: whole lines only.**
+
+- No line is ever cut by the edge of the line area.
+- The build lines are always shown. Under them, the measured lines are the newest that fit, in timeline order.
+- The height left by the anatomy is 12 + 6 + 8 + 18 + 8 + 12 = 64px. The number of lines that fit, build lines included, is therefore floor((box height − 64) / 18): 4 at 1280 and 1440 (B-1, B-2 and the two newest measured lines), 6 at 768 (all of them), 7 at 360 and 400.
+- The measured lines follow the build lines directly, with no gap in between.
+- The whole-line selection is built in CSS. One way:
+  - the measured lines go in a list with `flex-flow: column-reverse wrap`, `order` = minus their time, a `max-height` equal to the space that is left, and `overflow: clip`;
+  - the lines that do not fit wrap into a second column, which is clipped by the width.
+- The frontend chooses the method. QA checks the behaviour (`motion.md` §10).
+- No transform scroll, no layout read.
 
 **Exit.** `clip-path: inset(0) → inset(0 100% 0 0)`, `steps(12, end)`, 180ms (`motion.md` §3.1). Skipped: removed at once.
 
@@ -846,4 +878,4 @@ Rules:
 11. **Colophon sentence on art direction.** K-INTRO switches BRAND §1 l.57 to the first person ("ce n'est pas un métier séparé : c'est ma manière de faire le reste"), as the v1 pillar card did. To validate with Matthieu, with K-MOTION.
 12. **Tables in HUD style.** BRAND §8 l.319 sets table headers in HUD style. The colophon uses lists instead of a table, so HUD stays reserved for data (§4.7).
 13. **Boot log and BRAND §13.7.** BRAND §13.7 forbids "faux texte technique". B1 (§2.4.1) shows only true values, so it does not break the letter of that rule, but it is a terminal-like log the brand never described. An amendment is proposed in `../motion-rules-proposal.md`. To validate with Matthieu.
-14. **Duration origin of B1.** Its 1.5s are counted from the first paint, not from the navigation start. On a slow phone the first paint comes ≈ 0.9s after the navigation start, so the log ends ≈ 2.3s after the navigation start. This is the CTO's decision, raised with the user, and reversible.
+14. **Duration origin of B1.** It is counted from the first paint, not from the navigation start: 1.5s at most, 1.42s in theory since the exit cap is 1000ms (`motion.md` §3.1). On a slow phone the first paint comes ≈ 0.9s after the navigation start, so the log ends ≈ 2.3s after the navigation start. This is the CTO's decision, raised with the user, and reversible.
