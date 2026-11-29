@@ -1,71 +1,78 @@
 # Homepage motion system
 
-Status: motion spec v1, to implement with `spec.md` (layout, tokens) and `copy.md` (texts). The decision to animate the page heavily is taken; BRAND §11 is proposed to be rewritten accordingly in `../motion-rules-proposal.md`.
+Status: motion spec v2 (anti-slop, wave 1), to implement with `spec.md` (layout, tokens) and `copy.md` (texts). The decision to animate the page heavily is taken; BRAND §11 is proposed to be rewritten accordingly in `../motion-rules-proposal.md`.
+
+Changes in v2: C6 (proposal loop) and S5 (diagram draw) are removed with the sequence diagram; the project demo moves only when the visitor acts (H6). S4 applies to the project panel only (the pillar cards are gone). The hero streaks can be drawn from commit data (§2, "Data streaks"), which makes the C1 period and duration variables. The flash budget (§8) is recomputed for the densest data streaks.
 
 ---
 
 ## 0. Idea and rules
 
-**The brand is made in front of you.** Motion performs the brand's own motifs, the way a print shop or a workbench would produce them: streaks that come into register and occasionally slip, corners that get cut, titles printed by a write head, one rule drawn and kept alive as the availability signal, a diagram that shows the one principle of the featured project. Nothing moves to decorate a void.
+**The brand is made in front of you.** Motion performs the brand's own motifs, the way a print shop or a workbench would produce them: streaks that come into register and occasionally slip, a corner that gets cut, titles printed by a write head, one rule drawn and kept alive as the availability signal. The project's principle is not animated: the visitor applies it. Nothing moves to decorate a void.
 
 Rules that every animation below follows:
 
 1. **Never the logo.** The logo files are only faded and translated as a whole, once, at load (L3). No glitch, clip, mask, filter, recolour, skew or per-letter motion on them, ever.
-2. **Never the text you have to read.** No glitch, shake, scramble or typewriter on body text, links, the status line or HUD values. Headings may be revealed once (S2); they never glitch.
+2. **Never the text you have to read.** No glitch, shake, scramble or typewriter on body text, links, the status line, the demo's code or HUD values. Headings may be revealed once (S2); they never glitch.
 3. **Resting state = BRAND state.** Every animation starts from or returns to the static design of `spec.md`. Paused, reduced motion, no support: the page is the brand guide's still image.
 4. **Hidden "from" states only inside the motion gate.** Content is visible in plain CSS; the hidden starting frames exist only inside `@media (prefers-reduced-motion: no-preference)` and, for scroll-driven ones, `@supports (animation-timeline: view())`.
 5. **Compositor first.** `transform` and `opacity`. Exceptions are named and justified per animation.
-6. **Two clocks.** Interactions (hover, focus, press) keep BRAND's original timing: 150 to 250ms, ease-out. Ambient motion (continuous, scroll, glitch) is where the page is heavy.
+6. **Two clocks.** Interactions (hover, focus, press, the demo's decisions) keep BRAND's original timing: 150 to 250ms, ease-out. Ambient motion (continuous, scroll, glitch) is where the page is heavy.
 7. **Not synthwave, not a game.** No perspective grid, no sunset, no neon flicker, no RGB-split text, no fake boot log, no random hexadecimal. Every HUD value is true.
+8. **Nothing decides for the visitor.** No animation plays a decision, a click or a typing on its own.
 
 ### Motion tokens
 
 ```css
 :root {
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* reveals, hovers (Coreloom's ease-out) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* reveals, hovers, demo (Coreloom's ease-out) */
   --ease-register: cubic-bezier(0.16, 1, 0.3, 1); /* the snap into register: fast, hard landing */
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* the diagram token travelling */
   --dur-press: 80ms;
   --dur-hover: 160ms; /* inside BRAND's 150 to 250ms */
+  --dur-demo: 200ms; /* demo state changes, inside BRAND's 150 to 250ms */
   --dur-reveal: 480ms;
-  --streak-period: 44px; /* one repeat of the BRAND streak recipe */
+  --streak-period: 44px; /* one repeat of the streak pattern: 44px (recipe) or the data tile width (§2) */
+  --feed-duration: 9s; /* C1: one period of drift; 9s for 44px, scaled with the period (§2) */
 }
 ```
+
+`--ease-in-out` (used only by the C6 token) is removed.
 
 ---
 
 ## 1. Inventory
 
-| ID  | Name                 | Element                                               | Trigger                          | Properties                                      | Duration / frequency         | Paused by control        | Reduced motion                          |
-| --- | -------------------- | ----------------------------------------------------- | -------------------------------- | ----------------------------------------------- | ---------------------------- | ------------------------ | --------------------------------------- |
-| L1  | Registration         | Hero streak layers                                    | Load                             | transform, opacity                              | 520ms, once                  | Skipped if stored paused | None, static                            |
-| L2  | Role line print      | Hero role HUD                                         | Load                             | clip-path (one-shot)                            | 360ms, once                  | Skipped if stored paused | None                                    |
-| L3  | Logo arrival         | Hero `h1` image (whole)                               | Load                             | opacity, transform                              | 560ms, once                  | Skipped if stored paused | None                                    |
-| L4  | Hero copy lift       | Tagline, sentence                                     | Load                             | opacity, transform                              | 320ms, once                  | Skipped if stored paused | None                                    |
-| L5  | Action and telemetry | CTA, live HUD block                                   | Load                             | opacity, transform                              | 320ms, once                  | Skipped if stored paused | None                                    |
-| C1  | Paper feed           | Streak layers (hero, contact)                         | Continuous                       | transform                                       | 9s per period, infinite      | Yes                      | None, static recipe                     |
-| C2  | Scan gap             | Streak blocks (hero, contact)                         | Continuous                       | transform                                       | 9s cycle, infinite           | Yes                      | None                                    |
-| C3  | Status caret         | Hero status line caret                                | Continuous                       | opacity (stepped)                               | 2.4s period                  | Yes (caret shown solid)  | Solid caret                             |
-| C4  | Carrier              | Magenta rule (contact)                                | Continuous                       | opacity                                         | 4s per half cycle            | Yes                      | Static, full glow                       |
-| C5  | Bordeaux clock       | Hero live HUD                                         | Continuous (text, once a minute) | text content                                    | every minute                 | Yes (static label)       | Static label                            |
-| C6  | Proposal loop        | Project diagram token and decision boxes              | Continuous                       | transform, opacity, background-color (stepped)  | 16s cycle                    | Yes                      | Static pending state                    |
-| S1  | Retract              | Hero streak block                                     | Scroll (hero exit)               | transform                                       | scroll-linked                | Yes                      | None                                    |
-| S2  | Write head           | Night `h2` titles                                     | Scroll (entry)                   | clip-path, transform, opacity (the head only)   | scroll-linked, once per pass | Yes                      | None                                    |
-| S3  | Playhead             | Career line and markers                               | Scroll (log in view)             | transform; background-color on markers          | scroll-linked                | Yes                      | None, markers outlined                  |
-| S4  | Corner cut           | Pillar cards, project panel                           | Scroll (entry)                   | clip-path, transform                            | scroll-linked                | Yes                      | None, cut at rest                       |
-| S5  | Diagram draw         | Project diagram strokes                               | Scroll (entry)                   | stroke-dashoffset                               | scroll-linked                | Yes                      | None, drawn                             |
-| S6  | Rule draw            | Magenta rule                                          | Scroll (entry)                   | transform                                       | scroll-linked                | Yes                      | None, drawn                             |
-| S7  | Streak return        | Contact streak block                                  | Scroll (entry)                   | transform                                       | scroll-linked                | Yes                      | None                                    |
-| S8  | Block lift           | Section intros, card text, project text, contact list | Scroll (entry)                   | transform                                       | scroll-linked                | Yes                      | None                                    |
-| H1  | Nav link             | Nav links                                             | Hover, focus                     | color                                           | 160ms                        | No (user-driven)         | Instant                                 |
-| H2  | Recut                | Primary and on-signal buttons                         | Hover, focus, press              | background-color, clip-path; transform on press | 160ms, press 80ms            | No                       | Instant colour, no recut, no press move |
-| H3  | Underline            | Text links                                            | Hover, focus                     | text-decoration-thickness                       | 160ms                        | No                       | Instant                                 |
-| H4  | Out-link             | Contact links                                         | Hover, focus                     | color, transform (arrow)                        | 160ms                        | No                       | Instant colour, arrow still             |
-| H5  | Toggle               | Pause control                                         | Click, Enter, Space              | background-color, color                         | 160ms                        | No                       | Instant                                 |
-| G1  | Slip                 | One coloured streak layer                             | Occasional                       | transform (stepped)                             | 90ms, ≥ 3s apart             | Yes                      | Never                                   |
-| G2  | Tear                 | A horizontal band of a streak block                   | Occasional                       | opacity, transform (stepped); static clip-path  | 110ms, ≥ 3s apart            | Yes                      | Never                                   |
+| ID  | Name                 | Element                                                                   | Trigger                           | Properties                                         | Duration / frequency                                 | Paused by control        | Reduced motion                          |
+| --- | -------------------- | ------------------------------------------------------------------------- | --------------------------------- | -------------------------------------------------- | ---------------------------------------------------- | ------------------------ | --------------------------------------- |
+| L1  | Registration         | Hero streak layers                                                        | Load                              | transform, opacity                                 | 520ms, once                                          | Skipped if stored paused | None, static                            |
+| L2  | Role line print      | Hero role HUD                                                             | Load                              | clip-path (one-shot)                               | 360ms, once                                          | Skipped if stored paused | None                                    |
+| L3  | Logo arrival         | Hero `h1` image (whole)                                                   | Load                              | opacity, transform                                 | 560ms, once                                          | Skipped if stored paused | None                                    |
+| L4  | Hero copy lift       | Tagline, sentence                                                         | Load                              | opacity, transform                                 | 320ms, once                                          | Skipped if stored paused | None                                    |
+| L5  | Action and telemetry | CTA, live HUD block                                                       | Load                              | opacity, transform                                 | 320ms, once                                          | Skipped if stored paused | None                                    |
+| C1  | Paper feed           | Streak layers (hero, contact)                                             | Continuous                        | transform                                          | `--feed-duration` per period (9s per 44px), infinite | Yes                      | None, static streaks                    |
+| C2  | Scan gap             | Streak blocks (hero, contact)                                             | Continuous                        | transform                                          | 9s cycle, infinite                                   | Yes                      | None                                    |
+| C3  | Status caret         | Hero status line caret                                                    | Continuous                        | opacity (stepped)                                  | 2.4s period                                          | Yes (caret shown solid)  | Solid caret                             |
+| C4  | Carrier              | Magenta rule (contact)                                                    | Continuous                        | opacity                                            | 4s per half cycle                                    | Yes                      | Static, full glow                       |
+| C5  | Bordeaux clock       | Hero live HUD                                                             | Continuous (text, once a minute)  | text content                                       | every minute                                         | Yes (static label)       | Static label                            |
+| S1  | Retract              | Hero streak block                                                         | Scroll (hero exit)                | transform                                          | scroll-linked                                        | Yes                      | None                                    |
+| S2  | Write head           | Night `h2` titles                                                         | Scroll (entry)                    | clip-path, transform, opacity (the head only)      | scroll-linked, once per pass                         | Yes                      | None                                    |
+| S3  | Playhead             | Career line and markers                                                   | Scroll (log in view)              | transform; background-color on markers             | scroll-linked                                        | Yes                      | None, markers outlined                  |
+| S4  | Corner cut           | Project panel                                                             | Scroll (entry)                    | clip-path, transform                               | scroll-linked                                        | Yes                      | None, cut at rest                       |
+| S6  | Rule draw            | Magenta rule                                                              | Scroll (entry)                    | transform                                          | scroll-linked                                        | Yes                      | None, drawn                             |
+| S7  | Streak return        | Contact streak block                                                      | Scroll (entry)                    | transform                                          | scroll-linked                                        | Yes                      | None                                    |
+| S8  | Block lift           | Section intros, career entries, project text, contact list, colophon rows | Scroll (entry)                    | transform                                          | scroll-linked                                        | Yes                      | None                                    |
+| H1  | Nav link             | Nav links                                                                 | Hover, focus                      | color                                              | 160ms                                                | No (user-driven)         | Instant                                 |
+| H2  | Recut                | Primary and on-signal buttons                                             | Hover, focus, press               | background-color, clip-path; transform on press    | 160ms, press 80ms                                    | No                       | Instant colour, no recut, no press move |
+| H3  | Underline            | Text links                                                                | Hover, focus                      | text-decoration-thickness                          | 160ms                                                | No                       | Instant                                 |
+| H4  | Out-link             | Contact links                                                             | Hover, focus                      | color, transform (arrow)                           | 160ms                                                | No                       | Instant colour, arrow still             |
+| H5  | Toggle               | Pause control                                                             | Click, Enter, Space               | background-color, color                            | 160ms                                                | No                       | Instant                                 |
+| H6  | Decision             | Demo view lines, sketch, ghost buttons                                    | Click, Enter, Space on a decision | color, opacity, transform (entering lines); stroke | 200ms, once per action                               | No (user-driven)         | Instant                                 |
+| G1  | Slip                 | One coloured streak layer                                                 | Occasional                        | transform (stepped)                                | 90ms, ≥ 3s apart                                     | Yes                      | Never                                   |
+| G2  | Tear                 | A horizontal band of a streak block                                       | Occasional                        | opacity, transform (stepped); static clip-path     | 110ms, ≥ 3s apart                                    | Yes                      | Never                                   |
 
-Elements that never animate: the three logo files, body paragraphs, the status line text, contact link texts, HUD values (they change only when the true value changes), the footer.
+Removed in v2: **C6** Proposal loop and **S5** Diagram draw (the sequence diagram is gone; a demo that decides on its own would contradict "l'humain valide"). The IDs are not reused.
+
+Elements that never animate: the three logo files, body paragraphs, the status line text, the demo's status text and code text (they change in place), contact link texts, HUD values (they change only when the true value changes), the colophon swatches, the footer.
 
 ---
 
@@ -98,22 +105,51 @@ The BRAND recipe (§7.2, §7.3) is split into layers that, at rest, reproduce it
 
 On petrol (contact) replace `--nuit` by `--signal` and the fade by `linear-gradient(90deg, transparent, var(--signal) 55%)` (§7.3). Each bar layer is `position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--streak-period)); width: calc(100% + 2 * var(--streak-period))` so that its pattern phase is identical to the recipe at `translateX(0)` and it can travel one period without showing an edge. The wrappers (`__feed`, `__slip`) separate the continuous drift (C1) from the glitch offset (G1), so the two never fight over the same `transform`.
 
+### Data streaks (hero only)
+
+In the hero, the streaks are drawn from the commits of this repository when the build has its history. Contact always uses the recipe.
+
+**What is kept from §7.2, exactly:** the three colours, the stripe widths (nuit 9px, magenta 4px, cyan 2px), the stripe positions inside a group (nuit at 0, magenta at 13px, cyan at 31px from the group's start), the mask (`mask-image`, its 57px rhythm, unchanged and still on `.streaks`), the fade layer, the right edge, the width (`min(30%, 360px)`, 14% under 700px). **What changes:** only the trailing transparent gap of each group, so the group's period. One group = one commit.
+
+**Input.** The non-merge commits of the repository, newest first (`git log --no-merges --numstat`, or the same data given in `BUILD_ACTIVITY`, see the source order below). For commit `i`: `lines_i` = insertions + deletions over all files (a binary file counts 0).
+
+**Rules** (the generator is a pure, deterministic function `lines[] → streaks | null`, testable without a page):
+
+1. **Threshold.** Fewer than **9** commits → `null` (fallback). 9 × 40px = 360px, the widest block: below 9 commits the tile could be narrower than the block and the same commits would show twice side by side.
+2. **Selection.** The newest `n = min(count, 24)` commits. 24 × 64px = 1536px at most, which bounds the layer size.
+3. **Period of a group.** `P_i = 40 + Math.round(2 × Math.log2(clamp(lines_i, 1, 4096)))` in px. Integer by construction, range **40 to 64px**: 1 line → 40, 2 → 42, 19 → 48, 100 → 53, 4096 or more → 64. The log scale keeps a 6,000-line commit from crushing the others; the fixed cap (4096 = 2¹²) keeps every period stable when new commits arrive. The minimum 40px is set by the flash budget (§8); the recipe's 44px sits inside the range.
+4. **Order.** Newest commit on the **left** of the tile. The C1 drift goes towards the right edge: the newest commits enter from the left, the oldest leave at the right edge, like paper fed through the screen.
+5. **Positions.** `x_0 = 0`, `x_{i+1} = x_i + P_i`. Group `i`: nuit `[x_i, x_i + 9)`, magenta `[x_i + 13, x_i + 17)`, cyan `[x_i + 31, x_i + 33)`, transparent up to `x_i + P_i`. Every stop is an integer number of px, so the bars are crisp at rest (no anti-aliased half pixel).
+6. **Tile.** `W = Σ P_i`, integer, between 360 and 1536px.
+7. **Output.** Three gradient images and two numbers, set as custom properties in the inline `style` of the hero `.streaks` (the same value on the server and the client: no hydration mismatch):
+   - `--streak-bars-image: linear-gradient(90deg, var(--nuit) 0 9px, transparent 9px 48px, var(--nuit) 48px 57px, …)`, and likewise `--streak-magenta-image`, `--streak-cyan-image`, each covering `[0, W)` with two-position colour stops;
+   - `--streak-period: <W>px`;
+   - `--feed-duration: <round(W × 9000 / 44)>ms`, so the drift speed stays the recipe's (44px per 9s, ≈ 4.9px/s). Range 73,636ms (W = 360) to 314,182ms (W = 1536).
+   - Each bar layer then uses `background-image: var(--streak-…-image); background-size: var(--streak-period) 100%; background-repeat: repeat-x`. With the layer's `left: calc(-1 * var(--streak-period))`, the tile's start (newest commit) sits on the block's left edge at `translateX(0)`.
+8. **No date in the data.** The output depends only on the line counts: the build stays reproducible for a given history (no build time, no commit date, no author in the page).
+
+**Source order** (frontend, `spec`-side requirement only): the `BUILD_ACTIVITY` build variable if set (the line counts, newest first), else `git` in the build context, refused if the clone is shallow (`git rev-parse --is-shallow-repository` is `true`), else `null`. Injected at build (`define`), never fetched at runtime.
+
+**Fallback** (`null`): the hero uses the BRAND recipe exactly as before: `--streak-period: 44px`, `--feed-duration: 9s`, the recipe's `repeating-linear-gradient` layers. The colophon's "Stries" row (`copy.md` K-STREAKS) is not rendered.
+
+**The colophon sentence** says `n` (`copy.md` K-STREAKS). No text in the hero: the hero has no room for a third motif and streaks never carry text (§7 l.268).
+
 ### C1 Paper feed
 
 - Element: `.streaks__feed` in the hero and in contact.
 - Trigger: continuous, starts after L1 (hero) or when the block is in view (contact).
 - Property: `transform: translateX(0) → translateX(var(--streak-period))`, the three bar layers move together, so the stripes stay in register; the mask on the parent stays still, which makes the half-tone bands of the mask (`.5`, `.15` alpha) slide across the stripes, like paper under a fixed screen.
-- Duration and easing: 9s per period, `linear`, `infinite`. About 5px per second: perceptible, never fast.
+- Duration and easing: `var(--feed-duration)` per period, `linear`, `infinite`. Recipe: 44px in 9s. Data: W px in `W × 9000 / 44` ms. In both cases about 4.9px per second: perceptible, never fast.
 - Direction: towards the right edge (the paper leaves the page).
-- Paused by control: yes (`animation: none`, back to the recipe).
-- Reduced motion: none; the recipe is static.
-- Off screen: `animation-play-state: paused` while the block is out of view (§8).
+- Paused by control: yes (`animation: none`, back to the resting pattern: recipe or data tile at `translateX(0)`).
+- Reduced motion: none; the streaks are static.
+- Off screen: `animation-play-state: paused` while the block is out of view (§9).
 
 ### C2 Scan gap
 
-- Element: `.streaks__scan`, a full-size box whose `::before` is a 2px horizontal bar in the section's background colour (`--signal` in the hero, `--nuit` in contact). It reads as a gap travelling down through the bars, not as a light: no glow, no extra colour.
+- Element: `.streaks__scan`, a full-size box whose `::before` is a 2px horizontal bar in the section's background colour (`--signal` in the hero, `--petrole` in contact, which is now on petrol: `spec.md` §2.8). It reads as a gap travelling down through the bars, not as a light: no glow, no extra colour.
 - Property: `transform: translateY(-2px) → translateY(100%)` of the box (100% of its own height, so the bar crosses the whole block).
-- Duration: 9s cycle: travel 0 to 7s `linear`, then parked below the block 7 to 9s.
+- Duration: 9s cycle: travel 0 to 7s `linear`, then parked below the block 7 to 9s. Independent of the streak period.
 - Area: 2px × streak width, about 720px² at most: far below any flash threshold.
 - Paused by control: yes. Reduced motion: none.
 
@@ -147,21 +183,9 @@ The hero HUD block shows only true values:
 - The clock container has no `aria-live` (a time read aloud every minute would be noise). The text changes in place; no animation on the digits (no flip, no scramble).
 - Paused by control: yes, back to the static label. Reduced motion: static label.
 
-### C6 Proposal loop (project diagram)
+### C6 (removed in v2)
 
-Shows the principle of BRAND §1 ("l'IA propose, l'humain valide", diffs "à accepter, refuser ou annuler"), alternating the two decisions so the diagram does not suggest that every proposal is accepted.
-
-- Elements: the `--signal` square token (10 × 10px) on the "propose un diff" message, and the "Accepter" and "Refuser" boxes on the owner's lifeline. All `aria-hidden` inside the `role="img"` SVG.
-- Cycle 16s, two halves of 8s:
-  - 0 to 0.4s: token `opacity 0 → 1` at the assistant lifeline.
-  - 0.4 to 1.6s: token `translateX` to the owner lifeline, `--ease-in-out`.
-  - 1.6 to 5s: token waits at the owner lifeline (pending). Nothing moves.
-  - 5s: "Accepter" box (first half) or "Refuser" box (second half) switches to `--signal` fill with `--nuit` text, `steps(1)`.
-  - 7.2s: the box switches back, token `opacity 1 → 0` over 0.4s.
-  - 7.6 to 8s: rest.
-- Properties: `transform`, `opacity` for the token; `background-color`/`fill` and text `fill` for the box (SVG `fill` change, stepped, two changes 2.2s apart, box area about 70 × 24px). The paint is tiny and happens twice per 8s.
-- Starts when the panel is at least 60% visible (IntersectionObserver), stops when it leaves.
-- Paused by control and reduced motion: static pending state: token visible at the owner lifeline, no box highlighted, the note "Rien n'est appliqué sans accord." visible. This still frame says the principle on its own.
+The proposal loop of the project diagram is removed: it played the owner's decision without the visitor. Its replacement, the demo, moves only on the visitor's action (H6).
 
 ---
 
@@ -169,15 +193,15 @@ Shows the principle of BRAND §1 ("l'IA propose, l'humain valide", diffs "à acc
 
 The yellow background, the layout and the text are in the first paint. Nothing on the yellow flashes in; the hero never fades from dark to yellow.
 
-| ID  | Element                  | From                                                                                               | To                  | Delay        | Duration                       | Easing                                                                         |
-| --- | ------------------------ | -------------------------------------------------------------------------------------------------- | ------------------- | ------------ | ------------------------------ | ------------------------------------------------------------------------------ |
-| L1  | Streak layers            | bars `opacity 0`; magenta slip `translateX(28px)`, cyan slip `translateX(-20px)`, both `opacity 0` | recipe, in register | 0ms          | opacity 160ms; transform 520ms | opacity `linear`; transform `--ease-register`                                  |
-| L2  | Role line HUD            | `clip-path: inset(0 100% 0 0)`                                                                     | `inset(0)`          | 120ms        | 360ms                          | `steps(24, end)`: printed left to right like a print head, 24 steps over 360ms |
-| L3  | Logo `<img>` (whole)     | `translateY(24px)` (no opacity: LCP, see the note below)                                           | `translateY(0)`     | 200ms        | 560ms                          | `--ease-out`                                                                   |
-| L4  | Tagline, then sentence   | `opacity 0; translateY(12px)`                                                                      | rest                | 520ms, 600ms | 320ms                          | `--ease-out`                                                                   |
-| L5  | CTA, then live HUD block | `opacity 0; translateY(8px)`                                                                       | rest                | 760ms, 820ms | 320ms                          | `--ease-out`                                                                   |
+| ID  | Element                  | From                                                                                               | To                           | Delay        | Duration                       | Easing                                                                         |
+| --- | ------------------------ | -------------------------------------------------------------------------------------------------- | ---------------------------- | ------------ | ------------------------------ | ------------------------------------------------------------------------------ |
+| L1  | Streak layers            | bars `opacity 0`; magenta slip `translateX(28px)`, cyan slip `translateX(-20px)`, both `opacity 0` | resting pattern, in register | 0ms          | opacity 160ms; transform 520ms | opacity `linear`; transform `--ease-register`                                  |
+| L2  | Role line HUD            | `clip-path: inset(0 100% 0 0)`                                                                     | `inset(0)`                   | 120ms        | 360ms                          | `steps(24, end)`: printed left to right like a print head, 24 steps over 360ms |
+| L3  | Logo `<img>` (whole)     | `translateY(24px)` (no opacity: LCP, see the note below)                                           | `translateY(0)`              | 200ms        | 560ms                          | `--ease-out`                                                                   |
+| L4  | Tagline, then sentence   | `opacity 0; translateY(12px)`                                                                      | rest                         | 520ms, 600ms | 320ms                          | `--ease-out`                                                                   |
+| L5  | CTA, then live HUD block | `opacity 0; translateY(8px)`                                                                       | rest                         | 760ms, 820ms | 320ms                          | `--ease-out`                                                                   |
 
-- L1 is the "registration": the coloured layers land on the dark bars, the way a second and third screen-print pass land on the first. C1 starts at 520ms.
+- L1 is the "registration": the coloured layers land on the dark bars, the way a second and third screen-print pass land on the first. It works the same on the data tile (the offsets are absolute, not per period). C1 starts at 520ms.
 - L2 uses `clip-path` (a paint property) on a single 12px line for 360ms, once: negligible. The text is fully readable at the end and is never clipped again.
 - All load animations use `animation-fill-mode: both` inside the motion gate (§7), so without the gate the elements are simply visible.
 - If the stored preference is "paused" (§6), the load sequence is skipped: the hero appears in its final state.
@@ -215,16 +239,16 @@ All scroll-driven animations are scroll-linked (they follow the scroll position,
 ### S1 Retract (hero exit)
 
 - `.hero { view-timeline: --hero block; }`, the hero `.streaks` uses `animation-timeline: --hero; animation-range: exit 0% exit 100%`.
-- `transform: scaleX(1) → scaleX(.4)`, `transform-origin: right center`, `linear`. The streak block withdraws into the right edge as the Signal mode leaves the screen; the moving layers keep drifting inside it.
+- `transform: scaleX(1) → scaleX(.4)`, `transform-origin: right center`, `linear`. The streak block withdraws into the right edge as the Signal mode leaves the screen; the moving layers keep drifting inside it. Unchanged with data streaks (it scales the block, not the pattern).
 - Compositor-only.
 
 ### S2 Write head (Night `h2`)
 
-- Each `h2` in Night sections (set `width: fit-content; max-width: 100%; position: relative` so the head travels the text's width, not the column's). Range `entry 0% entry 100%` of its own `view()`: the title is whole as soon as it is wholly on screen.
+- Each `h2` in Night sections, the colophon's included (set `width: fit-content; max-width: 100%; position: relative` so the head travels the text's width, not the column's). Range `entry 0% entry 100%` of its own `view()`: the title is whole as soon as it is wholly on screen.
 - The text: `clip-path: inset(0 100% 0 0) → inset(0 0 0 0)`.
 - The head: `h2::after`, `position: absolute; inset: 0;` with a 6px `--signal` bar on its left edge (`border-left`), `transform: translateX(0) → translateX(100%)` with `opacity: 1` until 90% of the range, then `0`. The yellow bar leads the reveal, then disappears. It is not a cursor that stays and blinks.
 - Why `clip-path` is acceptable: one heading at a time, a box of at most 1080 × 140px, painted only while the user scrolls through a short range, never looping.
-- Headings are only revealed; they never glitch, shake or scramble.
+- Headings are only revealed; they never glitch, shake or scramble. With the eyebrows gone, S2 is how every Night section opens.
 
 ### S3 Playhead (career)
 
@@ -232,9 +256,9 @@ All scroll-driven animations are scroll-linked (they follow the scroll position,
 - Each entry's 8px marker: `background-color: transparent → var(--signal)`, `border-color: var(--acier) → var(--signal)`, on the entry's own `view()`, range `entry 100% cover 50%`, keyframes stepped at the end (`0%, 95% { … } 100% { … }`) so the marker fills when the playhead passes it, not gradually.
 - `background-color` on an 8px square is a negligible paint. Decorative (`aria-hidden`), the dates carry the information.
 
-### S4 Corner cut (pillar cards, project panel)
+### S4 Corner cut (project panel)
 
-- Each card: `transform: translateY(16px) → translateY(0)` on the card, and on the card's background and border layers (`::before`, `::after`) the clip-path goes from a square corner to the 18px cut:
+- The project panel only (`.card.project__panel`): `transform: translateY(16px) → translateY(0)` on the panel, and on its background and border layers (`::before`, `::after`) the clip-path goes from a square corner to the 18px cut:
 
 ```css
 @keyframes corner-cut {
@@ -247,14 +271,13 @@ All scroll-driven animations are scroll-linked (they follow the scroll position,
 }
 ```
 
-- Same number of points on both polygons, so it interpolates. Range: card 1 `entry 0% entry 100%`, card 2 `entry 15% entry 100%`, card 3 `entry 30% entry 100%` (the stagger follows the left-to-right reading order). The cut lands last (keyframe `from` at 40% of the range).
-- Why `clip-path` is acceptable: three boxes, one-shot per pass, scroll-linked; the motif being made is the point of the page.
+- Same number of points on both polygons, so it interpolates. Range `entry 0% entry 100%`; the cut lands last (keyframe `from` at 40% of the range). No stagger any more (one panel).
+- The clip-path is on the pseudo-element layers, never on the panel itself, so the demo buttons' focus outlines are never clipped (`spec.md` §4.5).
+- Why `clip-path` is acceptable: one box, one-shot per pass, scroll-linked; the motif being made is the point of the page.
 
-### S5 Diagram draw (project)
+### S5 (removed in v2)
 
-- Each line of the SVG has `pathLength="1"`, `stroke-dasharray: 1`, `stroke-dashoffset: 1 → 0`. Order: lifelines (range `entry 0% cover 20%`), then "lit les vues", then "propose un diff" (`cover 15% cover 35%`), then the decision boxes' outlines.
-- Labels: `opacity 0 → 1` after their line.
-- `stroke-dashoffset` is a paint property on a single SVG of at most 480 × 533px, scroll-linked; acceptable.
+The diagram draw is removed with the sequence diagram. The demo's sketch is drawn at rest (no `stroke-dashoffset`).
 
 ### S6 Rule draw (contact)
 
@@ -262,25 +285,34 @@ All scroll-driven animations are scroll-linked (they follow the scroll position,
 
 ### S7 Streak return (contact)
 
-- The contact `.streaks`: `transform: scaleX(.4) → scaleX(1)`, `transform-origin: right`, range `entry 0% cover 40%` of the contact section. The page ends as it started: the streaks come back out of the right edge. Compositor-only.
+- The contact `.streaks`: `transform: scaleX(.4) → scaleX(1)`, `transform-origin: right`, range `entry 0% cover 40%` of the contact section. Compositor-only.
 
 ### S8 Block lift
 
-- Section intro paragraphs, career entries, card texts, project text blocks, the contact list: `transform: translateY(16px) → 0`, range `entry 0% entry 100%`. Short travel, no horizontal motion, no scale. Compositor-only.
-- Never applied to the status line in contact: it is visible as soon as the section is.
+- Section intro paragraphs, career entries, project text blocks, the contact list, the colophon's intro and each colophon row: `transform: translateY(16px) → 0`, range `entry 0% entry 100%`. Short travel, no horizontal motion, no scale. Compositor-only.
+- Never applied to the status line in contact: it is visible as soon as the section is. Never applied inside the demo panel (the panel moves as a whole with S4).
 
 ---
 
-## 5. Hover, focus, press
+## 5. Hover, focus, press, decisions
 
-Interactions keep BRAND's original timing: 160ms (`--dur-hover`), `--ease-out`. Focus outlines are never animated: they appear instantly.
+Interactions keep BRAND's original timing: 160ms (`--dur-hover`) or 200ms (`--dur-demo`), `--ease-out`. Focus outlines are never animated: they appear instantly.
 
 - **H1 Nav link:** `color: var(--os) → var(--signal)` on `:hover` and `:focus-visible`.
 - **H2 Recut:** on `.btn-primary` hover and focus, the `::before` background goes `--signal → --os` and its clip-path recuts the corner from 11px to 16px (`--cut-sm` with 16px). On `:active`, `transform: translateY(1px)` for 80ms. On the hero outline button, hover fills `--nuit` with `--signal` text; no recut (it has no cut corner).
 - **H3 Underline:** text links `text-decoration-thickness: 1px → 2px`.
 - **H4 Out-link:** contact links, network name `--os → --signal`, arrow icon `transform: translate(2px, -2px)`.
 - **H5 Toggle:** the pause control's indicator square switches outline/fill and its text colour (§6).
-- Reduced motion: colours change instantly (`transition: none`), no recut animation (the hover recut still applies as a static state), no arrow move, no press move.
+- **H6 Decision (project demo):** triggered only by the visitor's click, Enter or Space on a decision button (`spec.md` §2.7.1). One state change per action, no chaining, no delay, no timer.
+  - `accept`: the four proposed lines lose their `+` sign and go `--cyan → --os` (`color`, 200ms); the dashed left border of `.demo__added` disappears at once; in the sketch the Paiement box and its link go `--cyan` dashed → `--acier` solid (`stroke`, 200ms; `stroke-dasharray` switches at once).
+  - `reject`, `undo`: the proposed lines and the Paiement group are removed at once (no exit animation: the DOM reflects the state immediately, and the reserved height of the code block keeps the layout still).
+  - `reset`: the proposed lines and the Paiement group come back with `opacity: 0 → 1` and `transform: translateY(4px) → 0`, 200ms. The text is fully opaque at the end; it is never left faint (the animation is time-based, not scroll-linked).
+  - Ghost buttons: hover and focus `color` and inset border `--platine/--acier → --os`, 160ms (as H-rules). No fill.
+  - The status text changes in place, never animated.
+  - Implementation: CSS transitions on the classes that `data-state` sets, inside `@media (prefers-reduced-motion: no-preference)`; outside the gate, no `transition` is declared.
+  - Paused by control: no. Like H1 to H5, it is direct feedback to the visitor's own action, 200ms at most, no loop (WCAG 2.2.2 covers motion that starts automatically).
+  - Reduced motion: every change is instant.
+- Reduced motion (all H): colours change instantly (`transition: none`), no recut animation (the hover recut still applies as a static state), no arrow move, no press move, no line lift.
 
 ---
 
@@ -288,7 +320,7 @@ Interactions keep BRAND's original timing: 160ms (`--dur-hover`), `--ease-out`. 
 
 **What it is:** a toggle button, keyboard operable, state announced, choice remembered. It satisfies WCAG 2.2.2 (pause, stop, hide) for every movement that lasts more than 5 seconds.
 
-**Placement:** in the nav band, at the far right after the links and a 1px `--petrole-trait` divider; under 600px on the first nav row, opposite the monogram. A second instance in the footer, because the nav is not sticky. Both instances share one state. In the tab order it comes right after the nav links, so a keyboard user reaches it within six Tab presses from the top.
+**Placement:** in the nav band, at the far right after the links and a 1px `--petrole-trait` divider; under 600px on the first nav row, opposite the monogram. A second instance in the footer, because the nav is not sticky. Both instances share one state. In the tab order it comes right after the nav links, so a keyboard user reaches it within seven Tab presses from the top (skip link, monogram, four links, pause).
 
 **Markup:**
 
@@ -311,19 +343,19 @@ Interactions keep BRAND's original timing: 160ms (`--dur-hover`), `--ease-out`. 
 
 - `aria-pressed="true"` = animations paused. On click: toggle both instances, set `document.documentElement.dataset.motion = "paused"` (or remove it), write the preference.
 - **Persistence:** `localStorage` key `mc-motion`, values `paused` or `running`. If storage throws (private mode, disabled), the state lives in memory for the visit.
-- **Before first paint:** a tiny inline script in `<head>` reads the key and sets `data-motion="paused"` on `<html>`, so a paused visitor never sees one frame of motion. The prerendered HTML ships `aria-pressed="false"`; the client sets the real value on hydration. (If a Content Security Policy is added later, this inline script needs a hash.)
+- **Before first paint:** a tiny inline script in `<head>` reads the key and sets `data-motion="paused"` on `<html>`, so a paused visitor never sees one frame of motion. The prerendered HTML ships `aria-pressed="false"`; the client sets the real value on hydration. (If a Content Security Policy is added later, this inline script needs a hash.) This script never touches the demo (`data-demo-ready` is React's, `spec.md` §2.7.1).
 
 **What it stops:**
 
 | Stopped                           | How                                                                                                                                          |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| C1 to C6 (all continuous effects) | `html[data-motion="paused"]` selectors set `animation: none`, elements return to their resting state (the BRAND still), not frozen mid-frame |
+| C1 to C5 (all continuous effects) | `html[data-motion="paused"]` selectors set `animation: none`, elements return to their resting state (the BRAND still), not frozen mid-frame |
 | C5 clock                          | timer cleared, static label `BORDEAUX · EUROPE/PARIS`                                                                                        |
 | G1, G2 (glitches)                 | scheduler stopped, pending event cancelled, any running WAAPI animation `cancel()`ed                                                         |
 | S1 to S8 (scroll-driven)          | the scroll-driven rules are scoped to `html:not([data-motion="paused"])`; content shows in its final state                                   |
 | L1 to L5 (load)                   | not replayed on the next visit when the stored state is paused; if pressed during the 1.1s intro, the intro jumps to its end                 |
 
-Not stopped: H1 to H5 (direct feedback to the user's own action, 160ms, no loop).
+Not stopped: H1 to H6 (direct feedback to the user's own action, 200ms at most, no loop). The demo stays fully usable while paused.
 
 **Reduced motion:** when `prefers-reduced-motion: reduce` matches, the control is hidden (`display: none` in both places) because nothing moves; the OS setting wins and the page does not offer to turn motion back on.
 
@@ -334,14 +366,14 @@ Not stopped: H1 to H5 (direct feedback to the user's own action, 160ms, no loop)
 `@media (prefers-reduced-motion: reduce)` gives a calm, complete page:
 
 - No load sequence: the hero is in its final state at first paint.
-- No continuous effect: streaks are the static BRAND recipe, no scan gap, the caret is solid, the magenta rule is drawn at full glow, the diagram shows the pending state, the clock shows `BORDEAUX · EUROPE/PARIS`.
+- No continuous effect: streaks are static (data tile or recipe at rest), no scan gap, the caret is solid, the magenta rule is drawn at full glow, the clock shows `BORDEAUX · EUROPE/PARIS`.
 - No scroll-driven animation: every element is in place.
 - No glitch: the scheduler never starts (checked with `matchMedia`, and it listens for changes of the media query).
-- Hover and focus: colour changes are instant; no movement (no arrow nudge, no press offset, no recut transition).
+- Hover, focus and demo decisions: changes are instant; no movement (no arrow nudge, no press offset, no recut transition, no line lift). The demo works the same, its states switch at once.
 - `scroll-behavior: smooth` for anchor links only under `no-preference`; `auto` under `reduce`.
 - The pause control is hidden.
 
-Implementation note: Coreloom's `theme.css` forces `animation-duration: 1ms; animation-iteration-count: 1` on everything under `reduce`. This spec does not rely on it: every animation is declared only inside `@media (prefers-reduced-motion: no-preference)`, and every base style is the resting state, so whether or not that rule exists the page is static and complete. Do not declare `animation` outside the gate, otherwise the Coreloom rule would play it once for 1ms and, for scroll-driven ones, the timeline would still apply.
+Implementation note: Coreloom's `theme.css` forces `animation-duration: 1ms; animation-iteration-count: 1` on everything under `reduce`. This spec does not rely on it: every animation and every transition is declared only inside `@media (prefers-reduced-motion: no-preference)`, and every base style is the resting state, so whether or not that rule exists the page is static and complete. Do not declare `animation` outside the gate, otherwise the Coreloom rule would play it once for 1ms and, for scroll-driven ones, the timeline would still apply.
 
 ---
 
@@ -349,17 +381,17 @@ Implementation note: Coreloom's `theme.css` forces `animation-duration: 1ms; ani
 
 ### What a glitch is here
 
-A glitch is a **misregistration**: one pass of the print slips and snaps back. It happens only on decorative streak blocks. Never on text, never on the logo, never on HUD values, never on the hero copy, never as a loop.
+A glitch is a **misregistration**: one pass of the print slips and snaps back. It happens only on decorative streak blocks. Never on text, never on the logo, never on HUD values, never on the hero copy, never in the demo, never as a loop.
 
 **G1 Slip.**
 
 - Element: `.streaks__slip--cyan` or `.streaks__slip--magenta` (never the dark/yellow bars layer: its stripes are 9px wide and a slip would change too much area, see below).
-- Property: `transform: translateX(d)` then back, `steps(1)`: offset applied at once, held 90ms, removed at once. `d` ∈ {±6, ±8, ±12}px for cyan, {±4, ±6}px for magenta.
+- Property: `transform: translateX(d)` then back, `steps(1)`: offset applied at once, held 90ms, removed at once. `d` ∈ {±6, ±8, ±12}px for cyan, {±4, ±6}px for magenta. Unchanged with data streaks (the offsets do not depend on the period).
 - Implemented with the Web Animations API on the slip wrapper (the drift runs on the parent, so the two transforms add up without conflict).
 
 **G2 Tear.**
 
-- Element: `.streaks__tear`, a static copy of the three bar layers in register, `opacity: 0` at rest.
+- Element: `.streaks__tear`, a static copy of the three bar layers in register (with data, the same three images and `--streak-period`), `opacity: 0` at rest.
 - Before the event, its `clip-path: inset(<top> 0 <bottom> 0)` is set once (not animated) to a horizontal band whose height is 3 to 10% of the block height, at a random position between 10% and 85% from the top.
 - Event: `opacity: 0 → 1` and `transform: translateX(±10px)` at once, held 110ms, then `opacity: 0` at once.
 - It looks like a strip of paper that jumped sideways. The `clip-path` is set while the layer is invisible, so it costs nothing visible; only opacity and transform change during the event.
@@ -371,6 +403,7 @@ A glitch is a **misregistration**: one pass of the print slips and snaps back. I
 - First event no earlier than 2.5s after the end of the load sequence (so not before about 3.6s).
 - Next event: random delay, uniform between 5s and 11s after the end of the previous one. **Hard floor: 3000ms between the starts of two events**, enforced in code regardless of the random draw.
 - Choice: slip cyan 35%, slip magenta 25%, tear 40%.
+- **Height guard:** a magenta slip is skipped (a tear is drawn instead) on a block taller than 1090px (measured once per resize with a ResizeObserver, never per frame). See the area check below.
 - Never runs when: paused, reduced motion, `document.hidden`, no candidate visible.
 - Test hook: while an event runs, its streak block carries `data-glitch="slip"` or `"tear"`, and each event starts with a `CustomEvent('mc:glitch')` on `document` (`detail`: `kind`, `target` class, `duration`, `keyframe`).
 
@@ -380,26 +413,43 @@ Definitions used (WCAG 2.2): a flash is a pair of opposing changes in relative l
 
 **Count, worst case, in any one-second window:**
 
-| Source               | Opposing changes                        | Spacing                           | Max flashes in any 1s                    |
-| -------------------- | --------------------------------------- | --------------------------------- | ---------------------------------------- |
-| G1 or G2 (one event) | 2 (on, off)                             | 90 to 110ms                       | 1                                        |
-| Next glitch event    | 2                                       | ≥ 3000ms after the previous start | 0 in the same second                     |
-| C3 caret             | 1 change every 1.2s                     | 1.2s                              | 0 (never two opposite changes within 1s) |
-| C6 decision box      | 2 changes per 8s                        | 2.2s apart                        | 0                                        |
-| C1, C2               | continuous slow motion, no on/off state |                                   | 0                                        |
+| Source               | Opposing changes                        | Spacing                           | Max flashes in any 1s                                                                             |
+| -------------------- | --------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
+| G1 or G2 (one event) | 2 (on, off)                             | 90 to 110ms                       | 1                                                                                                 |
+| Next glitch event    | 2                                       | ≥ 3000ms after the previous start | 0 in the same second                                                                              |
+| C3 caret             | 1 change every 1.2s                     | 1.2s                              | 0 (never two opposite changes within 1s)                                                          |
+| C1, C2               | continuous slow motion, no on/off state |                                   | 0                                                                                                 |
+| H6 demo state change | 1 per visitor action                    | as fast as the visitor clicks     | 0: every change is below the area threshold (below), so it is never a general flash, however fast |
 
 **Worst case: 1 flash per second, and at most 1 every 3 seconds.** The limit is 3 per second.
 
-**Area, worst case** (streak block at its largest: 360px wide, assume 1000px high):
+**Area, worst case.** Streak block at its largest: 360px wide, assumed 1000px high. With data streaks the densest case is every group at the minimum period `P_min`.
 
-| Event                                 | Changed area                                                           | Below 87,296 px²?                       |
-| ------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------- |
-| Slip cyan, 12px                       | 2px stripe moved: 2 × 2px per stripe × 8 stripes × 1000px ≈ 32,000 px² | yes                                     |
-| Slip magenta, 6px                     | 2 × 4px per stripe × 8 stripes × 1000px ≈ 64,000 px²                   | yes                                     |
-| Tear, 10% band, 10px shift            | 360 × 100px ≈ 36,000 px² (whole band, upper bound)                     | yes                                     |
-| Slip of the 9px dark bars (forbidden) | 2 × 9 × 8 × 1000 ≈ 144,000 px²                                         | no, which is why that layer never slips |
+How many stripes of one colour can change area during a slip: a stripe of width `w` moved by `d ≥ w` changes `2w` px of width (its old place and its new place do not overlap; every slip offset is ≥ the stripe width: magenta 4 or 6 ≥ 4, cyan 6, 8 or 12 ≥ 2). A stripe takes part if its old or new place meets the 360px window, so its start lies in an open interval of length `360 + w + 2d`. Starts are `P_min` apart, so at most `⌈(360 + w + 2d) / P_min⌉` stripes take part.
 
-So even the single flash an event can produce stays under the general flash area. If the hero is ever taller than 1300px, cap the slip area by limiting the slip wrapper's height to 1000px (`max-block-size`) or skip magenta slips.
+- Magenta, `w = 4`, `d = 6`: interval 376px. Area = 8px × 1000px × `⌈376 / P_min⌉`. Under 87,296 px² requires `⌈376 / P_min⌉ ≤ 10`, so `P_min ≥ 37.6`, so **`P_min ≥ 38px`**. Chosen: **40px** (margin of 2px over the bound). At 40px: ⌈376 / 40⌉ = 10 stripes → **80,000 px²**. At 37px it would be ⌈10.2⌉ = 11 stripes → 88,000 px²: over.
+- Cyan, `w = 2`, `d = 12`: interval 386px. At 40px: ⌈386 / 40⌉ = 10 stripes × 4px × 1000px = **40,000 px²**.
+- Tear: unchanged, band at most 10% of the height: 360 × 100px ≈ **36,000 px²** (whole band, upper bound, whatever the density).
+
+| Event                                 | Recipe (44px)                    | Data, densest (40px)     | Below 87,296 px²?                       |
+| ------------------------------------- | -------------------------------- | ------------------------ | --------------------------------------- |
+| Slip cyan, 12px                       | ⌈386/44⌉ = 9 × 4 × 1000 = 36,000 | 10 × 4 × 1000 = 40,000   | yes                                     |
+| Slip magenta, 6px                     | ⌈376/44⌉ = 9 × 8 × 1000 = 72,000 | 10 × 8 × 1000 = 80,000   | yes                                     |
+| Tear, 10% band, 10px shift            | 36,000                           | 36,000                   | yes                                     |
+| Slip of the 9px dark bars (forbidden) | 9 × 18 × 1000 = 162,000          | 10 × 18 × 1000 = 180,000 | no, which is why that layer never slips |
+
+(v1 counted 8 stripes per 360px for the recipe; the exact count with the offsets is 9, so the v1 figures were slightly low. Both stay under the threshold.)
+
+These are upper bounds: they ignore the mask, which lowers half of the stripes to 50% or 15% alpha, and they count the whole height. **Height bound:** 87,296 / (8 × 10) = 1091px, hence the scheduler's guard (no magenta slip on a block taller than 1090px). The cyan slip stays under the threshold up to 2182px, the tear at any height (it is 10% of the height but the width is fixed: 36 × height ≤ 87,296 up to 2424px; above that the tear band is capped at 240px high).
+
+**Demo (H6), area of one state change**, at its largest (panel at its widest, 480px; code block ≈ 400px wide inside):
+
+- the four proposed lines: 4 × 21px (13px × 1.6) × 400px ≈ 33,600 px² (upper bound: only the glyphs change, cyan → os or appear/disappear);
+- the sketch's Paiement box and link: ≤ 130 × 48 units ≈ 6,240 px² at scale 1.25 ≈ 9,750 px² (only strokes change);
+- the status line: 2 lines × 26px × 432px ≈ 22,500 px² (glyphs only);
+- the button row: 44 × 432px ≈ 19,000 px² (text and 1px borders only, no fill).
+
+Sum ≈ 84,850 px², an upper bound that counts whole boxes although only glyphs and 1px strokes change; the real changed area is a small fraction of it. No `--signal` fill, no background change anywhere in the demo (`spec.md` §2.7.1). So no state change is a general flash, at any click rate. At a 400px viewport every term is smaller (panel 320px inside).
 
 **Red flash:** the palette has no red. The most red colour, `--magenta` `#FF2E9E`, has R / (R + G + B) = 255 / 459 ≈ 0.56, under 0.8: not a saturated red. No red flash is possible.
 
@@ -410,15 +460,16 @@ So even the single flash an event can produce stays under the general flash area
 ## 9. Performance
 
 - **Compositor-only by default:** `transform` and `opacity`. Exceptions, each bounded:
-  - `clip-path`: L2 (one line, once), S2 (one heading at a time, scroll-linked), S4 (three cards and one panel, scroll-linked), H2 (one button, 160ms), G2 (set while invisible, not animated).
-  - `stroke-dashoffset`: S5 (one small SVG, scroll-linked).
-  - `background-color` / SVG `fill`: S3 markers (8px), C6 decision box (twice per 8s), hovers.
-  - `background-position` is **not** used: the streak drift moves oversized layers with `transform`, because animating `background-position` repaints the whole block every frame.
+  - `clip-path`: L2 (one line, once), S2 (one heading at a time, scroll-linked), S4 (one panel, scroll-linked), H2 (one button, 160ms), G2 (set while invisible, not animated).
+  - `background-color`: S3 markers (8px), hovers.
+  - `color` and SVG `stroke`: H6 (a few lines and one box, 200ms, on the visitor's action).
+  - `background-position` is **not** used: the streak drift moves oversized layers with `transform`, because animating `background-position` repaints the whole block every frame. This holds for the data tile: the layer is `W + block width + W` wide (at most 1536 + 360 + 1536 = 3432px) and moves by `transform` only.
 - **`will-change: transform`** only on the moving streak wrappers (`__feed`, `__scan`, at most 4 elements) and only while they run: the rule lives in the same selector as the running animation, so paused, reduced motion or off-screen blocks drop it. Nowhere else. No `will-change` on text.
-- **Off-screen work stops:** an IntersectionObserver sets `data-inview` on each streak block and on the diagram panel; out of view, continuous animations get `animation-play-state: paused`, the glitch scheduler ignores the block, C6 stops.
-- **No layout reads in scroll handlers.** There are no scroll handlers: scroll-linked motion is CSS (`view()`, `view-timeline`), visibility is IntersectionObserver. No `getBoundingClientRect`, `offsetTop` or `scrollY` in a loop. If any JS animation needs a measured size, measure once on resize (ResizeObserver) and cache it.
-- **Timers:** the clock uses one `setTimeout` to the next minute; the glitch scheduler one `setTimeout` per event. No `setInterval`, no permanent `requestAnimationFrame` loop. Timers are cleared when the tab is hidden (`visibilitychange`) and on pause.
-- **No library:** CSS animations, CSS scroll-driven animations and the Web Animations API cover everything. The motion script (pause control, clock, glitch scheduler, in-view flags) is one dependency-free module, target under 3 kB gzipped, loaded after hydration; the page is complete without it.
+- **Off-screen work stops:** an IntersectionObserver sets `data-inview` on each streak block; out of view, continuous animations get `animation-play-state: paused` and the glitch scheduler ignores the block. The demo has no continuous work, so it needs no in-view flag.
+- **No layout reads in scroll handlers.** There are no scroll handlers: scroll-linked motion is CSS (`view()`, `view-timeline`), visibility is IntersectionObserver. No `getBoundingClientRect`, `offsetTop` or `scrollY` in a loop. If any JS needs a measured size (the scheduler's height guard), measure once on resize (ResizeObserver) and cache it.
+- **Timers:** the clock uses one `setTimeout` to the next minute; the glitch scheduler one `setTimeout` per event. The demo uses none. No `setInterval`, no permanent `requestAnimationFrame` loop. Timers are cleared when the tab is hidden (`visibilitychange`) and on pause.
+- **Build-time data:** the streak data is computed at build and inlined; there is no runtime request and no runtime computation beyond setting the inline style.
+- **No library:** CSS animations and transitions, CSS scroll-driven animations and the Web Animations API cover everything. The motion script (pause control, clock, glitch scheduler, in-view flags) is one dependency-free module, target under 3 kB gzipped, loaded after hydration; the page is complete without it.
 - **Containment:** `contain: layout paint` on each `.streaks` block; it is `position: absolute` and `pointer-events: none`.
 - **Budget check:** in Chrome DevTools Performance with 4× CPU throttling, scrolling the whole page and idling 30s on the hero must show no long frame caused by motion and no layout or style recalculation per frame from the continuous effects (only composite, plus the bounded paints listed above).
 
@@ -426,10 +477,14 @@ So even the single flash an event can produce stays under the general flash area
 
 ## 10. Tests the implementation should pass
 
-- With `prefers-reduced-motion: reduce` emulated: no element moves at load, on scroll or over time; the page is complete; the pause control is hidden.
-- With the pause control pressed: nothing moves on the page except hover feedback; reload: still paused, no motion at first paint; both instances show `aria-pressed="true"`.
+- With `prefers-reduced-motion: reduce` emulated: no element moves at load, on scroll or over time; the page is complete; the pause control is hidden; the demo's state changes are instant (no running animation or transition before and after each decision).
+- With the pause control pressed: nothing moves on the page except hover feedback and the demo's 200ms decision feedback; reload: still paused, no motion at first paint; both instances show `aria-pressed="true"`.
 - Keyboard only: the pause control is reachable, toggles with Enter and Space, focus is visible.
 - In a browser without `animation-timeline` support: every section is visible and in place.
-- Count glitch events over 60s on the hero: none closer than 3s apart; none on text or logo.
+- Count glitch events over 60s on the hero: none closer than 3s apart; none on text, logo or demo.
 - At 400px wide: no horizontal scroll at any point of the load sequence or of a glitch (`overflow: clip` on hero and contact).
-- Screen reader: the HUD clock is not announced every minute; the diagram is announced once by its caption.
+- Screen reader: the HUD clock is not announced every minute; the demo's status is not announced at load and is announced once per decision.
+- Demo: over 20s with no input, `data-state` stays `pending` and no element of the demo animates (no automatic decision).
+- Continuous animations: every infinite animation has a duration ≥ 2s and fewer than 3 changes per second (the C1 duration with data is 73s or more). The test that targeted `[data-diagram]` must target the streak blocks instead, so it never passes on an empty set.
+- Data streaks: the generator returns `null` for fewer than 9 commits and for a shallow clone; for a given list of line counts it returns the same images, `--streak-period` (= Σ P_i) and `--feed-duration` (= round(W × 9000 / 44) ms) every time; every period is an integer in [40, 64]; with `null`, the hero uses the recipe and the colophon has no "Stries" row.
+- Flash area: the sum of the boxes whose fill or colour changes between two demo states stays under 87,296 px² at 400 and 1280px; no demo element has a `--signal` background.
