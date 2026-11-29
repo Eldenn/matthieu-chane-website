@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react'
 import { nitro } from 'nitro/vite'
 import { defineConfig } from 'vite'
 
-import { parseActivity, readGitActivity } from './src/lib/git-activity'
+import { parseActivity, readGitActivity } from './src/lib/git-activity.ts'
 
 const git = (...args: readonly string[]) =>
   execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
