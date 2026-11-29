@@ -152,11 +152,12 @@ export function Demo() {
 
       {/* A held key repeats keydown, and a button clicks on each Enter keydown: with the focus
           moved to the next set, holding Enter would cycle the states and flood the status
-          region. Repeated keydowns are dropped; one press, one decision. */}
+          region. Repeated Enter keydowns are dropped (Space clicks on keyup, so it never
+          repeats); every other key, Tab included, keeps its default so focus can always leave. */}
       <div
         className="demo__actions"
         onKeyDown={(event) => {
-          if (event.repeat) event.preventDefault()
+          if (event.repeat && event.key === 'Enter') event.preventDefault()
         }}
       >
         {DECISIONS.map((decision) => (
