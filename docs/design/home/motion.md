@@ -111,7 +111,7 @@ In the hero, the streaks are drawn from the commits of this repository when the 
 
 **What is kept from §7.2, exactly:** the three colours, the stripe widths (nuit 9px, magenta 4px, cyan 2px), the stripe positions inside a group (nuit at 0, magenta at 13px, cyan at 31px from the group's start), the mask (`mask-image`, its 57px rhythm, unchanged and still on `.streaks`), the fade layer, the right edge, the width (`min(30%, 360px)`, 14% under 700px). **What changes:** only the trailing transparent gap of each group, so the group's period. One group = one commit.
 
-**Input.** The non-merge commits of the repository, newest first (`git log --no-merges --numstat`, or the same data given in `BUILD_ACTIVITY`, see the source order below). For commit `i`: `lines_i` = insertions + deletions over all files (a binary file counts 0).
+**Input.** The non-merge commits of the repository, newest first (`git log --no-merges --no-renames --shortstat`, or the same data given in `BUILD_ACTIVITY`, see the source order below). For commit `i`: `lines_i` = insertions + deletions of its shortstat line (a binary file counts 0). `--no-renames` makes the count independent of the machine's git rename settings.
 
 **Rules** (the generator is a pure, deterministic function `lines[] → streaks | null`, testable without a page):
 
