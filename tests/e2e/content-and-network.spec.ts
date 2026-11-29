@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test } from '@playwright/test'
 
-import { openHome, scrollThrough } from './support/home'
+import { fold, openHome, scrollThrough } from './support/home'
 
 test('no request leaves the site origin, and none fails', async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin
@@ -35,19 +35,15 @@ test('no request leaves the site origin, and none fails', async ({ page, baseURL
   expect(errors).toEqual([])
 })
 
-/** Visible text with French no-break spaces folded to plain spaces. */
-const fold = (text: string) =>
-  text
-    .replace(/[\u00a0\u202f]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-
 test('the page states the facts of the copy deck', async ({ page }) => {
   await openHome(page)
   // textContent: innerText would return the CSS uppercase of the HUD and the h3s.
   const body = fold((await page.locator('body').textContent()) ?? '')
+  // copy.md v2. Removed in v2 and asserted absent below: the pillars (R-*), the eyebrows
+  // (P-, J-EYEBROW), the HUD meta line of the project and the diagram texts (J-FIG-*).
   const facts = [
     // Hero
+    'LEAD TECH · SOFTWARE ENGINEER · AGENTIC AI',
     'Software with taste.',
     "Je conçois des produits et des systèmes d'IA agentique qui fonctionnent en production et qui ont une vraie identité visuelle.",
     'STATUT · OUVERT AUX POSTES ET AUX MISSIONS FREELANCE',
@@ -61,25 +57,54 @@ test('the page states the facts of the copy deck', async ({ page }) => {
     'Fullstack Developer',
     'Full Stack Developer',
     'Analyste programmeur',
+    "Direction technique de la plateforme, architecture, revue de code, standards de livraison, monitoring et réponse aux incidents avec Datadog, DevOps et automatisation des mises en production, encadrement de l'équipe.",
+    "Accompagnement d'étudiants en développement web.",
+    'Applications web et mobiles, du cadrage à la livraison.',
+    'Ma façon de travailler',
+    "Le besoin d'abord.",
+    'Livrer puis surveiller.',
+    'Une seule tête pour le front, le back et le mobile.',
+    'Expliquer simplement.',
     'Bordeaux (Cenon), France',
     'Français natif, anglais professionnel',
     'Licence pro TLWTM, Université de Poitiers (2019-2020)',
     'BTS SIO (2017-2019)',
     'React / React Native / TypeScript / JavaScript / Node.js / PHP / Symfony / MySQL / Redis / Java Android / Datadog / Git',
-    // Pillars
-    'Du code solide, des agents IA utiles, et une signature visuelle.',
     // Project
-    '03 // PROJET PHARE // EN COURS',
     'Draw your software architectures in UML, and share them with a link.',
-    "L'IA propose, l'humain valide.",
+    "Coreloom UML est un outil de conception logicielle. On y dessine ses architectures en UML (C4, déploiement, classes, séquence, états, entité-relation, cas d'usage, activité, composants, paquets), écrites en Mermaid, PlantUML ou JSON et rendues en direct, puis on les partage par un lien : privé, public, ou protégé par un code.",
+    "La partie IA agentique : un assistant d'espace de travail qui tourne sur le modèle de l'utilisateur. Il lit les vues d'une architecture et propose des modifications sous forme de diffs à accepter, refuser ou annuler. En mode auto, il propose des actions sur les projets, toujours mises en attente et appliquées seulement quand le propriétaire les accepte.",
+    "Il peut aussi lancer une recherche web, résumer des fichiers joints, lire, dans un bac à sable, le dépôt GitHub suivi par un projet, et générer des conventions d'agents pour plusieurs outils de développement.",
     "Le projet est en cours : plusieurs fonctions de l'assistant sont derrière des feature flags désactivés par défaut.",
     'AdonisJS v7 / React 19 / TypeScript strict / pnpm / Turborepo',
-    'LICENCE MIT // OPEN SOURCE',
+    'Monorepo : une API, une application web et un CLI.',
+    'Open source, licence MIT.',
+    // Demo panel (the state texts are checked by demo.spec.ts)
+    "L'IA propose, l'humain valide.",
+    "Rien n'est appliqué sans accord.",
+    "Simulation : aucun modèle n'est appelé, la vue est un exemple fictif.",
+    "L'assistant propose d'ajouter une classe Paiement liée à Commande.",
+    "Vue d'exemple : un diagramme de classes en Mermaid.",
+    'Diff en attente de votre décision.',
     // Contact
     'Ouvert aux postes et aux missions freelance : software engineer, spécialiste IA agentique, lead tech',
+    // Colophon (the rows are checked by colophon.spec.ts)
+    'Comment ce site est fait.',
+    "La direction artistique n'est pas un métier séparé : c'est ma manière de faire le reste.",
+    // Footer
+    'Code source : github.com/Eldenn/matthieu-chane-website',
   ]
   const missing = facts.filter((fact) => !body.includes(fact))
   expect(missing).toEqual([])
+  const removed = [
+    'Du code solide, des agents IA utiles, et une signature visuelle.',
+    'PROJET PHARE',
+    'LICENCE MIT // OPEN SOURCE',
+    'SOFTWARE WITH TASTE',
+    'Diagramme de séquence',
+    'PREUVE // CE SITE',
+  ]
+  expect(removed.filter((text) => body.includes(text))).toEqual([])
 
   // The six career entries, most recent start first, with machine-readable dates.
   const dates = await page

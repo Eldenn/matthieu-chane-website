@@ -20,14 +20,27 @@ export const BRAND_COLOURS = {
 
 export const BRAND_FONTS = ['Big Shoulders Display', 'Chakra Petch', 'JetBrains Mono']
 
-/** The decorative motifs that must be hidden from assistive technologies. */
+/** The decorative motifs that must be hidden from assistive technologies (spec.md §6). */
 export const DECORATIVE_SELECTORS = [
   '.streaks',
   '.rule',
   '.caret',
   '.out-link__arrow',
   '.motion-toggle__box',
+  '.demo__sketch',
+  '.demo__sign',
+  '.swatch',
 ]
+
+/** The sections of <main> after the hero, in order (spec.md §2). */
+export const SECTION_IDS = ['parcours', 'projet', 'contact', 'colophon']
+
+/** Visible text with French no-break spaces folded to plain spaces. */
+export const fold = (text: string) =>
+  text
+    .replace(/[\u00a0\u202f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 /**
  * Opens the homepage and waits for the motion runtime: it marks the end of the load sequence

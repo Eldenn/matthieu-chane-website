@@ -36,7 +36,11 @@ test.describe('reduced motion', () => {
 
     // Content in place: every revealed block and heading fully visible, unclipped.
     const hidden = await page.evaluate(() =>
-      [...document.querySelectorAll('.reveal, .section-title, .card, h1 img, .hero__body > *')]
+      [
+        ...document.querySelectorAll(
+          '.reveal, .section-title, .card, .colophon__row, h1 img, .hero__body > *',
+        ),
+      ]
         .filter((el) => {
           const s = getComputedStyle(el)
           return Number(s.opacity) < 1 || s.clipPath !== 'none' || s.transform !== 'none'
@@ -169,30 +173,50 @@ test.describe('glitches and flashes', () => {
   })
 
   test('no continuous animation alternates more than 3 times per second', async ({ page }) => {
+    // v1 scrolled to the diagram ([data-diagram], C6); it is gone in v2. The continuous effects
+    // are now the streak blocks' (C1, C2), the caret (C3) and the rule (C4): read them in the
+    // hero and in the contact, and require them to be there, so the test never passes on an
+    // empty set (motion.md §10).
     await openHome(page)
+    const loopsHere = () =>
+      page.evaluate(() =>
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations === Infinity)
+          .map((a) => {
+            const effect = a.effect as KeyframeEffect
+            const target = effect.target as Element | null
+            return {
+              name: (a as CSSAnimation).animationName,
+              target: String(target?.getAttribute('class') ?? ''),
+              where: target?.closest('.hero .streaks')
+                ? 'hero streaks'
+                : target?.closest('#contact .streaks')
+                  ? 'contact streaks'
+                  : 'elsewhere',
+              running: a.playState === 'running',
+              duration: Number(effect.getComputedTiming().duration),
+              keyframes: effect.getKeyframes().length,
+            }
+          }),
+      )
+    const loops = [...(await loopsHere())]
     await page.evaluate(() => {
-      document.querySelector('[data-diagram]')?.scrollIntoView({ block: 'center' })
+      document.querySelector('#contact .streaks')?.scrollIntoView({ block: 'center' })
     })
     await page.waitForTimeout(500)
-    const loops = await page.evaluate(() =>
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations === Infinity)
-        .map((a) => {
-          const effect = a.effect as KeyframeEffect
-          return {
-            name: (a as CSSAnimation).animationName,
-            duration: Number(effect.getComputedTiming().duration),
-            keyframes: effect.getKeyframes().length,
-          }
-        }),
-    )
-    expect(loops.length).toBeGreaterThan(0)
+    loops.push(...(await loopsHere()))
+    for (const where of ['hero streaks', 'contact streaks']) {
+      expect(
+        loops.some((l) => l.running && l.where === where),
+        `a continuous animation runs in the ${where}`,
+      ).toBe(true)
+    }
     for (const loop of loops) {
       // Each keyframe boundary is at most one change: changes per second must stay under 3.
       const changesPerSecond = (loop.keyframes - 1) / (loop.duration / 1000)
-      expect(changesPerSecond, loop.name).toBeLessThan(3)
-      expect(loop.duration, loop.name).toBeGreaterThanOrEqual(2_000)
+      expect(changesPerSecond, `${loop.name} on ${loop.target}`).toBeLessThan(3)
+      expect(loop.duration, `${loop.name} on ${loop.target}`).toBeGreaterThanOrEqual(2_000)
     }
   })
 })

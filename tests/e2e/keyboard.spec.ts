@@ -29,7 +29,7 @@ async function focused(page: Page): Promise<Focused | null> {
   })
 }
 
-test('tab order reaches nav, pause, CTA, project, contact and footer, focus always visible', async ({
+test('tab order reaches nav, pause, CTA, project, demo, contact and footer, focus always visible', async ({
   page,
 }) => {
   await openHome(page)
@@ -47,26 +47,26 @@ test('tab order reaches nav, pause, CTA, project, contact and footer, focus alwa
     'a:Aller au contenu',
     'a:Matthieu Chane, haut de page',
     'a:Parcours',
-    'a:Piliers',
     'a:Projet',
     'a:Contact',
+    'a:Colophon',
     'button:Pause des animations',
   ])
-  const order = [
+  // Then every other stop, in order (spec.md §2.7: the project text before the demo's buttons;
+  // the demo shows Accepter and Refuser in its pending state, its other buttons are hidden; the
+  // colophon has no link; the footer has the source link, then its pause control).
+  expect(labels.slice(7)).toEqual([
     'a:Voir le projet',
-    'a:Voir le parcours',
-    'a:Voir Coreloom UML',
     expect.stringMatching(/^a:Voir le dépôt/),
+    'button:Accepter',
+    'button:Refuser',
     expect.stringMatching(/^a:LinkedIn/),
     expect.stringMatching(/^a:GitHub/),
     expect.stringMatching(/^a:X/),
     expect.stringMatching(/^a:Instagram/),
+    'a:github.com/Eldenn/matthieu-chane-website',
     'button[footer]:Pause des animations',
-  ]
-  expect(labels.slice(7)).toEqual(expect.arrayContaining(order))
-  const indexOf = (label: string) => labels.findIndex((l) => l.startsWith(label))
-  expect(indexOf('a:Voir le projet')).toBeLessThan(indexOf('a:LinkedIn'))
-  expect(indexOf('a:LinkedIn')).toBeLessThan(indexOf('button[footer]'))
+  ])
 
   // spec.md §4.5: outline 2px solid, offset 3px, on every stop; cyan in Night mode, nuit on the
   // yellow hero (cyan on yellow is about 1.2:1, under the 3:1 of WCAG 1.4.11).
