@@ -50,13 +50,13 @@ Rules that every animation below follows:
 | C5  | Bordeaux clock       | Hero live HUD                                         | Continuous (text, once a minute) | text content                                    | every minute                 | Yes (static label)       | Static label                            |
 | C6  | Proposal loop        | Project diagram token and decision boxes              | Continuous                       | transform, opacity, background-color (stepped)  | 16s cycle                    | Yes                      | Static pending state                    |
 | S1  | Retract              | Hero streak block                                     | Scroll (hero exit)               | transform                                       | scroll-linked                | Yes                      | None                                    |
-| S2  | Write head           | Night `h2` titles                                     | Scroll (entry)                   | clip-path, transform, opacity                   | scroll-linked, once per pass | Yes                      | None                                    |
+| S2  | Write head           | Night `h2` titles                                     | Scroll (entry)                   | clip-path, transform, opacity (the head only)   | scroll-linked, once per pass | Yes                      | None                                    |
 | S3  | Playhead             | Career line and markers                               | Scroll (log in view)             | transform; background-color on markers          | scroll-linked                | Yes                      | None, markers outlined                  |
-| S4  | Corner cut           | Pillar cards, project panel                           | Scroll (entry)                   | clip-path, transform, opacity                   | scroll-linked                | Yes                      | None, cut at rest                       |
+| S4  | Corner cut           | Pillar cards, project panel                           | Scroll (entry)                   | clip-path, transform                            | scroll-linked                | Yes                      | None, cut at rest                       |
 | S5  | Diagram draw         | Project diagram strokes                               | Scroll (entry)                   | stroke-dashoffset                               | scroll-linked                | Yes                      | None, drawn                             |
 | S6  | Rule draw            | Magenta rule                                          | Scroll (entry)                   | transform                                       | scroll-linked                | Yes                      | None, drawn                             |
 | S7  | Streak return        | Contact streak block                                  | Scroll (entry)                   | transform                                       | scroll-linked                | Yes                      | None                                    |
-| S8  | Block lift           | Section intros, card text, project text, contact list | Scroll (entry)                   | opacity, transform                              | scroll-linked                | Yes                      | None                                    |
+| S8  | Block lift           | Section intros, card text, project text, contact list | Scroll (entry)                   | transform                                       | scroll-linked                | Yes                      | None                                    |
 | H1  | Nav link             | Nav links                                             | Hover, focus                     | color                                           | 160ms                        | No (user-driven)         | Instant                                 |
 | H2  | Recut                | Primary and on-signal buttons                         | Hover, focus, press              | background-color, clip-path; transform on press | 160ms, press 80ms            | No                       | Instant colour, no recut, no press move |
 | H3  | Underline            | Text links                                            | Hover, focus                     | text-decoration-thickness                       | 160ms                        | No                       | Instant                                 |
@@ -195,17 +195,18 @@ All of them use CSS scroll-driven animations, no JavaScript and no scroll listen
     html:not([data-motion='paused']) .reveal-lift {
       animation: lift linear both; /* the shorthand first ... */
       animation-timeline: view(); /* ... then the timeline: the shorthand resets it */
-      animation-range: entry 0% cover 25%;
+      animation-range: entry 0% entry 100%;
     }
   }
 }
 @keyframes lift {
   from {
-    opacity: 0;
     transform: translateY(16px);
   }
 }
 ```
+
+**No scroll-linked fade on text.** A scroll-linked animation stops wherever the reader stops scrolling, so an opacity ramp would leave text faint (below WCAG contrast) and a link reached with Tab nearly invisible. Reveals of text move or clip, never fade, and each one is complete once its element is wholly on screen (`entry 100%`).
 
 **Fallback:** in browsers without `animation-timeline` (at the time of writing, Firefox without its flag) none of these rules apply and every element is in its final state from the start. There is no IntersectionObserver polyfill: the content is visible without it, the page just moves less.
 
@@ -219,7 +220,7 @@ All scroll-driven animations are scroll-linked (they follow the scroll position,
 
 ### S2 Write head (Night `h2`)
 
-- Each `h2` in Night sections (set `width: fit-content; max-width: 100%; position: relative` so the head travels the text's width, not the column's). Range `entry 10% cover 30%` of its own `view()`.
+- Each `h2` in Night sections (set `width: fit-content; max-width: 100%; position: relative` so the head travels the text's width, not the column's). Range `entry 0% entry 100%` of its own `view()`: the title is whole as soon as it is wholly on screen.
 - The text: `clip-path: inset(0 100% 0 0) → inset(0 0 0 0)`.
 - The head: `h2::after`, `position: absolute; inset: 0;` with a 6px `--signal` bar on its left edge (`border-left`), `transform: translateX(0) → translateX(100%)` with `opacity: 1` until 90% of the range, then `0`. The yellow bar leads the reveal, then disappears. It is not a cursor that stays and blinks.
 - Why `clip-path` is acceptable: one heading at a time, a box of at most 1080 × 140px, painted only while the user scrolls through a short range, never looping.
@@ -233,7 +234,7 @@ All scroll-driven animations are scroll-linked (they follow the scroll position,
 
 ### S4 Corner cut (pillar cards, project panel)
 
-- Each card: `opacity: 0 → 1; transform: translateY(16px) → translateY(0)` on the card, and on the card's background and border layers (`::before`, `::after`) the clip-path goes from a square corner to the 18px cut:
+- Each card: `transform: translateY(16px) → translateY(0)` on the card, and on the card's background and border layers (`::before`, `::after`) the clip-path goes from a square corner to the 18px cut:
 
 ```css
 @keyframes corner-cut {
@@ -246,7 +247,7 @@ All scroll-driven animations are scroll-linked (they follow the scroll position,
 }
 ```
 
-- Same number of points on both polygons, so it interpolates. Range: card 1 `entry 10% cover 30%`, card 2 `entry 20% cover 35%`, card 3 `entry 30% cover 40%` (the stagger follows the left-to-right reading order). The cut lands last (keyframe `from` at 40% of the range).
+- Same number of points on both polygons, so it interpolates. Range: card 1 `entry 0% entry 100%`, card 2 `entry 15% entry 100%`, card 3 `entry 30% entry 100%` (the stagger follows the left-to-right reading order). The cut lands last (keyframe `from` at 40% of the range).
 - Why `clip-path` is acceptable: three boxes, one-shot per pass, scroll-linked; the motif being made is the point of the page.
 
 ### S5 Diagram draw (project)
@@ -265,7 +266,7 @@ All scroll-driven animations are scroll-linked (they follow the scroll position,
 
 ### S8 Block lift
 
-- Section intro paragraphs, career entries, card texts, project text blocks, the contact list: `opacity: 0 → 1; transform: translateY(16px) → 0`, range `entry 0% cover 25%`. Short travel, no horizontal motion, no scale. Compositor-only.
+- Section intro paragraphs, career entries, card texts, project text blocks, the contact list: `transform: translateY(16px) → 0`, range `entry 0% entry 100%`. Short travel, no horizontal motion, no scale. Compositor-only.
 - Never applied to the status line in contact: it is visible as soon as the section is.
 
 ---

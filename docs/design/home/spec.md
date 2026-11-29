@@ -217,7 +217,11 @@ Hero sizing (container query units, never `vw`, so a desktop scrollbar can never
   container-type: inline-size;
 }
 .hero__inner {
-  --logo-w: min(720px, 48cqi); /* above 700px */
+  --logo-w: min(
+    720px,
+    48cqi,
+    48svh
+  ); /* above 700px; the height cap keeps the hero and its button on a laptop's first screen */
   /* clear space to the viewport's left edge: */
   padding-inline-start: max(16px, calc(var(--logo-w) * 0.2 - max(0px, (100cqi - 1080px) / 2)));
 }

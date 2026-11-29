@@ -190,11 +190,12 @@
       }
 
       /* S2 Write head: the title is revealed behind a 6px yellow head that then disappears.
-         clip-path on one heading at a time, scroll-linked, never looping. */
+         clip-path on one heading at a time, scroll-linked, never looping. It is complete once the
+         heading is wholly on screen, so a reader who stops scrolling never sees a cut title. */
       & .section-title {
         animation: write linear both;
         animation-timeline: --title;
-        animation-range: entry 10% cover 30%;
+        animation-range: entry 0% entry 100%;
       }
       & .section-title::after {
         content: '';
@@ -205,7 +206,7 @@
         pointer-events: none;
         animation: write-head linear both;
         animation-timeline: --title;
-        animation-range: entry 10% cover 30%;
+        animation-range: entry 0% entry 100%;
       }
 
       /* S3 Playhead: a yellow line runs down the log; each marker fills as it passes
@@ -222,18 +223,19 @@
       }
 
       /* S4 Corner cut: cards lift, then their corner is cut (clip-path on three cards and one
-         panel, scroll-linked). The stagger follows the reading order. */
+         panel, scroll-linked). The stagger follows the reading order; every card is finished once
+         it is wholly on screen. */
       & :is(.card, .panel) {
-        --cut-range: entry 10% cover 30%;
+        --cut-range: entry 0% entry 100%;
         animation: lift linear both;
         animation-timeline: --card;
         animation-range: var(--cut-range);
       }
       & .card:nth-child(2) {
-        --cut-range: entry 20% cover 35%;
+        --cut-range: entry 15% entry 100%;
       }
       & .card:nth-child(3) {
-        --cut-range: entry 30% cover 40%;
+        --cut-range: entry 30% entry 100%;
       }
       & :is(.card, .panel)::before,
       & :is(.card, .panel)::after {
@@ -289,7 +291,7 @@
       & .reveal {
         animation: lift linear both;
         animation-timeline: view();
-        animation-range: entry 0% cover 25%;
+        animation-range: entry 0% entry 100%;
       }
     }
   }
@@ -500,9 +502,10 @@
     border-color: var(--signal);
   }
 }
+/* Transform only: a scroll-linked fade would leave text faint (below WCAG contrast) wherever the
+   reader stops scrolling, and a link reached with Tab nearly invisible. */
 @keyframes lift {
   from {
-    opacity: 0;
     transform: translateY(16px);
   }
 }
