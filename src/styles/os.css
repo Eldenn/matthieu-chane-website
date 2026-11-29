@@ -29,12 +29,13 @@
   fill: none;
   pointer-events: none;
 }
+/* --track is set by a glitch on its copy of the drawing (it reaches the copy through <use>). */
 .os-circuit__track {
-  stroke: var(--petrole-trait);
+  stroke: var(--track, var(--petrole-trait));
   stroke-width: 1.5;
 }
 .os-circuit__pad {
-  fill: var(--petrole-trait);
+  fill: var(--track, var(--petrole-trait));
 }
 /* The pulse is its track drawn again as one short dash; it only exists while it travels. */
 .os-circuit__pulse {
@@ -49,6 +50,18 @@
 .os-circuit__pulse[data-colour='signal'] {
   stroke: var(--signal);
 }
+/* A glitch is a band of the drawing redrawn in one colour; it only exists while it slips. */
+.os-circuit__glitch {
+  --track: var(--cyan);
+  display: none;
+  opacity: 0;
+}
+.os-circuit__glitch[data-colour='magenta'] {
+  --track: var(--magenta);
+}
+.os-circuit__glitch[data-colour='signal'] {
+  --track: var(--signal);
+}
 /* Continuous, so it waits for the motion runtime as the home page's continuous effects do (not
    with the bundle blocked), never runs under reduced motion, and rests while a window covers the
    desk. */
@@ -57,8 +70,31 @@
     display: inline;
     animation: circuit-pulse var(--pulse-duration) linear var(--pulse-delay) infinite;
   }
-  html[data-motion-ready] .os-desk[data-covered] .os-circuit__pulse {
+  html[data-motion-ready] .os-circuit__glitch {
+    display: inline;
+    animation: circuit-glitch var(--glitch-duration) step-end infinite;
+  }
+  html[data-motion-ready] .os-desk[data-covered] :is(.os-circuit__pulse, .os-circuit__glitch) {
     animation-play-state: paused;
+  }
+}
+/* Two hits a cycle, each 1% of it (70 to 130ms): the band shows, slipped aside, and is gone.
+   Seconds apart, thin lines only: far from the flash budget (home motion.md §8). */
+@keyframes circuit-glitch {
+  0%,
+  24%,
+  72%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  23% {
+    opacity: 1;
+    transform: translateX(14px);
+  }
+  71% {
+    opacity: 1;
+    transform: translateX(-10px);
   }
 }
 @keyframes circuit-pulse {

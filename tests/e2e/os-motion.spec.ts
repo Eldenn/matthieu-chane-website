@@ -39,18 +39,21 @@ test('a window opens in 200ms, and nothing else starts', async ({ page }) => {
   await expect.poll(() => finite(page)).toEqual([])
 })
 
-test('the wallpaper is alive: pulses travel along its tracks, and they are the only loops', async ({
+test('the wallpaper is alive: pulses travel along its tracks, and nothing else loops but its glitches', async ({
   page,
 }) => {
   await openDesktop(page)
   await expect(page.locator('html')).toHaveAttribute('data-motion-ready', '')
   const running = await loops(page)
-  expect(running.length).toBeGreaterThanOrEqual(5)
-  expect(
-    running.every((a) => a.name === 'circuit-pulse' && a.inWallpaper && a.state === 'running'),
-  ).toBe(true)
-  // One pulse per track, and it moves: its dash is not where it was.
-  await expect(page.locator('.os-circuit__track')).toHaveCount(running.length)
+  expect(running.every((a) => a.inWallpaper && a.state === 'running')).toBe(true)
+  expect([...new Set(running.map((a) => a.name))].sort()).toEqual([
+    'circuit-glitch',
+    'circuit-pulse',
+  ])
+  // A dozen tracks at least, one pulse each, and it moves: its dash is not where it was.
+  const tracks = await page.locator('.os-circuit__track').count()
+  expect(tracks).toBeGreaterThanOrEqual(12)
+  expect(running.filter((a) => a.name === 'circuit-pulse')).toHaveLength(tracks)
   const at = () =>
     page
       .locator('.os-circuit__pulse')
@@ -59,6 +62,57 @@ test('the wallpaper is alive: pulses travel along its tracks, and they are the o
   const before = await at()
   await page.waitForTimeout(400)
   expect(await at()).not.toBe(before)
+})
+
+test('the wallpaper glitches: a band of the circuit slips aside in colour, briefly and rarely', async ({
+  page,
+}) => {
+  await openDesktop(page)
+  await expect(page.locator('html')).toHaveAttribute('data-motion-ready', '')
+  const glitches = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => (a as CSSAnimation).animationName === 'circuit-glitch')
+      .map((a) => {
+        const effect = a.effect as KeyframeEffect
+        const duration = Number(effect.getComputedTiming().duration)
+        const target = effect.target as SVGElement
+        // Walk one whole cycle in 10ms steps and note when the band shows.
+        const shown: number[] = []
+        a.pause()
+        for (let t = 0; t < duration; t += 10) {
+          a.currentTime = t
+          const style = getComputedStyle(target)
+          if (style.opacity === '1') {
+            shown.push(t)
+            if (style.transform === 'none') throw new Error('a glitch that does not slip')
+          }
+        }
+        a.play()
+        // Group the samples into hits: a gap of more than 10ms starts a new one.
+        const hits: { start: number; length: number }[] = []
+        for (const t of shown) {
+          const last = hits.at(-1)
+          if (last && t - (last.start + last.length) <= 10) last.length = t - last.start + 10
+          else hits.push({ start: t, length: 10 })
+        }
+        return { duration, hits, stroke: getComputedStyle(target).getPropertyValue('--track') }
+      }),
+  )
+  expect(glitches).toHaveLength(3)
+  for (const glitch of glitches) {
+    expect(glitch.hits.length).toBeGreaterThanOrEqual(1)
+    for (const [index, hit] of glitch.hits.entries()) {
+      // A hit is a blink of the eye, and the next one is seconds away (WCAG 2.3.1: far under
+      // three flashes a second, and a thin line is no flash anyway).
+      expect(hit.length).toBeLessThanOrEqual(150)
+      const next = glitch.hits[index + 1]?.start ?? glitch.hits[0]!.start + glitch.duration
+      expect(next - hit.start).toBeGreaterThanOrEqual(1_500)
+    }
+    expect(glitch.stroke).not.toBe('')
+  }
+  // The three bands never share a period, so the glitches do not come in step.
+  expect(new Set(glitches.map((g) => g.duration)).size).toBe(3)
 })
 
 test('the wallpaper rests while a window covers the desk', async ({ page }) => {
@@ -119,6 +173,7 @@ test('reduced motion: the wallpaper is still, and opening a window runs no anima
   await openDesktop(page)
   await expect(page.locator('.os-circuit__track').first()).toBeVisible()
   await expect(page.locator('.os-circuit__pulse').first()).toBeHidden()
+  await expect(page.locator('.os-circuit__glitch').first()).toBeHidden()
   expect(await loops(page)).toEqual([])
   await osIcon(page, 'cv').click()
   await expect(osWindow(page, 'cv')).toBeVisible()

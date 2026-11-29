@@ -164,7 +164,7 @@ Constants (all in `os-windows.ts`): default size `min(560, desk.w − 48)` × `m
 
 The brand, with the boot windows (home §2.4.1) as the model. A proposal for Matthieu to adjust.
 
-- Ground: `--nuit`, with the wallpaper: a printed circuit of dim `--petrole-trait` tracks at 45° and 90° travelled by small cyan, magenta and yellow pulses (`motion.md` O3). No streaks (they belong to the hero and Contact), no gradient.
+- Ground: `--nuit`, with the wallpaper: a printed circuit of dim `--petrole-trait` tracks at 45° and 90° travelled by small cyan, magenta and yellow pulses, with a band that slips out of register now and then (`motion.md` O3, O4). No streaks (they belong to the hero and Contact), no gradient.
 - Window: `--petrole` panel, no radius, no `box-shadow`; floating, the same box 6px down and right in flat `--cyan`, as the boot windows; a title tab `0n NAME` with the small cut corner; a 1px `--petrole-trait` line under the bar; body in the home page's type scale.
 - Icons: a 48px outlined tile (`--acier`, `--signal` on hover and focus) with a 1.5px-stroke pictogram and a mono 12px uppercase label; inline SVG in `src/components/os/icons.tsx`, one colour treatment for all.
 - Taskbar: `--petrole` band, 1px `--petrole-trait` on top. Launcher menu: `--petrole-clair`, 1px `--petrole-trait`.
