@@ -33,59 +33,66 @@ Conditions the design implies and a visitor will meet; each has its test in the 
 
 ## File structure
 
-| File | Responsibility |
-| --- | --- |
-| `src/lib/os-windows.ts` (new) | Window state and every rule of design §6.4, pure. |
-| `src/content/types.ts`, `fr.ts` (modify) | The `os` block. |
-| `src/routes/__root.tsx`, `src/routes/index.tsx` (modify) | Header, `<main>` and footer move to the home route. |
-| `src/components/site/site-header.tsx` (modify) | The close link. |
-| `src/routes/os.tsx` (new) | Route, head (title, description, `noindex`, `os.css`), renders `<Desktop />`. |
-| `src/components/os/desktop.tsx` (new) | Reducer wiring, desk measurement, icons, the list of windows. |
-| `src/components/os/os-window.tsx` (new) | One window: bar, controls, drag, resize, keys. |
-| `src/components/os/taskbar.tsx` (new) | Taskbar, launcher, true values. |
-| `src/components/os/apps.tsx` (new) | `APP_BODIES`: app id → body component. |
-| `src/components/os/icons.tsx` (new) | The pictograms (inline SVG, 1.5px stroke, `currentColor`). |
-| `src/styles/os.css` (new) | All desktop styles and motion; linked by the `/os` route only. |
-| `tests/e2e/os-*.spec.ts`, `tests/e2e/support/os.ts` (new) | Tests. |
-| `docs/design/os/{spec,copy,motion}.md`, `docs/test-plans/os.md`, home `spec.md` §2.3, home `copy.md` §2 | Docs. |
+| File                                                                                                    | Responsibility                                                                |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `src/lib/os-windows.ts` (new)                                                                           | Window state and every rule of design §6.4, pure.                             |
+| `src/content/types.ts`, `fr.ts` (modify)                                                                | The `os` block.                                                               |
+| `src/routes/__root.tsx`, `src/routes/index.tsx` (modify)                                                | Header, `<main>` and footer move to the home route.                           |
+| `src/components/site/site-header.tsx` (modify)                                                          | The close link.                                                               |
+| `src/routes/os.tsx` (new)                                                                               | Route, head (title, description, `noindex`, `os.css`), renders `<Desktop />`. |
+| `src/components/os/desktop.tsx` (new)                                                                   | Reducer wiring, desk measurement, icons, the list of windows.                 |
+| `src/components/os/os-window.tsx` (new)                                                                 | One window: bar, controls, drag, resize, keys.                                |
+| `src/components/os/taskbar.tsx` (new)                                                                   | Taskbar, launcher, true values.                                               |
+| `src/components/os/apps.tsx` (new)                                                                      | `APP_BODIES`: app id → body component.                                        |
+| `src/components/os/icons.tsx` (new)                                                                     | The pictograms (inline SVG, 1.5px stroke, `currentColor`).                    |
+| `src/styles/os.css` (new)                                                                               | All desktop styles and motion; linked by the `/os` route only.                |
+| `tests/e2e/os-*.spec.ts`, `tests/e2e/support/os.ts` (new)                                               | Tests.                                                                        |
+| `docs/design/os/{spec,copy,motion}.md`, `docs/test-plans/os.md`, home `spec.md` §2.3, home `copy.md` §2 | Docs.                                                                         |
 
 ---
 
 ### Task 1: Window reducer
 
 **Files:**
+
 - Create: `src/lib/os-windows.ts`
 - Test: `tests/e2e/os-windows.spec.ts`
 
 **Interfaces — produces:**
 
 ```ts
-export interface Size { w: number; h: number }
-export interface Rect extends Size { x: number; y: number }
+export interface Size {
+  w: number
+  h: number
+}
+export interface Rect extends Size {
+  x: number
+  y: number
+}
 export interface WindowState {
   id: string
-  rect: Rect            // the floating place; kept while maximised
-  z: number             // higher is nearer; the active window is the highest non-minimised
+  rect: Rect // the floating place; kept while maximised
+  z: number // higher is nearer; the active window is the highest non-minimised
   minimized: boolean
   maximized: boolean
 }
 export interface DesktopState {
-  desk: Size            // the area above the taskbar
+  desk: Size // the area above the taskbar
   windows: WindowState[] // opening order (the taskbar's order)
   nextZ: number
-  opened: number        // windows opened since load, for the cascade
+  opened: number // windows opened since load, for the cascade
 }
 export type DesktopAction =
-  | { type: 'open'; id: string }           // also: front + restore if already open
+  | { type: 'open'; id: string } // also: front + restore if already open
   | { type: 'focus'; id: string }
   | { type: 'close'; id: string }
   | { type: 'minimize'; id: string }
   | { type: 'toggleMaximize'; id: string }
-  | { type: 'taskbar'; id: string }        // active → minimise; otherwise restore + front
+  | { type: 'taskbar'; id: string } // active → minimise; otherwise restore + front
   | { type: 'move'; id: string; x: number; y: number }
   | { type: 'resize'; id: string; w: number; h: number }
   | { type: 'desk'; size: Size }
-export const MIN_SIZE: Size            // { w: 280, h: 200 }
+export const MIN_SIZE: Size // { w: 280, h: 200 }
 export const BAR_HEIGHT = 44
 export const KEEP_VISIBLE = 48
 export function initialDesktop(desk: Size): DesktopState
@@ -136,20 +143,29 @@ test('maximise keeps the floating place and gives it back', () => {
   const max = run(open('cv'), { type: 'toggleMaximize', id: 'cv' })
   expect(win(max, 'cv').maximized).toBe(true)
   const back = desktopReducer(max, { type: 'toggleMaximize', id: 'cv' })
-  expect(win(back, 'cv')).toMatchObject({ maximized: false, rect: { x: 24, y: 24, w: 560, h: 420 } })
+  expect(win(back, 'cv')).toMatchObject({
+    maximized: false,
+    rect: { x: 24, y: 24, w: 560, h: 420 },
+  })
 })
 test('move: the title bar never leaves the desk', () => {
-  const at = (x: number, y: number) => win(run(open('cv'), { type: 'move', id: 'cv', x, y }), 'cv').rect
+  const at = (x: number, y: number) =>
+    win(run(open('cv'), { type: 'move', id: 'cv', x, y }), 'cv').rect
   expect(at(-9999, -9999)).toMatchObject({ x: 48 - 560, y: 0 })
   expect(at(9999, 9999)).toMatchObject({ x: 1000 - 48, y: 600 - 44 })
 })
 test('resize: between the minimum and the desk', () => {
-  const to = (w: number, h: number) => win(run(open('cv'), { type: 'resize', id: 'cv', w, h }), 'cv').rect
+  const to = (w: number, h: number) =>
+    win(run(open('cv'), { type: 'resize', id: 'cv', w, h }), 'cv').rect
   expect(to(1, 1)).toMatchObject({ w: 280, h: 200 })
   expect(to(9999, 9999)).toMatchObject({ w: 1000, h: 600 })
 })
 test('a smaller desk brings every window back inside', () => {
-  const s = run(open('cv'), { type: 'move', id: 'cv', x: 900, y: 500 }, { type: 'desk', size: { w: 500, h: 300 } })
+  const s = run(
+    open('cv'),
+    { type: 'move', id: 'cv', x: 900, y: 500 },
+    { type: 'desk', size: { w: 500, h: 300 } },
+  )
   expect(win(s, 'cv').rect).toEqual({ x: 452, y: 256, w: 500, h: 300 })
 })
 test('a desk smaller than the minimum size: the window is the desk', () => {
@@ -172,6 +188,7 @@ test('an unknown id changes nothing', () => {
 ### Task 2: Content, layout split and the title bar
 
 **Files:**
+
 - Modify: `src/content/types.ts`, `src/content/fr.ts`, `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/components/site/site-header.tsx`, `src/styles/site.css` (nav band block), `docs/design/home/spec.md` §2.3, `docs/design/home/copy.md` §2
 - Create: `src/routes/os.tsx` (placeholder: `<main id="contenu" class="os">` with an `h1` from `os.meta.title`; replaced in Task 3)
 - Test: `tests/e2e/os-entry.spec.ts`
@@ -181,30 +198,42 @@ test('an unknown id changes nothing', () => {
 ```ts
 export type OsAppId = 'cv' | 'stack' | 'projet' | 'contact'
 os: {
-  meta: { title: string; description: string }
+  meta: {
+    title: string
+    description: string
+  }
   /** Accessible name of the home title bar's close link. */
   close: string
   iconsLabel: string
-  apps: { id: OsAppId; label: string; title: string }[]
+  apps: {
+    id: OsAppId
+    label: string
+    title: string
+  }
+  ;[]
   site: string
   window: Record<'minimize' | 'maximize' | 'restore' | 'close' | 'bar', (title: string) => string>
-  taskbar: { label: string; launcher: string; back: string }
+  taskbar: {
+    label: string
+    launcher: string
+    back: string
+  }
 }
 ```
 
 French values (proposals, listed in `docs/design/os/copy.md` in Task 7 for Matthieu to reread):
 
-| Key | Text |
-| --- | --- |
-| `meta.title` | `Bureau · Matthieu Chane` |
-| `meta.description` | `Le bureau du site de Matthieu Chane : parcours, stack, projet et contact, chacun dans sa fenêtre.` |
-| `close` | `Fermer la fenêtre et ouvrir le bureau` |
-| `iconsLabel` | `Applications du bureau` |
-| `apps` | `cv` → `CV` / `CV`; `stack` → `Stack` / `Stack`; `projet` → `Projet` / `Projet`; `contact` → `Contact` / `Contact` |
-| `site` | `Site` |
-| `window.minimize / maximize / restore / close` | `Réduire {title}` / `Agrandir {title}` / `Restaurer {title}` / `Fermer {title}` |
-| `window.bar` | `{title} : flèches pour déplacer, Maj + flèches pour redimensionner` |
-| `taskbar` | `Barre des tâches` / `Applications` / `Retour au site` |
+| Key                                            | Text                                                                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `meta.title`                                   | `Bureau · Matthieu Chane`                                                                                          |
+| `meta.description`                             | `Le bureau du site de Matthieu Chane : parcours, stack, projet et contact, chacun dans sa fenêtre.`                |
+| `close`                                        | `Fermer la fenêtre et ouvrir le bureau`                                                                            |
+| `iconsLabel`                                   | `Applications du bureau`                                                                                           |
+| `apps`                                         | `cv` → `CV` / `CV`; `stack` → `Stack` / `Stack`; `projet` → `Projet` / `Projet`; `contact` → `Contact` / `Contact` |
+| `site`                                         | `Site`                                                                                                             |
+| `window.minimize / maximize / restore / close` | `Réduire {title}` / `Agrandir {title}` / `Restaurer {title}` / `Fermer {title}`                                    |
+| `window.bar`                                   | `{title} : flèches pour déplacer, Maj + flèches pour redimensionner`                                               |
+| `taskbar`                                      | `Barre des tâches` / `Applications` / `Retour au site`                                                             |
 
 Layout after this task: root renders `SkipLink`, `<Outlet />`, `BootLog`; the home route renders `<SiteHeader />`, `<main id="contenu">` with its five sections, `<SiteFooter />`; `/os` renders its own `<main id="contenu">`.
 
@@ -251,6 +280,7 @@ test('/os is prerendered, named and kept out of search engines', async ({ reques
 ### Task 3: The static desktop (what `/os` is before any script)
 
 **Files:**
+
 - Create: `src/components/os/desktop.tsx`, `os-window.tsx`, `taskbar.tsx`, `apps.tsx`, `icons.tsx`, `src/styles/os.css`, `tests/e2e/support/os.ts`
 - Modify: `src/routes/os.tsx`; `src/components/site/career.tsx`, `contact.tsx`, `project.tsx` only to export a part an app body reuses (no copy of markup)
 - Test: `tests/e2e/os-static.spec.ts`
@@ -258,18 +288,22 @@ test('/os is prerendered, named and kept out of search engines', async ({ reques
 **Interfaces — produces** the DOM contract every later task and test relies on:
 
 ```html
-<main id="contenu" class="os" data-os>                 <!-- data-os-ready is added in Task 4 -->
+<main id="contenu" class="os" data-os>
+  <!-- data-os-ready is added in Task 4 -->
   <h1 class="sr-only">{os.meta.title}</h1>
   <nav class="os-icons" aria-label="{os.iconsLabel}">
     <ul role="list">
-      <li><a class="os-icon" href="#cv" data-app="cv"><svg aria-hidden="true"/><span>CV</span></a></li>
+      <li>
+        <a class="os-icon" href="#cv" data-app="cv"><svg aria-hidden="true" /><span>CV</span></a>
+      </li>
       <!-- one per app, content order, then: -->
       <li><a class="os-icon" href="/" data-app="site">…Site</a></li>
     </ul>
   </nav>
   <section class="os-window" id="cv" data-app="cv" aria-labelledby="os-title-cv">
     <header class="os-window__bar">
-      <h2 class="os-window__title" id="os-title-cv">01 CV</h2>   <!-- rank in content order, two digits -->
+      <h2 class="os-window__title" id="os-title-cv">01 CV</h2>
+      <!-- rank in content order, two digits -->
       <div class="os-window__controls">
         <a class="os-window__control" data-control="close" href="/os" aria-label="Fermer CV">…</a>
       </div>
@@ -300,7 +334,9 @@ test('without JavaScript: an empty desktop that does not scroll', async ({ page 
   // No control that needs script is visible.
   await expect(page.locator('button:visible')).toHaveCount(0)
 })
-test('without JavaScript: each icon shows its window alone, close returns to the desktop', async ({ page }) => {
+test('without JavaScript: each icon shows its window alone, close returns to the desktop', async ({
+  page,
+}) => {
   await page.goto('/os')
   for (const id of APP_IDS) {
     await page.locator(`.os-icon[data-app="${id}"]`).click()
@@ -330,6 +366,7 @@ Add to the same file, with JavaScript on but every `/assets/*.js` request aborte
 ### Task 4: Windows that open, stack, move, resize and close
 
 **Files:**
+
 - Modify: `src/components/os/desktop.tsx`, `os-window.tsx`, `src/styles/os.css`
 - Test: `tests/e2e/os-desktop.spec.ts`
 
@@ -348,7 +385,8 @@ Behaviour to implement, all from design §6.4: the desk size is measured with a 
 
 ```ts
 const open = (page: Page, id: string) => page.locator(`.os-icon[data-app="${id}"]`).click()
-const z = (page: Page, id: string) => osWindow(page, id).evaluate((el) => Number(getComputedStyle(el).zIndex))
+const z = (page: Page, id: string) =>
+  osWindow(page, id).evaluate((el) => Number(getComputedStyle(el).zIndex))
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/os')
@@ -358,18 +396,27 @@ test('arrival: empty desktop, focus not moved', async ({ page }) => {
   await expect(page.locator('.os-window:visible')).toHaveCount(0)
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true)
 })
-test('two windows open at once, in a cascade, the last one active and focused', async ({ page }) => {
-  await open(page, 'cv'); await open(page, 'contact')
+test('two windows open at once, in a cascade, the last one active and focused', async ({
+  page,
+}) => {
+  await open(page, 'cv')
+  await open(page, 'contact')
   await expect(page.locator('.os-window:visible')).toHaveCount(2)
-  const a = (await osWindow(page, 'cv').boundingBox())!, b = (await osWindow(page, 'contact').boundingBox())!
+  const a = (await osWindow(page, 'cv').boundingBox())!,
+    b = (await osWindow(page, 'contact').boundingBox())!
   expect([b.x - a.x, b.y - a.y]).toEqual([32, 32])
   await expect(osWindow(page, 'contact')).toHaveAttribute('data-active', 'true')
   await expect(osWindow(page, 'contact').locator('.os-window__bar')).toBeFocused()
   expect(await z(page, 'contact')).toBeGreaterThan(await z(page, 'cv'))
 })
-test('a click inside a window brings it to the front; reopening does not duplicate', async ({ page }) => {
-  await open(page, 'cv'); await open(page, 'contact')
-  await osWindow(page, 'cv').locator('.os-window__bar').click({ position: { x: 8, y: 8 } })
+test('a click inside a window brings it to the front; reopening does not duplicate', async ({
+  page,
+}) => {
+  await open(page, 'cv')
+  await open(page, 'contact')
+  await osWindow(page, 'cv')
+    .locator('.os-window__bar')
+    .click({ position: { x: 8, y: 8 } })
   expect(await z(page, 'cv')).toBeGreaterThan(await z(page, 'contact'))
   await open(page, 'contact')
   await expect(page.locator('.os-window[data-app="contact"]')).toHaveCount(1)
@@ -379,15 +426,23 @@ test('dragging the bar moves the window and cannot lose it', async ({ page }) =>
   await open(page, 'cv')
   const bar = osWindow(page, 'cv').locator('.os-window__title')
   const from = (await osWindow(page, 'cv').boundingBox())!
-  await bar.hover(); await page.mouse.down(); await page.mouse.move(600, 400, { steps: 5 }); await page.mouse.up()
+  await bar.hover()
+  await page.mouse.down()
+  await page.mouse.move(600, 400, { steps: 5 })
+  await page.mouse.up()
   expect((await osWindow(page, 'cv').boundingBox())!.x).toBeGreaterThan(from.x + 100)
-  await bar.hover(); await page.mouse.down(); await page.mouse.move(5000, 5000, { steps: 5 }); await page.mouse.up()
+  await bar.hover()
+  await page.mouse.down()
+  await page.mouse.move(5000, 5000, { steps: 5 })
+  await page.mouse.up()
   await expect(osWindow(page, 'cv').locator('.os-window__bar')).toBeInViewport()
 })
 test('a drag with no pointerup ends cleanly', async ({ page }) => {
   await open(page, 'cv')
   const bar = osWindow(page, 'cv').locator('.os-window__bar')
-  await osWindow(page, 'cv').locator('.os-window__title').hover(); await page.mouse.down(); await page.mouse.move(500, 300)
+  await osWindow(page, 'cv').locator('.os-window__title').hover()
+  await page.mouse.down()
+  await page.mouse.move(500, 300)
   await bar.dispatchEvent('pointercancel')
   const at = (await osWindow(page, 'cv').boundingBox())!
   await page.mouse.move(700, 500)
@@ -396,12 +451,20 @@ test('a drag with no pointerup ends cleanly', async ({ page }) => {
   await open(page, 'stack')
   await expect(osWindow(page, 'stack')).toBeVisible()
 })
-test('maximise fills the desk above the taskbar, restore gives the place back, double click too', async ({ page }) => {
+test('maximise fills the desk above the taskbar, restore gives the place back, double click too', async ({
+  page,
+}) => {
   await open(page, 'cv')
   const before = await osWindow(page, 'cv').boundingBox()
   await page.getByRole('button', { name: 'Agrandir CV' }).click()
-  const max = (await osWindow(page, 'cv').boundingBox())!, bar = (await page.locator('.os-taskbar').boundingBox())!
-  expect([max.x, max.y, max.width, Math.round(max.y + max.height)]).toEqual([0, 0, 1280, Math.round(bar.y)])
+  const max = (await osWindow(page, 'cv').boundingBox())!,
+    bar = (await page.locator('.os-taskbar').boundingBox())!
+  expect([max.x, max.y, max.width, Math.round(max.y + max.height)]).toEqual([
+    0,
+    0,
+    1280,
+    Math.round(bar.y),
+  ])
   await page.getByRole('button', { name: 'Restaurer CV' }).click()
   expect(await osWindow(page, 'cv').boundingBox()).toEqual(before)
   await osWindow(page, 'cv').locator('.os-window__title').dblclick()
@@ -410,8 +473,10 @@ test('maximise fills the desk above the taskbar, restore gives the place back, d
 test('keyboard: arrows move, Shift + arrows resize, Escape closes nothing', async ({ page }) => {
   await open(page, 'cv')
   const a = (await osWindow(page, 'cv').boundingBox())!
-  await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('Shift+ArrowRight'); await page.keyboard.press('Escape')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Shift+ArrowRight')
+  await page.keyboard.press('Escape')
   const b = (await osWindow(page, 'cv').boundingBox())!
   expect([b.x - a.x, b.y - a.y, b.width - a.width]).toEqual([16, 16, 16])
 })
@@ -419,12 +484,15 @@ test('resizing from the corner stops at the minimum size', async ({ page }) => {
   await open(page, 'cv')
   const box = (await osWindow(page, 'cv').boundingBox())!
   await page.mouse.move(box.x + box.width - 4, box.y + box.height - 4)
-  await page.mouse.down(); await page.mouse.move(box.x, box.y, { steps: 5 }); await page.mouse.up()
+  await page.mouse.down()
+  await page.mouse.move(box.x, box.y, { steps: 5 })
+  await page.mouse.up()
   const small = (await osWindow(page, 'cv').boundingBox())!
   expect([small.width, small.height]).toEqual([280, 200])
 })
 test('close: focus goes to the next window, then to the icon', async ({ page }) => {
-  await open(page, 'cv'); await open(page, 'contact')
+  await open(page, 'cv')
+  await open(page, 'contact')
   await page.getByRole('button', { name: 'Fermer Contact' }).click()
   await expect(osWindow(page, 'cv').locator('.os-window__bar')).toBeFocused()
   await page.getByRole('button', { name: 'Fermer CV' }).click()
@@ -434,7 +502,10 @@ test('a smaller viewport brings the windows back inside', async ({ page }) => {
   await open(page, 'cv')
   await page.keyboard.press('ArrowRight')
   const title = osWindow(page, 'cv').locator('.os-window__title')
-  await title.hover(); await page.mouse.down(); await page.mouse.move(1200, 700, { steps: 5 }); await page.mouse.up()
+  await title.hover()
+  await page.mouse.down()
+  await page.mouse.move(1200, 700, { steps: 5 })
+  await page.mouse.up()
   await page.setViewportSize({ width: 800, height: 500 })
   await expect(osWindow(page, 'cv').locator('.os-window__bar')).toBeInViewport()
 })
@@ -468,6 +539,7 @@ For the last test reuse the layout-shift helper of `tests/e2e/layout-stability.s
 ### Task 5: Taskbar and launcher
 
 **Files:**
+
 - Modify: `src/components/os/taskbar.tsx`, `desktop.tsx`, `os-window.tsx` (minimise button), `src/styles/os.css`
 - Test: `tests/e2e/os-taskbar.spec.ts`
 
@@ -475,13 +547,23 @@ For the last test reuse the layout-shift helper of `tests/e2e/layout-stability.s
 
 ```html
 <nav class="os-taskbar" aria-label="Barre des tâches">
-  <button class="os-launcher" aria-haspopup="menu" aria-expanded="false" aria-controls="os-menu" aria-label="Applications"><img src="/brand/monogramme-signal.svg" alt=""/></button>
+  <button
+    class="os-launcher"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="os-menu"
+    aria-label="Applications"
+  >
+    <img src="/brand/monogramme-signal.svg" alt="" />
+  </button>
   <ul class="os-menu" id="os-menu" role="menu" hidden>
-    <li role="none"><button role="menuitem" data-app="cv">CV</button></li>   <!-- one per app -->
+    <li role="none"><button role="menuitem" data-app="cv">CV</button></li>
+    <!-- one per app -->
     <li role="none"><a role="menuitem" href="/">Retour au site</a></li>
   </ul>
   <ul class="os-taskbar__windows" role="list">
-    <li><button class="os-task" data-app="cv" aria-pressed="true">01 CV</button></li>  <!-- opening order; aria-pressed = active -->
+    <li><button class="os-task" data-app="cv" aria-pressed="true">01 CV</button></li>
+    <!-- opening order; aria-pressed = active -->
   </ul>
   <p class="os-taskbar__values hud">…</p>
 </nav>
@@ -492,14 +574,21 @@ The launcher, the task buttons and the minimise control are hidden until `data-o
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
-test('the taskbar lists open windows in opening order and marks the active one', async ({ page }) => {
-  await open(page, 'contact'); await open(page, 'cv')
+test('the taskbar lists open windows in opening order and marks the active one', async ({
+  page,
+}) => {
+  await open(page, 'contact')
+  await open(page, 'cv')
   await expect(page.locator('.os-task')).toHaveText(['04 Contact', '01 CV'])
   await expect(page.locator('.os-task[data-app="cv"]')).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.os-task[data-app="contact"]')).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('.os-task[data-app="contact"]')).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
 })
 test('a task button fronts a background window and minimises the active one', async ({ page }) => {
-  await open(page, 'contact'); await open(page, 'cv')
+  await open(page, 'contact')
+  await open(page, 'cv')
   await page.locator('.os-task[data-app="contact"]').click()
   await expect(osWindow(page, 'contact')).toHaveAttribute('data-active', 'true')
   await page.locator('.os-task[data-app="contact"]').click()
@@ -508,7 +597,9 @@ test('a task button fronts a background window and minimises the active one', as
   await page.locator('.os-task[data-app="contact"]').click()
   await expect(osWindow(page, 'contact')).toBeVisible()
 })
-test('minimise from the window: it stays in the taskbar and focus goes to its button', async ({ page }) => {
+test('minimise from the window: it stays in the taskbar and focus goes to its button', async ({
+  page,
+}) => {
   await open(page, 'cv')
   await page.getByRole('button', { name: 'Réduire CV' }).click()
   await expect(osWindow(page, 'cv')).toBeHidden()
@@ -518,14 +609,16 @@ test('the launcher opens an app over a maximised window, with the keyboard', asy
   await open(page, 'cv')
   await page.getByRole('button', { name: 'Agrandir CV' }).click()
   const launcher = page.getByRole('button', { name: 'Applications' })
-  await launcher.focus(); await page.keyboard.press('Enter')
+  await launcher.focus()
+  await page.keyboard.press('Enter')
   await expect(page.getByRole('menuitem', { name: 'CV' })).toBeFocused()
   await page.keyboard.press('ArrowUp')
   await expect(page.getByRole('menuitem', { name: 'Retour au site' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(launcher).toBeFocused()
   await expect(launcher).toHaveAttribute('aria-expanded', 'false')
-  await launcher.click(); await page.getByRole('menuitem', { name: 'Contact' }).click()
+  await launcher.click()
+  await page.getByRole('menuitem', { name: 'Contact' }).click()
   await expect(osWindow(page, 'contact')).toHaveAttribute('data-active', 'true')
   await expect(page.locator('.os-menu')).toBeHidden()
 })
@@ -547,6 +640,7 @@ test('a click outside closes the launcher; the clock runs', async ({ page }) => 
 ### Task 6: Small screens, motion and the passage between page and desktop
 
 **Files:**
+
 - Modify: `src/styles/os.css`, `src/components/os/desktop.tsx`, `os-window.tsx`
 - Test: `tests/e2e/os-small.spec.ts`, `tests/e2e/os-motion.spec.ts`
 
@@ -558,16 +652,29 @@ Motion (design §6.7): open and restore fade and rise 8px in 200ms `ease-out`; c
 
 ```ts
 // os-small.spec.ts — test.use({ viewport: { width: 400, height: 800 } })
-test('400px: a window fills the desk, with no maximise control and no overflow', async ({ page }) => {
+test('400px: a window fills the desk, with no maximise control and no overflow', async ({
+  page,
+}) => {
   await open(page, 'cv')
-  const box = (await osWindow(page, 'cv').boundingBox())!, bar = (await page.locator('.os-taskbar').boundingBox())!
-  expect([box.x, box.y, box.width, Math.round(box.y + box.height)]).toEqual([0, 0, 400, Math.round(bar.y)])
+  const box = (await osWindow(page, 'cv').boundingBox())!,
+    bar = (await page.locator('.os-taskbar').boundingBox())!
+  expect([box.x, box.y, box.width, Math.round(box.y + box.height)]).toEqual([
+    0,
+    0,
+    400,
+    Math.round(bar.y),
+  ])
   await expect(osWindow(page, 'cv').locator('[data-control="maximize"]')).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(400)
 })
-test('400px: the bar does not drag; the taskbar and the launcher switch windows', async ({ page }) => {
+test('400px: the bar does not drag; the taskbar and the launcher switch windows', async ({
+  page,
+}) => {
   await open(page, 'cv')
-  await page.locator('.os-window__title').first().hover(); await page.mouse.down(); await page.mouse.move(200, 400); await page.mouse.up()
+  await page.locator('.os-window__title').first().hover()
+  await page.mouse.down()
+  await page.mouse.move(200, 400)
+  await page.mouse.up()
   expect((await osWindow(page, 'cv').boundingBox())!.y).toBe(0)
   await page.getByRole('button', { name: 'Applications' }).click()
   await page.getByRole('menuitem', { name: 'Contact' }).click()
@@ -582,7 +689,8 @@ test('400px: closing the last window shows the icons again', async ({ page }) =>
 })
 test('crossing 700px keeps the windows and gives their place back', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await open(page, 'cv'); await open(page, 'contact')
+  await open(page, 'cv')
+  await open(page, 'contact')
   const before = await osWindow(page, 'cv').boundingBox()
   await page.setViewportSize({ width: 600, height: 800 })
   await expect(page.locator('.os-task')).toHaveCount(2)
@@ -591,14 +699,20 @@ test('crossing 700px keeps the windows and gives their place back', async ({ pag
   expect(await osWindow(page, 'cv').boundingBox()).toEqual(before)
 })
 // os-motion.spec.ts
-test('nothing on the desktop animates on its own, and nothing lasts over 200ms', async ({ page }) => {
-  await page.goto('/os'); await open(page, 'cv')
-  const timings = await page.evaluate(() => document.getAnimations().map((a) => a.effect!.getComputedTiming()))
+test('nothing on the desktop animates on its own, and nothing lasts over 200ms', async ({
+  page,
+}) => {
+  await page.goto('/os')
+  await open(page, 'cv')
+  const timings = await page.evaluate(() =>
+    document.getAnimations().map((a) => a.effect!.getComputedTiming()),
+  )
   expect(timings.every((t) => t.iterations !== Infinity && Number(t.duration) <= 200)).toBe(true)
 })
 test('reduced motion: opening a window runs no animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/os'); await open(page, 'cv')
+  await page.goto('/os')
+  await open(page, 'cv')
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
 })
 ```
@@ -613,6 +727,7 @@ test('reduced motion: opening a window runs no animation', async ({ page }) => {
 ### Task 7: Accessibility pass, documents, final checks
 
 **Files:**
+
 - Create: `tests/e2e/os-a11y.spec.ts`, `docs/design/os/spec.md`, `docs/design/os/copy.md`, `docs/design/os/motion.md`, `docs/test-plans/os.md`
 - Delete: `docs/design/os/design.md`, `docs/design/os/plan.md`
 - Modify: `README.md` only if it lists the routes or the design docs; `AGENTS.md` Style line to name `docs/design/os/` beside `docs/design/home/`
@@ -620,10 +735,18 @@ test('reduced motion: opening a window runs no animation', async ({ page }) => {
 - [ ] **Step 1: Write the tests** in `tests/e2e/os-a11y.spec.ts`, on the model of `a11y.spec.ts` and `brand-styles.spec.ts`
 
 ```ts
-for (const [name, setup] of states) // 'empty', 'two windows', 'maximised', 'launcher open', '400px with a window'
+for (const [name, setup] of states)
+  // 'empty', 'two windows', 'maximised', 'launcher open', '400px with a window'
   test(`axe: no violation, ${name}`, async ({ page }) => {
-    await page.goto('/os'); await setup(page)
-    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([])
+    await page.goto('/os')
+    await setup(page)
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([])
   })
 test('every control is at least 44 by 44', async ({ page }) => {
   // .os-icon, .os-task, .os-launcher, .os-window__control, [role="menuitem"], with two windows open
@@ -634,18 +757,23 @@ test('every colour on the desktop is a brand colour', async ({ page }) => {
 test('a window is a named dialog and its controls name it', async ({ page }) => {
   await open(page, 'cv')
   await expect(page.getByRole('dialog', { name: '01 CV' })).toBeVisible()
-  for (const name of ['Réduire CV', 'Agrandir CV', 'Fermer CV']) await expect(page.getByRole('button', { name })).toBeVisible()
+  for (const name of ['Réduire CV', 'Agrandir CV', 'Fermer CV'])
+    await expect(page.getByRole('button', { name })).toBeVisible()
 })
 test('Tab order follows the DOM whatever the stack', async ({ page }) => {
-  await open(page, 'contact'); await open(page, 'cv')   // cv is on top, and first in the DOM
-  await page.locator('.os-icon[data-app="site"]').focus(); await page.keyboard.press('Tab')
+  await open(page, 'contact')
+  await open(page, 'cv') // cv is on top, and first in the DOM
+  await page.locator('.os-icon[data-app="site"]').focus()
+  await page.keyboard.press('Tab')
   await expect(osWindow(page, 'cv').locator('.os-window__bar')).toBeFocused()
 })
-test('hydration: no warning on /os and /os#cv', async ({ page }) => { /* as hydration.spec.ts */ })
+test('hydration: no warning on /os and /os#cv', async ({ page }) => {
+  /* as hydration.spec.ts */
+})
 ```
 
 - [ ] **Step 2: Run** `pnpm test:e2e os-a11y`, fix what fails in `os.css` or the components, run again until it passes.
-- [ ] **Step 3: Decide open point 1 of the design** (WCAG 2.5.7). Dragging has a keyboard alternative but no single-pointer one for *moving*. If this pass keeps the design's reading (maximise is the single-pointer way to reach all of a window), write the reasoning in `spec.md`; otherwise add move buttons to the window and their tests.
+- [ ] **Step 3: Decide open point 1 of the design** (WCAG 2.5.7). Dragging has a keyboard alternative but no single-pointer one for _moving_. If this pass keeps the design's reading (maximise is the single-pointer way to reach all of a window), write the reasoning in `spec.md`; otherwise add move buttons to the window and their tests.
 - [ ] **Step 4: Write the documents.** `spec.md`: the design as built (structure, DOM contract of Tasks 3 to 5, the reducer's rules and constants, look, small screens, no-script behaviour, open points 2 and 3). `copy.md`: every text of the `os` block with an ID per row, marked as proposals to reread. `motion.md`: the two animations and the view transition, their durations and the reduced-motion rule. `docs/test-plans/os.md`: one line per spec file and what it proves. Delete `design.md` and `plan.md`.
 - [ ] **Step 5: Run** `mise run check` and `pnpm test:e2e` — expected: both pass. Then `pnpm start` and try by hand, at 1280px and 400px: open four windows, drag, resize, minimise, maximise, launcher, back to the site, back button.
 - [ ] **Step 6: Commit** `docs(os): add the desktop spec, copy, motion and test plan`

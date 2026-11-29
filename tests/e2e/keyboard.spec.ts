@@ -42,19 +42,20 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
   }
   const labels = stops.map((s) => s.label)
 
-  // The first stops, in order: skip link, monogram, the four nav links.
-  expect(labels.slice(0, 6)).toEqual([
+  // The first stops, in order: skip link, monogram, the four nav links, the title bar's close.
+  expect(labels.slice(0, 7)).toEqual([
     'a:Aller au contenu',
     'a:Matthieu Chane, haut de page',
     'a:Parcours',
     'a:Projet',
     'a:Contact',
     'a:Colophon',
+    'a:Fermer la fenêtre et ouvrir le bureau',
   ])
   // Then every other stop, in order (spec.md §2.7: the project text before the demo's buttons;
   // the demo shows Accepter and Refuser in its pending state, its other buttons are hidden; the
   // colophon has no link; the footer has the source link).
-  expect(labels.slice(6)).toEqual([
+  expect(labels.slice(7)).toEqual([
     'a:Voir le projet',
     // The career tracks: one link per entry, in the entries' order.
     expect.stringMatching(/Lead Tech/),

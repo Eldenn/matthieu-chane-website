@@ -43,6 +43,7 @@ Content lives in `src/content/fr.ts` (typed by a shared interface, so an English
 | N-2     | `Projet` → `#projet`                                                                  | UI                 |
 | N-3     | `Contact` → `#contact`                                                                | UI                 |
 | N-4     | `Colophon` → `#colophon`                                                              | UI                 |
+| N-CLOSE | `aria-label="Fermer la fenêtre et ouvrir le bureau"` (close control, link to `/os`)   | UI                 |
 
 The v1 link `Piliers` → `#piliers` is removed.
 

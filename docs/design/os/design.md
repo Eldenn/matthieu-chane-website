@@ -113,16 +113,16 @@ Everything in §6 beyond these four points is a proposal of this document, not s
 
 State per window: open or not, minimised, maximised, position, size, rank in the stack. One window per app. All of it lives in one reducer, in memory, reset on reload.
 
-| Action | Result |
-| --- | --- |
-| Open | Appears at the next cascade position (each one offset from the previous, as the boot windows are), at a default size that fits the viewport, on top, active, focus moved into it. |
-| Click or focus inside | Becomes the active window and goes on top. |
-| Drag the title bar | Moves the window. Pointer events with pointer capture; no text selection while dragging. The title bar can never leave the desktop: at least its full height and 48px of its width stay visible, above the taskbar. |
-| Resize | From the bottom-right corner, within a minimum size and the desktop. Native CSS `resize` if it can be styled within the brand, a small pointer handle otherwise. |
-| Minimise | Leaves the desktop, stays in the taskbar; the next window in the stack becomes active; focus goes to its taskbar button. |
-| Maximise / restore | Fills the desktop above the taskbar, then returns to its previous position and size. Also on a double click of the title bar. |
-| Close | Removed from the desktop and the taskbar; the next window becomes active; focus goes to it, or to the app's icon if none is left. |
-| Viewport resized | Every window is brought back inside the desktop. |
+| Action                | Result                                                                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Open                  | Appears at the next cascade position (each one offset from the previous, as the boot windows are), at a default size that fits the viewport, on top, active, focus moved into it.                                   |
+| Click or focus inside | Becomes the active window and goes on top.                                                                                                                                                                          |
+| Drag the title bar    | Moves the window. Pointer events with pointer capture; no text selection while dragging. The title bar can never leave the desktop: at least its full height and 48px of its width stay visible, above the taskbar. |
+| Resize                | From the bottom-right corner, within a minimum size and the desktop. Native CSS `resize` if it can be styled within the brand, a small pointer handle otherwise.                                                    |
+| Minimise              | Leaves the desktop, stays in the taskbar; the next window in the stack becomes active; focus goes to its taskbar button.                                                                                            |
+| Maximise / restore    | Fills the desktop above the taskbar, then returns to its previous position and size. Also on a double click of the title bar.                                                                                       |
+| Close                 | Removed from the desktop and the taskbar; the next window becomes active; focus goes to it, or to the app's icon if none is left.                                                                                   |
+| Viewport resized      | Every window is brought back inside the desktop.                                                                                                                                                                    |
 
 - The active window is told from the others by more than colour (title tab filled `--signal` when active, outlined when not).
 - Arrow keys on a focused title bar move the window by a fixed step; with Shift they resize it. So nothing needs a pointer.

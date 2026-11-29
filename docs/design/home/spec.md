@@ -92,7 +92,8 @@ The magenta rule appears **once on the page**, in Contact. No other glow anywher
 - Left: link to `#top` wrapping `monogramme-signal.svg` at **32 × 32px**. The link carries `aria-label="Matthieu Chane, haut de page"`; the `<img>` has `alt=""`.
 - Right: list of in-page links, JetBrains Mono 12px, uppercase, `letter-spacing: .14em`, colour `--os`, hover and focus colour `--signal`, no underline (§8). Links, in this order: **Parcours, Projet, Contact, Colophon** (`copy.md` N-\*). Every `href="#…"` targets an existing `id`. These are interface labels (BRAND §8 navigation), not HUD.
 - Vertical padding: 16px, so the band is 64px high. This is the monogram's protection zone: the M of the monogram is about 52% of its height (264 / 512 units of the viewBox), so about 17px at 32px; 16px of padding plus the band's edge is the closest the scale allows. Horizontally keep at least 24px between the monogram and the first link.
-- Under 600px: row 1 = the monogram; row 2 = the four links, `flex-wrap: wrap`, gap 8px 16px. No horizontal scroll.
+- The band is the page's **window title bar** (`docs/design/os/`): at its right edge, one window control, close. It is a link to `/os`, the desktop (an `<a>`, so it works without JavaScript), a 1.5px-stroke cross in `--os`, `--signal` on hover and focus, in a 44 × 44px target whose negative margin keeps the band at 64px. Accessible name: `copy.md` N-CLOSE. There is no minimise and no maximise control: on this page they would do nothing, and a control that does nothing is decoration (§1).
+- Under 600px: row 1 = the monogram, and the close control at the right edge; row 2 = the four links, `flex-wrap: wrap`, gap 8px 16px. No horizontal scroll.
 
 ### 2.4 Hero (Signal mode)
 

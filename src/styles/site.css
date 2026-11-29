@@ -81,8 +81,35 @@
 .nav-link:focus-visible {
   color: var(--signal);
 }
+/* The title bar's one window control (docs/design/os/design.md §6.2): a 44px target that does not
+   make the 64px band taller. */
+.window-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px;
+  color: var(--os);
+}
+.window-close:hover,
+.window-close:focus-visible {
+  color: var(--signal);
+}
+.window-close svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+}
 
 @media (width < 600px) {
+  /* Row 1: the monogram, and the close control at the right edge; row 2: the four links. */
+  .window-close {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    z-index: 1;
+  }
   /* Row 1: the monogram; row 2: the four links. */
   .site-nav {
     grid-column: 1 / -1;
