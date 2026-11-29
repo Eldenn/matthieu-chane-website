@@ -3,7 +3,7 @@ import * as React from 'react'
 import type { DemoDecision, DemoState } from '@/content/types'
 import { useContent } from '@/lib/i18n'
 
-/** The state each decision leads to (spec §2.7.1); no other transition exists. */
+/** The state each decision leads to (spec §2.7.1), from a state whose buttons include it. */
 const NEXT: Record<DemoDecision, DemoState> = {
   accept: 'accepted',
   reject: 'rejected',
@@ -67,6 +67,8 @@ export function Demo() {
   }, [])
 
   const decide = (decision: DemoDecision) => {
+    // Only the current set's decisions exist (spec §2.7.1): any other one is ignored.
+    if (!BUTTONS[state].includes(decision)) return
     const next = NEXT[decision]
     // Focus order (WCAG 2.4.3): show the new set's first button and focus it before React hides
     // the old set, so the focused element is never hidden and the focus never falls on body.
@@ -148,7 +150,15 @@ export function Demo() {
         {demo.status[state]}
       </p>
 
-      <div className="demo__actions">
+      {/* A held key repeats keydown, and a button clicks on each Enter keydown: with the focus
+          moved to the next set, holding Enter would cycle the states and flood the status
+          region. Repeated keydowns are dropped; one press, one decision. */}
+      <div
+        className="demo__actions"
+        onKeyDown={(event) => {
+          if (event.repeat) event.preventDefault()
+        }}
+      >
         {DECISIONS.map((decision) => (
           <button
             key={decision}
