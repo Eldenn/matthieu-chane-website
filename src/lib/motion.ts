@@ -106,6 +106,12 @@ function getInViewObserver(): IntersectionObserver {
     (entries) => {
       for (const entry of entries) {
         const block = entry.target as HTMLElement
+        // unobserve() does not drop entries already queued: a block React has just replaced
+        // must not be flagged again, nor kept as a glitch candidate.
+        if (!block.isConnected) {
+          visibleStreaks.delete(block)
+          continue
+        }
         block.dataset.inview = String(entry.isIntersecting)
         if (!block.classList.contains('streaks')) continue
         if (entry.intersectionRatio >= 0.2) visibleStreaks.add(block)
@@ -213,7 +219,7 @@ export function startMotionRuntime(): () => void {
       schedule(GLITCH_FLOOR_MS - sinceLast)
       return
     }
-    const block = pick([...visibleStreaks])
+    const block = pick([...visibleStreaks].filter((candidate) => candidate.isConnected))
     if (!block) {
       schedule(between(5000, 11000))
       return
