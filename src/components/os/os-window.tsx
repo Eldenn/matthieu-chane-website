@@ -69,6 +69,7 @@ export function OsWindow({
   win,
   active,
   dispatch,
+  onMinimize,
   onClose,
   children,
 }: {
@@ -81,6 +82,7 @@ export function OsWindow({
   win: WindowState | undefined
   active: boolean
   dispatch: React.Dispatch<DesktopAction>
+  onMinimize: () => void
   onClose: () => void
   children: React.ReactNode
 }) {
@@ -160,6 +162,15 @@ export function OsWindow({
         <div className="os-window__controls">
           {ready ? (
             <>
+              <button
+                type="button"
+                className="os-window__control"
+                data-control="minimize"
+                aria-label={os.window.minimize(title)}
+                onClick={onMinimize}
+              >
+                <OsIcon name="minimize" />
+              </button>
               <button
                 type="button"
                 className="os-window__control"

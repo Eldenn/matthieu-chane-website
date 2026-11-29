@@ -16,7 +16,9 @@ const NO_DESK = { w: 0, h: 0 }
  */
 export function Desktop() {
   const { os } = useContent()
-  const apps = os.apps.filter((app) => app.id in APP_BODIES)
+  const apps = os.apps
+    .filter((app) => app.id in APP_BODIES)
+    .map((app, index) => ({ ...app, rank: index + 1 }))
   const [state, dispatch] = React.useReducer(desktopReducer, NO_DESK, initialDesktop)
   const [ready, setReady] = React.useState(false)
   const root = React.useRef<HTMLElement>(null)
@@ -36,6 +38,7 @@ export function Desktop() {
   }
   const barOf = (id: string) => `.os-window[data-app="${id}"] .os-window__bar`
   const iconOf = (id: string) => `.os-icon[data-app="${id}"]`
+  const taskOf = (id: string) => `.os-task[data-app="${id}"]`
 
   const openApp = (id: string) => act({ type: 'open', id }, () => barOf(id))
   const closeApp = (id: string) =>
@@ -43,6 +46,8 @@ export function Desktop() {
 
   // The address's window is opened once, even if the effect below runs again.
   const fromAddress = React.useRef(false)
+  const minimizeApp = (id: string) => act({ type: 'minimize', id }, () => taskOf(id))
+
   React.useEffect(() => {
     const element = desk.current
     if (!element) return
@@ -94,18 +99,19 @@ export function Desktop() {
             </li>
           </ul>
         </nav>
-        {apps.map((app, index) => {
+        {apps.map((app) => {
           const Body = APP_BODIES[app.id]
           return (
             <OsWindow
               key={app.id}
               id={app.id}
-              rank={index + 1}
+              rank={app.rank}
               title={app.title}
               ready={ready}
               win={state.windows.find((w) => w.id === app.id)}
               active={active === app.id}
               dispatch={dispatch}
+              onMinimize={() => minimizeApp(app.id)}
               onClose={() => closeApp(app.id)}
             >
               <Body />
@@ -113,7 +119,14 @@ export function Desktop() {
           )
         })}
       </div>
-      <Taskbar />
+      <Taskbar
+        ready={ready}
+        apps={apps}
+        windows={state.windows}
+        active={active}
+        onOpen={openApp}
+        onTask={(id) => dispatch({ type: 'taskbar', id })}
+      />
     </main>
   )
 }

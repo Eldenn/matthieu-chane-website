@@ -195,6 +195,108 @@
   background: var(--petrole);
   border-top: 1px solid var(--petrole-trait);
 }
+.os-launcher-wrap {
+  position: relative;
+}
+.os-launcher {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.os-menu {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 0;
+  display: grid;
+  min-width: 220px;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  background: var(--petrole-clair);
+  border: 1px solid var(--petrole-trait);
+}
+.os-menu[hidden] {
+  display: none;
+}
+.os-menu [role='menuitem'] {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  font: 400 var(--type-hud) / 1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: start;
+  color: var(--os);
+  cursor: pointer;
+}
+.os-menu [role='menuitem']:hover,
+.os-menu [role='menuitem']:focus-visible {
+  color: var(--signal);
+}
+.os-menu [role='menuitem']:focus-visible {
+  outline-offset: -3px;
+}
+/* The way back, set apart from the apps. */
+.os-menu li:last-child {
+  margin-block-start: 8px;
+  border-top: 1px solid var(--petrole-trait);
+}
+.os-taskbar__windows {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+/* A task: an outlined tab, filled and cut when its window is the active one (shape and colour).
+   The cut is on a layer, never on the button, so its focus outline is whole (home spec §4.5). */
+.os-task {
+  position: relative;
+  isolation: isolate;
+  min-height: 44px;
+  padding: 0 24px 0 16px;
+  border: 0;
+  background: none;
+  font: 700 var(--type-hud) / 1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--os);
+  cursor: pointer;
+}
+.os-task::before {
+  content: '';
+  position: absolute;
+  inset: 9px 4px;
+  z-index: -1;
+  outline: 1px solid var(--acier);
+  outline-offset: -1px;
+}
+.os-task[aria-pressed='true'] {
+  color: var(--nuit);
+}
+.os-task[aria-pressed='true']::before {
+  background: var(--signal);
+  outline: 0;
+  clip-path: var(--cut-sm);
+}
+/* Clear of the filled tab: cyan on --signal would not be seen. */
+.os-task:focus-visible {
+  outline-offset: -2px;
+}
 .os-taskbar__values {
   margin: 0;
   margin-inline-start: auto;
