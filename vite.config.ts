@@ -7,10 +7,15 @@ import react from '@vitejs/plugin-react'
 import { nitro } from 'nitro/vite'
 import { defineConfig } from 'vite'
 
-import { parseActivity, readGitActivity } from './src/lib/git-activity.ts'
+import { parseActivity, readGitActivity, streakPattern } from './src/lib/git-activity.ts'
 
 const git = (...args: readonly string[]) =>
   execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+
+/** A build variable, trimmed; empty or unset both mean absent. */
+function env(name: string): string | undefined {
+  return process.env[name]?.trim() || undefined
+}
 
 /**
  * The short hash of the commit being built. `BUILD_COMMIT` wins (for a Docker build: the image's
@@ -19,7 +24,7 @@ const git = (...args: readonly string[]) =>
  * untracked changes is not that commit either, so it also gives `null`.
  */
 function buildCommit(): string | null {
-  const fromEnv = process.env.BUILD_COMMIT?.trim()
+  const fromEnv = env('BUILD_COMMIT')
   if (fromEnv) return /^[0-9a-f]{7,40}$/i.test(fromEnv) ? fromEnv.slice(0, 7).toLowerCase() : null
   try {
     if (git('status', '--porcelain') !== '') return null
@@ -31,14 +36,21 @@ function buildCommit(): string | null {
 }
 
 /**
- * Lines changed per non-merge commit, newest first, for the hero's barcode (src/lib/git-activity.ts).
- * `BUILD_ACTIVITY` wins when set (compact form "71,31,8", for a Docker build, whose context has no
- * `.git`: see scripts/build-activity.ts); otherwise git is asked. A shallow clone or no history
- * gives `null`, and the page draws the BRAND recipe.
+ * Lines changed per non-merge commit, newest first, for the hero's data streaks
+ * (src/lib/git-activity.ts). `BUILD_ACTIVITY` wins when set (compact form "71,31,8", for a Docker
+ * build, whose context has no `.git`: see scripts/build-activity.ts); otherwise git is asked. A
+ * malformed value, a shallow clone or no history gives `null`, and the page draws the BRAND recipe.
  */
 function buildActivity(): number[] | null {
-  if (process.env.BUILD_ACTIVITY !== undefined) return parseActivity(process.env.BUILD_ACTIVITY)
-  return readGitActivity((args) => git(...args))
+  const fromEnv = env('BUILD_ACTIVITY')
+  if (!fromEnv) return readGitActivity((args) => git(...args))
+  const activity = parseActivity(fromEnv)
+  if (!activity) {
+    console.warn(
+      `[build] BUILD_ACTIVITY is not a comma-separated list of line counts ("${fromEnv.slice(0, 40)}"): the hero streaks fall back to the BRAND recipe.`,
+    )
+  }
+  return activity
 }
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
@@ -47,12 +59,13 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
-  // True values for the page's HUD labels, fixed at build time (read in src/lib/build-info.ts).
+  // True values for the page's HUD labels and the hero's data streaks, fixed at build time (read
+  // in src/lib/build-info.ts). The streaks' geometry is computed here, not in the browser.
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version ?? null),
     __BUILD_COMMIT__: JSON.stringify(buildCommit()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
-    __GIT_ACTIVITY__: JSON.stringify(buildActivity()),
+    __DATA_STREAKS__: JSON.stringify(streakPattern(buildActivity())),
   },
   plugins: [
     tailwindcss(),

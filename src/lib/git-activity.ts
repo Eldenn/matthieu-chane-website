@@ -1,6 +1,6 @@
 // The hero's streaks drawn from this repository's own commits (docs/design/home/motion.md §2,
-// "Data streaks"). Pure functions only: vite.config.ts reads git and fixes the line counts at
-// build time (`__GIT_ACTIVITY__`), the page turns them into gradients. Same history, same output:
+// "Data streaks"). Pure functions only: vite.config.ts reads git and computes the streaks at
+// build time (`__DATA_STREAKS__`); the page only sets them as inline style. Same history, same output:
 // no date, no randomness, nothing read at run time.
 //
 // Encoding: one non-merge commit = one group of the BRAND §7.2 recipe. The bars keep their
@@ -38,13 +38,19 @@ const FEED_MS_PER_PX = 9000 / 44
 /** Record separator printed before each commit by `--format=%x1e`. */
 export const COMMIT_SEPARATOR = '\x1e'
 
-/** The git arguments whose output parseShortstatLog reads. */
+/**
+ * The git arguments whose output parseShortstatLog reads. `--no-renames` pins rename detection:
+ * otherwise `diff.renames` in the machine's git config would decide whether a moved file counts
+ * a few lines or all of them, and the same history could draw different streaks. HEAD stays last
+ * (a caller may swap it for another commit).
+ */
 export const GIT_LOG_ARGS = [
   'log',
   '--no-merges',
   `--max-count=${MAX_COMMITS}`,
   '--format=%x1e',
   '--shortstat',
+  '--no-renames',
   'HEAD',
 ] as const
 
