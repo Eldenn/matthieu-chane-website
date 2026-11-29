@@ -3,6 +3,7 @@
 declare const __APP_VERSION__: string | null
 declare const __BUILD_COMMIT__: string | null
 declare const __BUILD_DATE__: string
+declare const __GIT_ACTIVITY__: number[] | null
 
 export interface BuildInfo {
   /** `version` of package.json, e.g. "0.1.0". */
@@ -13,6 +14,11 @@ export interface BuildInfo {
   date: string
   /** Build year, for the copyright line. */
   year: string
+  /**
+   * Lines changed per non-merge commit of the site's repository, newest first (the hero's
+   * barcode), or null without a full git history. No dates: same commit, same value.
+   */
+  activity: number[] | null
 }
 
 export const buildInfo: BuildInfo = {
@@ -20,6 +26,7 @@ export const buildInfo: BuildInfo = {
   commit: __BUILD_COMMIT__,
   date: __BUILD_DATE__,
   year: __BUILD_DATE__.slice(0, 4),
+  activity: __GIT_ACTIVITY__,
 }
 
 export interface BuildLabels {

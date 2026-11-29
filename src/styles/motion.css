@@ -93,9 +93,10 @@
 
   /* ---- Continuous effects (C1 to C4, C6) -------------------------------------------------- */
   html[data-motion-ready]:not([data-motion='paused']) {
-    /* C1 Paper feed: the three bar layers drift one period together, under the still mask */
+    /* C1 Paper feed: the three bar layers drift one period together, under the still mask (the
+       hero's barcode drifts by its whole band, over --feed-duration, at the same speed) */
     & .streaks__feed {
-      animation: feed 9s linear infinite;
+      animation: feed var(--feed-duration, 9s) linear infinite;
       will-change: transform;
     }
     & .hero .streaks__feed {

@@ -276,6 +276,26 @@ html[data-motion='paused'] .motion-toggle__box {
     transparent 33px 44px
   );
 }
+/* The hero's barcode (src/lib/git-activity.ts): the same layers, each painted by one generated,
+   non-repeating gradient as wide as the band (--streak-period) and tiled. The tear copy stacks the
+   three, in register. */
+.streaks--barcode {
+  & :is(.streaks__bars, .streaks__magenta, .streaks__cyan, .streaks__tear-bars) {
+    background-size: var(--streak-period) 100%;
+  }
+  & .streaks__bars {
+    background-image: var(--streak-ink-bars);
+  }
+  & .streaks__magenta {
+    background-image: var(--streak-magenta-bars);
+  }
+  & .streaks__cyan {
+    background-image: var(--streak-cyan-bars);
+  }
+  & .streaks__tear-bars {
+    background-image: var(--streak-cyan-bars), var(--streak-magenta-bars), var(--streak-ink-bars);
+  }
+}
 /* C2: a 2px gap in the section's colour; parked above the block at rest. */
 .streaks__scan {
   transform: translateY(-2px);

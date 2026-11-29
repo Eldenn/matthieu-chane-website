@@ -1,8 +1,12 @@
 import { HudClock } from '@/components/site/hud-clock'
 import { HudSegments } from '@/components/site/hud-segments'
 import { Streaks } from '@/components/site/streaks'
-import { buildSegments } from '@/lib/build-info'
+import { buildInfo, buildSegments } from '@/lib/build-info'
+import { streakPattern } from '@/lib/git-activity'
 import { useContent } from '@/lib/i18n'
+
+/** The site's commits as the hero's barcode, or null for the recipe; fixed at build time. */
+const barcode = streakPattern(buildInfo.activity)
 
 /** The Signal-mode hero: role line, the logotype as the h1, tagline, one CTA, the live HUD. */
 export function Hero() {
@@ -45,7 +49,7 @@ export function Hero() {
           </div>
         </div>
       </div>
-      <Streaks tone="signal" />
+      <Streaks tone="signal" pattern={barcode} />
     </section>
   )
 }
