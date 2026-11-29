@@ -1,5 +1,7 @@
 import { SectionHead } from '@/components/site/section-head'
-import type { CareerEntry } from '@/content/types'
+import type { CareerEntry, CareerTrack } from '@/content/types'
+import { buildInfo } from '@/lib/build-info'
+import { trackLayout } from '@/lib/career-tracks'
 import { isProvided, useContent } from '@/lib/i18n'
 
 /** The log line of an entry: its outcome once provided, otherwise its details, otherwise none. */
@@ -19,6 +21,67 @@ function Dates({ start, end }: Pick<CareerEntry, 'start' | 'end'>) {
   )
 }
 
+const LANES: CareerTrack[] = ['employee', 'freelance', 'mentor']
+
+/** A CSS custom property bag for `style`. */
+const vars = (values: Record<`--${string}`, number>) => values as React.CSSProperties
+
+/**
+ * The tracks: one band per entry, placed by CSS from its month lines; each band links to its
+ * entry in the log below, where every detail is.
+ */
+function Tracks() {
+  const { career } = useContent()
+  const { months, spans, years } = trackLayout(career.entries, buildInfo.date)
+  return (
+    <nav
+      className="tracks reveal"
+      aria-label={career.tracks.label}
+      style={vars({ '--months': months })}
+    >
+      {years.map((year) => (
+        <p
+          key={year.label}
+          className="tracks__year"
+          aria-hidden="true"
+          style={vars({ '--s': year.line, '--e': year.end })}
+        >
+          {year.label}
+        </p>
+      ))}
+      {LANES.map((lane, index) => (
+        <p key={lane} className="tracks__lane" style={vars({ '--lane': index + 1 })}>
+          {career.tracks.lanes[lane]}
+        </p>
+      ))}
+      {career.entries.map((entry, index) => {
+        const span = spans[index]!
+        return (
+          <a
+            key={entry.id}
+            className="tracks__band"
+            href={`#parcours-${entry.id}`}
+            data-open={span.open}
+            style={vars({
+              '--s': span.start,
+              '--e': span.end,
+              '--lane': LANES.indexOf(entry.track) + 1,
+            })}
+          >
+            {/* The visible label opens the accessible name (WCAG 2.5.3), the entry completes it. */}
+            {entry.short}
+            <span className="sr-only">
+              {', '}
+              <span lang={entry.title.lang}>{entry.title.text}</span>
+              {`, ${entry.organisation}, ${entry.start.label} — ${entry.end.label}`}
+            </span>
+          </a>
+        )
+      })}
+    </nav>
+  )
+}
+
 export function Career() {
   const { career } = useContent()
   return (
@@ -27,10 +90,11 @@ export function Career() {
         <SectionHead id="parcours-title" title={career.title}>
           <p className="section-intro reveal">{career.intro}</p>
         </SectionHead>
+        <Tracks />
         <div className="career">
           <ol className="log">
             {career.entries.map((entry) => (
-              <li key={`${entry.start.datetime}-${entry.title.text}`} className="log__entry">
+              <li key={entry.id} id={`parcours-${entry.id}`} className="log__entry">
                 <div className="reveal">
                   <Dates start={entry.start} end={entry.end} />
                   <h3 lang={entry.title.lang}>{entry.title.text}</h3>

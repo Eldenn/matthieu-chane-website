@@ -80,6 +80,9 @@ export const fr = frenchSpacing<SiteContent>({
     intro: "J'ai plus de 7 ans d'expérience en développement web et mobile.",
     entries: [
       {
+        id: 'neat-lead',
+        track: 'employee',
+        short: 'NEAT · LEAD TECH',
         start: { label: 'Avr. 2024', datetime: '2024-04' },
         end: { label: "aujourd'hui" },
         title: { text: 'Lead Tech', lang: 'en' },
@@ -89,6 +92,9 @@ export const fr = frenchSpacing<SiteContent>({
           "Direction technique de la plateforme, architecture, revue de code, standards de livraison, monitoring et réponse aux incidents avec Datadog, DevOps et automatisation des mises en production, encadrement de l'équipe.",
       },
       {
+        id: 'neat-dev',
+        track: 'employee',
+        short: 'NEAT · DEV',
         start: { label: 'Avr. 2023', datetime: '2023-04' },
         end: { label: 'avr. 2024', datetime: '2024-04' },
         title: { text: 'Fullstack Developer', lang: 'en' },
@@ -96,6 +102,9 @@ export const fr = frenchSpacing<SiteContent>({
         outcome: TO_COMPLETE, // P-2-OUTCOME
       },
       {
+        id: 'openclassrooms',
+        track: 'mentor',
+        short: 'OPENCLASSROOMS',
         start: { label: 'Mars 2023', datetime: '2023-03' },
         end: { label: 'mai 2025', datetime: '2025-05' },
         title: { text: 'Mentor' },
@@ -104,6 +113,9 @@ export const fr = frenchSpacing<SiteContent>({
         details: "Accompagnement d'étudiants en développement web.",
       },
       {
+        id: 'dotmind',
+        track: 'employee',
+        short: 'DOTMIND',
         start: { label: 'Juil. 2021', datetime: '2021-07' },
         end: { label: 'avr. 2023', datetime: '2023-04' },
         title: { text: 'Full Stack Developer', lang: 'en' },
@@ -111,6 +123,9 @@ export const fr = frenchSpacing<SiteContent>({
         outcome: TO_COMPLETE, // P-4-OUTCOME
       },
       {
+        id: 'freelance',
+        track: 'freelance',
+        short: 'CLIENTS DIRECTS',
         start: { label: 'Sept. 2020', datetime: '2020-09' },
         end: { label: "aujourd'hui" },
         title: { text: 'Développeur freelance' },
@@ -119,6 +134,9 @@ export const fr = frenchSpacing<SiteContent>({
         details: 'Applications web et mobiles, du cadrage à la livraison.',
       },
       {
+        id: 'critt',
+        track: 'employee',
+        short: 'CRITT',
         start: { label: 'Juin 2019', datetime: '2019-06' },
         end: { label: 'sept. 2020', datetime: '2020-09' },
         title: { text: 'Analyste programmeur' },
@@ -126,6 +144,10 @@ export const fr = frenchSpacing<SiteContent>({
         outcome: TO_COMPLETE, // P-6-OUTCOME
       },
     ],
+    tracks: {
+      label: 'Frise du parcours',
+      lanes: { employee: 'Salarié', freelance: 'Freelance', mentor: 'Mentor' },
+    },
     way: {
       title: 'Ma façon de travailler',
       items: [
