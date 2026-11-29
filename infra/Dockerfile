@@ -10,6 +10,10 @@ RUN npm install --global --no-fund --no-audit pnpm@12.13.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
+# The commit shown in the page's HUD. The build context has no .git (Dockerfile.dockerignore), so
+# pass it in: --build-arg BUILD_COMMIT=$(git rev-parse --short HEAD). Without it, the page leaves
+# the COMMIT segment out (vite.config.ts).
+ARG BUILD_COMMIT=
 RUN pnpm build
 
 # Runtime: only the Nitro output, which bundles its own dependencies.

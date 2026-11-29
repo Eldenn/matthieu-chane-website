@@ -1,0 +1,822 @@
+/* The page's layout and components, at rest (docs/design/home/spec.md §2, §4.5, §5).
+   This file is the still image of the brand: every animation lives in motion.css and starts
+   from, or returns to, what is declared here. Colours only through the brand tokens. */
+
+/* ---- Utilities -------------------------------------------------------------------------------- */
+.container {
+  max-width: var(--column);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: var(--gutter);
+  z-index: 10;
+  padding: 12px 16px;
+  background: var(--signal);
+  color: var(--nuit);
+  font: 700 13px / 1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* ---- Nav band (spec §2.3) --------------------------------------------------------------------- */
+.site-header {
+  background: var(--nuit);
+  border-bottom: 1px solid var(--petrole-trait);
+}
+.site-header__inner {
+  max-width: var(--column);
+  margin-inline: auto;
+  padding: 16px var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  min-width: 0;
+}
+.site-nav__home {
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.site-nav__home img {
+  width: 32px;
+  height: 32px;
+}
+.site-nav__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-inline-start: auto;
+  padding: 0;
+  list-style: none;
+}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font: 400 var(--type-hud) / 1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--os);
+  text-decoration: none;
+}
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: var(--signal);
+}
+
+/* Pause control (motion.md §6). Its space is always reserved, so its arrival does not move the
+   nav links (no layout shift). It stays invisible, hence neither focusable nor in the
+   accessibility tree, until the motion runtime has hydrated (data-motion-ready): before that it
+   could not work. Never shown under reduced motion (nothing moves). */
+.motion-toggle {
+  display: inline-flex;
+  visibility: hidden;
+}
+html[data-motion-ready] .motion-toggle {
+  visibility: visible;
+}
+.motion-toggle {
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--os);
+  font: 400 var(--type-hud) / 1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.motion-toggle__box {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--acier);
+  background: transparent;
+}
+/* The pressed look follows html[data-motion='paused'], which the head script sets before the
+   first paint for a stored pause: hydration then only syncs aria-pressed, and nothing changes on
+   screen (no transition plays although the visitor did nothing). */
+html[data-motion='paused'] .motion-toggle {
+  color: var(--signal);
+}
+html[data-motion='paused'] .motion-toggle__box {
+  border-color: var(--signal);
+  background: var(--signal);
+}
+.motion-toggle--nav {
+  /* 44px hit area inside the 64px band: it reaches into the band's padding */
+  margin-block: -6px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--petrole-trait);
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-toggle {
+    display: none;
+  }
+}
+
+@media (width < 600px) {
+  /* Row 1: monogram and pause control; row 2: the four links. The nav spans both columns and
+     the toggle sits over its first row, so the links get the full width. */
+  .site-nav {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .site-nav__links {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+    gap: 8px 16px;
+  }
+  .site-header__inner > .motion-toggle {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin-block: -6px 0;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .motion-toggle__more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---- Streaks (BRAND §7.2, §7.3), layered so each pass can move (motion.md §2) ----------------- */
+.streaks {
+  --streak-ink: var(--nuit);
+  --streak-bg: var(--signal);
+  --streak-fade-at: 45%;
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: min(30%, 360px);
+  overflow: clip;
+  contain: layout paint;
+  pointer-events: none;
+}
+/* BRAND mask recipe; a mask only reads alpha, so the ink colour is just an opaque value. Written
+   with relative colour syntax (no #000 / rgba(0,0,0) in the site's styles), hence the guard: a
+   browser without it keeps the streaks unmasked, i.e. without the two half-tone bands, instead of
+   dropping an invalid mask-image at computed-value time. */
+@supports (color: rgb(from red r g b / 0.5)) {
+  .streaks {
+    mask-image: repeating-linear-gradient(
+      90deg,
+      var(--nuit) 0 15px,
+      rgb(from var(--nuit) r g b / 0.5) 15px 23px,
+      var(--nuit) 23px 52px,
+      rgb(from var(--nuit) r g b / 0.15) 52px 57px
+    );
+  }
+}
+.streaks--night {
+  --streak-ink: var(--signal);
+  --streak-bg: var(--nuit);
+  --streak-fade-at: 55%;
+  width: min(24%, 280px);
+}
+/* Same container query as --streak-w and --logo-w in the hero and contact (their container width
+   excludes a classic scrollbar, a media query would not): the streaks and the space kept free
+   for them always switch together. */
+@container (width < 700px) {
+  .streaks,
+  .streaks--night {
+    width: 14%;
+  }
+}
+.streaks__fade,
+.streaks__feed,
+.streaks__slip,
+.streaks__tear,
+.streaks__scan {
+  position: absolute;
+  inset: 0;
+}
+.streaks__fade {
+  background: linear-gradient(90deg, transparent, var(--streak-ink) var(--streak-fade-at));
+}
+/* Oversized by one period on each side: same phase as the recipe at rest, and room to travel. */
+.streaks__layer {
+  position: absolute;
+  inset-block: 0;
+  left: calc(-1 * var(--streak-period));
+  width: calc(100% + 2 * var(--streak-period));
+}
+.streaks__bars {
+  background: repeating-linear-gradient(90deg, var(--streak-ink) 0 9px, transparent 9px 44px);
+}
+.streaks__magenta {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 13px,
+    var(--magenta) 13px 17px,
+    transparent 17px 44px
+  );
+}
+.streaks__cyan {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 31px,
+    var(--cyan) 31px 33px,
+    transparent 33px 44px
+  );
+}
+/* G2: a band of the block, in register, shown for 110ms shifted sideways. Opaque (fade and
+   background included), so the shifted band replaces what is under it. */
+.streaks__tear {
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--streak-ink) var(--streak-fade-at))
+    var(--streak-bg);
+}
+.streaks__tear-bars {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--streak-ink) 0 9px,
+    transparent 9px 13px,
+    var(--magenta) 13px 17px,
+    transparent 17px 31px,
+    var(--cyan) 31px 33px,
+    transparent 33px 44px
+  );
+}
+/* C2: a 2px gap in the section's colour; parked above the block at rest. */
+.streaks__scan {
+  transform: translateY(-2px);
+}
+.streaks__scan::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: var(--streak-bg);
+}
+
+/* ---- Hero, Signal mode (spec §2.4, §3.3) ------------------------------------------------------ */
+.hero {
+  position: relative;
+  overflow: clip;
+  container-type: inline-size;
+  background: var(--signal);
+  color: var(--nuit);
+}
+.hero__inner {
+  --logo-w: min(720px, 48cqi);
+  --streak-w: min(30cqi, 360px);
+  --offset: max(0px, (100cqi - var(--column)) / 2);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--logo-w) * 0.2);
+  max-width: var(--column);
+  margin-inline: auto;
+  padding-block: var(--section-pad);
+  /* The logo's clear space on the left; the streak block plus 24px on the right. */
+  padding-inline-start: max(var(--gutter), calc(var(--logo-w) * 0.2 - var(--offset)));
+  padding-inline-end: max(var(--gutter), calc(var(--streak-w) + 24px - var(--offset)));
+}
+@container (width < 700px) {
+  .hero__inner {
+    --logo-w: 58cqi;
+    --streak-w: 14cqi;
+  }
+}
+.hero__title img {
+  display: block;
+  width: var(--logo-w);
+  max-width: none;
+  height: auto;
+}
+.hero__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  max-width: 100%;
+}
+.hero__tagline {
+  font: 600 var(--type-lead) / 1.3 var(--font-text);
+}
+.hero__positioning {
+  max-width: 46ch;
+  font-size: 18px;
+  line-height: 1.55;
+}
+.hero .hud {
+  font-weight: 700;
+  color: var(--nuit);
+  letter-spacing: 0.14em;
+}
+.hero__hud {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  margin-inline-start: 0.4em;
+  vertical-align: -0.15em;
+  background: var(--nuit);
+}
+
+/* ---- Buttons (spec §4.5): the cut shape is on ::before, so the focus outline is never clipped. */
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 13px 22px;
+  border: 0;
+  background: none;
+  color: var(--btn-fg);
+  font: 700 13px / 1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-bg);
+  clip-path: var(--cut-sm);
+}
+.btn-primary {
+  --btn-bg: var(--signal);
+  --btn-fg: var(--nuit);
+}
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  --btn-bg: var(--os);
+}
+.btn-primary:hover::before,
+.btn-primary:focus-visible::before {
+  clip-path: var(--cut-sm-hover);
+}
+/* The hero CTA: 2px nuit border drawn as a border (no shadow), no cut corner. */
+.btn-outline-on-signal {
+  --btn-bg: transparent;
+  --btn-fg: var(--nuit);
+  padding: 11px 20px;
+  border: 2px solid var(--nuit);
+}
+.btn-outline-on-signal::before {
+  clip-path: none;
+}
+.btn-outline-on-signal:hover,
+.btn-outline-on-signal:focus-visible {
+  --btn-bg: var(--nuit);
+  --btn-fg: var(--signal);
+}
+
+/* ---- Night sections --------------------------------------------------------------------------- */
+.section {
+  padding-block: var(--section-pad);
+}
+.section--petrole {
+  background: var(--petrole);
+}
+.section--nuit {
+  background: var(--nuit);
+}
+#piliers {
+  border-block: 1px solid var(--petrole-trait);
+}
+.section-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin-block-end: 48px;
+}
+.section-title {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.section-intro {
+  max-width: 62ch;
+  color: var(--platine);
+}
+.section-intro > * + * {
+  margin-block-start: 12px;
+}
+.section-lead {
+  color: var(--os);
+  font-weight: 600;
+}
+.prose {
+  max-width: 62ch;
+}
+.prose > * + * {
+  margin-block-start: 16px;
+}
+
+/* Career (spec §2.5) */
+.career {
+  display: grid;
+  gap: 48px;
+}
+@media (width >= 960px) {
+  .career {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+.log {
+  position: relative;
+  display: grid;
+  gap: 32px;
+  padding: 0 0 0 32px;
+  list-style: none;
+}
+.log::before,
+.log::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 4px;
+  width: 1px;
+  background: var(--petrole-trait);
+}
+/* The playhead (S3): hidden at rest, drawn by motion.css. */
+.log::after {
+  background: var(--signal);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.log__entry {
+  position: relative;
+}
+.log__entry::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: -32px;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--acier);
+  background: var(--petrole);
+}
+.log__dates {
+  font: 400 var(--type-code) / 1.6 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--platine);
+}
+.log__entry h3 {
+  margin-block: 8px;
+}
+.log__org,
+.log__details,
+.log__duties {
+  font-size: 16px;
+  color: var(--platine);
+}
+.log__duties {
+  margin-block-start: 8px;
+  padding-inline-start: 1.1em;
+  list-style: square;
+}
+.log__duties ::marker {
+  color: var(--acier);
+}
+.career__side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: flex-start;
+}
+.way {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.way li {
+  font: 600 17px / 1.4 var(--font-text);
+  color: var(--os);
+}
+.facts {
+  display: grid;
+  gap: 16px;
+}
+.facts dd {
+  font-size: 16px;
+  color: var(--os);
+}
+.facts dd.facts__mono {
+  font: 400 var(--type-code) / 1.6 var(--font-mono);
+  color: var(--platine);
+}
+.facts dt {
+  margin-block-end: 4px;
+}
+
+/* Cards and the project panel (spec §4.5): two clipped layers, the 1px border follows the cut. */
+.card,
+.panel {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 24px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card::before,
+.card::after,
+.panel::before,
+.panel::after {
+  content: '';
+  position: absolute;
+  clip-path: var(--cut);
+}
+.card::after,
+.panel::after {
+  inset: 0;
+  z-index: -2;
+  background: var(--petrole-trait);
+}
+.card::before,
+.panel::before {
+  inset: 1px;
+  z-index: -1;
+  background: var(--petrole-clair);
+}
+.card__label {
+  font: 400 var(--type-hud) / 1.4 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+.card__text {
+  font-size: var(--type-small);
+  color: var(--platine);
+}
+.card__proof {
+  align-self: flex-start;
+  margin-block-start: 4px;
+}
+a.card__proof {
+  font-size: var(--type-small);
+}
+
+/* Pillars (spec §2.6): descending widths, the weight on the left */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  align-items: start;
+  padding: 0;
+  list-style: none;
+}
+@media (width >= 960px) {
+  .pillars {
+    grid-template-columns: 5fr 4fr 3fr;
+  }
+}
+
+/* Featured project (spec §2.7) */
+.project {
+  display: grid;
+  gap: 48px;
+  align-items: start;
+}
+@media (width >= 960px) {
+  .project {
+    grid-template-columns: 6fr 5fr;
+  }
+}
+.project__text {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.project__slogan {
+  max-width: 40ch;
+  font: 600 20px / 1.4 var(--font-text);
+  color: var(--os);
+}
+.project__principle {
+  color: var(--signal);
+}
+.project__stack {
+  font: 400 var(--type-code) / 1.6 var(--font-mono);
+  color: var(--platine);
+}
+
+/* Sequence diagram (spec §2.7) */
+.diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.diagram__svg {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  overflow: visible;
+}
+.diagram__stroke,
+.diagram__box,
+.diagram__outline {
+  stroke: var(--acier);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.diagram__stroke,
+.diagram__outline {
+  fill: none;
+}
+.diagram__box {
+  fill: var(--petrole-clair);
+}
+.diagram__decision-fill {
+  fill: var(--petrole-clair);
+}
+.diagram__label-bg {
+  fill: var(--petrole-clair);
+}
+.diagram__lifeline-label,
+.diagram__note-label {
+  font: 400 15px var(--font-text);
+  fill: var(--os);
+}
+.diagram__lifeline-label,
+.diagram__message,
+.diagram__decision-label {
+  text-anchor: middle;
+}
+.diagram__message,
+.diagram__decision-label {
+  font: 400 14px var(--font-mono);
+  fill: var(--platine);
+}
+.diagram__decision-label {
+  fill: var(--os);
+}
+.diagram__token {
+  fill: var(--signal);
+}
+.diagram__caption {
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--platine);
+}
+
+/* Contact (spec §2.8) */
+.contact {
+  position: relative;
+  overflow: clip;
+  container-type: inline-size;
+}
+.contact__inner {
+  --streak-w: min(24cqi, 280px);
+  --offset: max(0px, (100cqi - var(--column)) / 2);
+  position: relative;
+  z-index: 1;
+  padding-inline-end: max(var(--gutter), calc(var(--streak-w) + 24px - var(--offset)));
+}
+@container (width < 700px) {
+  .contact__inner {
+    --streak-w: 14cqi;
+    padding-inline-end: max(var(--gutter), calc(var(--streak-w) + 16px));
+  }
+}
+.contact__status {
+  max-width: 34ch;
+  margin-block-start: 24px;
+  font: 600 clamp(19px, 2.6vw, 24px) / 1.3 var(--font-text);
+  color: var(--os);
+}
+/* The single magenta rule of the page, the only glow (BRAND §7.6) */
+.rule {
+  display: block;
+  width: min(320px, 60%);
+  height: 1px;
+  margin-block: 24px;
+}
+.rule__line {
+  display: block;
+  height: 100%;
+  background: var(--magenta);
+  box-shadow: 0 0 12px 1px rgba(255, 46, 158, 0.7);
+}
+.contact__links {
+  display: grid;
+  gap: 16px 32px;
+  padding: 0;
+  list-style: none;
+}
+@media (width >= 700px) {
+  .contact__links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.out-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-content: center;
+  min-height: 48px;
+  padding-block: 8px;
+  text-decoration: none;
+}
+.out-link__name {
+  font: 400 var(--type-code) / 1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--os);
+}
+.out-link__address {
+  grid-column: 1;
+  font-size: var(--type-small);
+  line-height: 1.4;
+  color: var(--platine);
+  overflow-wrap: anywhere;
+}
+.out-link__arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  fill: none;
+  stroke: var(--platine);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.out-link:hover .out-link__name,
+.out-link:focus-visible .out-link__name {
+  color: var(--signal);
+}
+
+/* ---- Footer (spec §2.9) ----------------------------------------------------------------------- */
+.site-footer {
+  padding-block: 24px;
+  border-top: 1px solid var(--petrole-trait);
+  background: var(--petrole);
+}
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+.site-footer__id {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.site-footer__logo {
+  width: auto;
+  height: 24px;
+  /* the logo's clear space below it (0.8 × its height) */
+  margin-block-end: 12px;
+}
+.site-footer__copy,
+.site-footer__source {
+  font-size: var(--type-small);
+  color: var(--platine);
+}

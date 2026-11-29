@@ -1,11 +1,44 @@
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import { nitro } from 'nitro/vite'
 import { defineConfig } from 'vite'
 
+/**
+ * The short hash of the commit being built. `BUILD_COMMIT` wins (for a Docker build: the image's
+ * build context has no `.git`); otherwise git is asked. Unknown means `null`: the page then leaves
+ * the COMMIT segment out instead of showing a made-up value. A working tree with uncommitted or
+ * untracked changes is not that commit either, so it also gives `null`.
+ */
+function buildCommit(): string | null {
+  const fromEnv = process.env.BUILD_COMMIT?.trim()
+  if (fromEnv) return /^[0-9a-f]{7,40}$/i.test(fromEnv) ? fromEnv.slice(0, 7).toLowerCase() : null
+  const git = (...args: string[]) =>
+    execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  try {
+    if (git('status', '--porcelain') !== '') return null
+    const hash = git('rev-parse', '--short=7', 'HEAD')
+    return /^[0-9a-f]{7}$/.test(hash) ? hash : null
+  } catch {
+    return null
+  }
+}
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+  version?: string
+}
+
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  // True values for the page's HUD labels, fixed at build time (read in src/lib/build-info.ts).
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version ?? null),
+    __BUILD_COMMIT__: JSON.stringify(buildCommit()),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   plugins: [
     tailwindcss(),
     tanstackStart({

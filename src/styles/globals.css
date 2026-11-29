@@ -1,7 +1,13 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
+/* Tailwind does not scan the Coreloom components the page does not render (button, separator):
+   their utilities would only be dead weight in the stylesheet. */
+@source not '../components/ui';
 /* Not coreloom/fonts.css: the site serves the three brand fonts itself (fonts.css). */
 @import './coreloom/tokens.css';
 @import './coreloom/theme.css';
-/* After the Coreloom files, so the brand font stacks win. */
+/* After the Coreloom files and unlayered, so the brand wins: fonts, the eleven colours mapped
+   onto the Coreloom variables, then the page at rest and its motion. */
 @import './fonts.css';
+@import './brand.css';
+@import './site.css';
+@import './motion.css';
