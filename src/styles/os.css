@@ -1,0 +1,157 @@
+/* The desktop at /os (docs/design/os/). Linked by that route only. Brand tokens only; no radius,
+   no box-shadow, no gradient that is not a flat layer. */
+
+/* ---- Ground ------------------------------------------------------------------------------------ */
+.os {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100dvh;
+  overflow: clip;
+  background: var(--nuit);
+}
+.os-desk {
+  position: relative;
+  min-height: 0;
+}
+.os-pictogram {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+/* ---- Icons ------------------------------------------------------------------------------------- */
+.os-icons {
+  position: absolute;
+  inset: 0;
+  padding: 24px var(--gutter);
+}
+.os-icons ul {
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 8px 16px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.os-icon {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 88px;
+  padding: 8px 4px;
+  font: 400 var(--type-hud) / 1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--os);
+}
+.os-icon .os-pictogram {
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  padding: 11px;
+  border: 1px solid var(--acier);
+}
+.os-icon:hover,
+.os-icon:focus-visible {
+  color: var(--signal);
+}
+.os-icon:hover .os-pictogram,
+.os-icon:focus-visible .os-pictogram {
+  border-color: var(--signal);
+}
+
+/* ---- Windows ----------------------------------------------------------------------------------- */
+/* Before the script is ready a window is a section shown by :target, alone and filling the desk. */
+.os:not([data-os-ready]) .os-window:not(:target) {
+  display: none;
+}
+.os-window {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: var(--petrole);
+}
+.os-window__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--petrole-trait);
+}
+/* The title tab of the boot's windows (home spec §2.4.1). */
+.os-window__title {
+  margin: 0;
+  padding: 3px 24px 3px 12px;
+  font: 700 var(--type-hud) / 18px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--nuit);
+  background: var(--signal);
+  clip-path: var(--cut-sm);
+}
+.os-window__controls {
+  display: flex;
+}
+.os-window__control {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--os);
+  cursor: pointer;
+}
+.os-window__control .os-pictogram {
+  width: 20px;
+  height: 20px;
+}
+.os-window__control:hover,
+.os-window__control:focus-visible {
+  color: var(--signal);
+}
+.os-window__control:focus-visible {
+  outline-offset: -3px;
+}
+.os-window__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  align-items: flex-start;
+  min-height: 0;
+  padding: 24px;
+  overflow: auto;
+}
+.os-window__body .log {
+  padding: 0;
+}
+
+/* ---- Taskbar ----------------------------------------------------------------------------------- */
+.os-taskbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding-inline: var(--gutter);
+  background: var(--petrole);
+  border-top: 1px solid var(--petrole-trait);
+}
+.os-taskbar__values {
+  margin: 0;
+  margin-inline-start: auto;
+}

@@ -1,0 +1,65 @@
+import type * as React from 'react'
+
+import { CareerSide, Facts, LogEntry } from '@/components/site/career'
+import { ContactLinks } from '@/components/site/contact'
+import { ProjectText } from '@/components/site/project'
+import type { OsAppId } from '@/content/types'
+import { useContent } from '@/lib/i18n'
+
+// The windows' bodies. They add no fact: each one shows content the home page already has, through
+// the home page's own components (docs/design/os/design.md §6.3).
+
+function Cv() {
+  const { career } = useContent()
+  return (
+    <>
+      <ol className="log">
+        {career.entries.map((entry) => (
+          <li key={entry.id} className="log__entry">
+            <LogEntry entry={entry} />
+          </li>
+        ))}
+      </ol>
+      <CareerSide />
+    </>
+  )
+}
+
+function Stack() {
+  const { career, project } = useContent()
+  return (
+    <>
+      <Facts facts={career.facts.filter((fact) => fact.mono)} />
+      <h3>{project.title}</h3>
+      <p className="project__stack">{project.stack}</p>
+    </>
+  )
+}
+
+function Projet() {
+  const { project } = useContent()
+  return (
+    <>
+      <h3>{project.title}</h3>
+      <ProjectText />
+    </>
+  )
+}
+
+function Contact() {
+  const { contact } = useContent()
+  return (
+    <>
+      <p className="contact__status">{contact.status}</p>
+      <ContactLinks />
+    </>
+  )
+}
+
+/** An app of the content with no body here is not shown on the desktop. */
+export const APP_BODIES: Record<OsAppId, React.ComponentType> = {
+  cv: Cv,
+  stack: Stack,
+  projet: Projet,
+  contact: Contact,
+}

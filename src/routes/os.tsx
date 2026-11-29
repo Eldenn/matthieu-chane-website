@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { getContent, useContent } from '@/lib/i18n'
+import { Desktop } from '@/components/os/desktop'
+import { getContent } from '@/lib/i18n'
+import osCss from '@/styles/os.css?url'
 
 const { os } = getContent()
 
@@ -12,15 +14,8 @@ export const Route = createFileRoute('/os')({
       // The windows only repeat the home page for now (docs/design/os/design.md §6.1).
       { name: 'robots', content: 'noindex' },
     ],
+    // The desktop's styles are this route's: the home page never requests them.
+    links: [{ rel: 'stylesheet', href: osCss }],
   }),
-  component: Os,
+  component: Desktop,
 })
-
-function Os() {
-  const { os } = useContent()
-  return (
-    <main id="contenu" className="os">
-      <h1>{os.meta.title}</h1>
-    </main>
-  )
-}
