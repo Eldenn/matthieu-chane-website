@@ -1,11 +1,17 @@
 # Local run of the production image, built from the working copy:
 #   docker compose -f infra/compose.yaml -f infra/compose.local.yaml up --build   (or: mise run infra:up)
 # http://localhost:3000
+# The HUD's commit and the hero's barcode come from the environment, when set (infra/Dockerfile):
+#   BUILD_COMMIT="$(git rev-parse --short=7 HEAD)" \
+#   BUILD_ACTIVITY="$(node --experimental-strip-types scripts/build-activity.ts)" mise run infra:up
 services:
   web:
     build:
       context: ..
       dockerfile: infra/Dockerfile
+      args:
+        BUILD_COMMIT: ${BUILD_COMMIT:-}
+        BUILD_ACTIVITY: ${BUILD_ACTIVITY:-}
     image: matthieu-chane-website:local
     pull_policy: build
     ports:
