@@ -60,27 +60,23 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: "aujourd'hui" },
         title: { text: 'Lead Tech', lang: 'en' },
         organisation: 'Neat Protect, insurtech, Bordeaux',
-        responsibilities: [
-          'Direction technique de la plateforme',
-          'Architecture',
-          'Revue de code',
-          'Standards de livraison',
-          'Monitoring et réponse aux incidents avec Datadog',
-          'DevOps et automatisation des mises en production',
-          "Encadrement de l'équipe",
-        ],
+        outcome: TO_COMPLETE, // C-OUTCOME: Matthieu has given no result yet
+        details:
+          "Direction technique de la plateforme, architecture, revue de code, standards de livraison, monitoring et réponse aux incidents avec Datadog, DevOps et automatisation des mises en production, encadrement de l'équipe.",
       },
       {
         start: { label: 'Avr. 2023', datetime: '2023-04' },
         end: { label: 'avr. 2024', datetime: '2024-04' },
         title: { text: 'Fullstack Developer', lang: 'en' },
         organisation: 'Neat Protect',
+        outcome: TO_COMPLETE,
       },
       {
         start: { label: 'Mars 2023', datetime: '2023-03' },
         end: { label: 'mai 2025', datetime: '2025-05' },
         title: { text: 'Mentor' },
         organisation: 'OpenClassrooms',
+        outcome: TO_COMPLETE,
         details: "Accompagnement d'étudiants en développement web.",
       },
       {
@@ -88,12 +84,14 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: 'avr. 2023', datetime: '2023-04' },
         title: { text: 'Full Stack Developer', lang: 'en' },
         organisation: 'Dotmind, agence digitale, Bordeaux',
+        outcome: TO_COMPLETE,
       },
       {
         start: { label: 'Sept. 2020', datetime: '2020-09' },
         end: { label: "aujourd'hui" },
         title: { text: 'Développeur freelance' },
         organisation: 'Clients directs',
+        outcome: TO_COMPLETE,
         details: 'Applications web et mobiles, du cadrage à la livraison.',
       },
       {
@@ -101,6 +99,7 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: 'sept. 2020', datetime: '2020-09' },
         title: { text: 'Analyste programmeur' },
         organisation: 'CRITT Informatique',
+        outcome: TO_COMPLETE,
       },
     ],
     way: {

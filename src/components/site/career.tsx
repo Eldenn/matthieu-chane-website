@@ -1,6 +1,13 @@
 import { SectionHead } from '@/components/site/section-head'
 import type { CareerEntry } from '@/content/types'
-import { useContent } from '@/lib/i18n'
+import { isProvided, useContent } from '@/lib/i18n'
+
+/** The log line of an entry: its outcome once provided, otherwise its details, otherwise none. */
+function EntrySummary({ entry }: { entry: CareerEntry }) {
+  if (isProvided(entry.outcome)) return <p className="log__outcome">{entry.outcome}</p>
+  if (isProvided(entry.details)) return <p className="log__details">{entry.details}</p>
+  return null
+}
 
 function Dates({ start, end }: Pick<CareerEntry, 'start' | 'end'>) {
   return (
@@ -28,14 +35,7 @@ export function Career() {
                   <Dates start={entry.start} end={entry.end} />
                   <h3 lang={entry.title.lang}>{entry.title.text}</h3>
                   <p className="log__org">{entry.organisation}</p>
-                  {entry.details && <p className="log__details">{entry.details}</p>}
-                  {entry.responsibilities && (
-                    <ul className="log__duties">
-                      {entry.responsibilities.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  )}
+                  <EntrySummary entry={entry} />
                 </div>
               </li>
             ))}

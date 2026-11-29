@@ -512,18 +512,13 @@ html[data-motion='paused'] .motion-toggle__box {
   margin-block: 8px;
 }
 .log__org,
-.log__details,
-.log__duties {
+.log__outcome,
+.log__details {
   font-size: 16px;
   color: var(--platine);
 }
-.log__duties {
-  margin-block-start: 8px;
-  padding-inline-start: 1.1em;
-  list-style: square;
-}
-.log__duties ::marker {
-  color: var(--acier);
+.log__outcome {
+  color: var(--os);
 }
 .career__side {
   display: flex;
