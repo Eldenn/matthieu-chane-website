@@ -13,6 +13,7 @@ import {
   BOOT_SOURCES,
   CARTOUCHE_MAX,
   FIRST_VISIT,
+  L5_SELECTORS,
   cartoucheBox,
   cartoucheShown,
   endFrame,
@@ -612,6 +613,50 @@ test.describe('first visit', () => {
       expect(rec.frames.at(-1)).toMatchObject({ visible: false, l5Final: true })
       expect(await runningAnimations(page, { transitions: false })).toEqual([])
       expect(await page.evaluate(() => localStorage.getItem('mc-motion'))).toBe('paused')
+    })
+
+    test('switching to reduced motion during the boot log ends it (reason pause, motion.md §7)', async ({
+      page,
+    }) => {
+      await recordBoot(page)
+      await page.goto('/')
+      await waitBootPlaying(page)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await expect(page.locator('html')).toHaveAttribute('data-boot', 'done')
+      await page.waitForTimeout(300)
+      const rec = await readBoot(page)
+      const ends = endEvents(rec)
+      expect(ends).toHaveLength(1)
+      expect(ends[0]!.reason).toBe('pause')
+      expect(
+        rec.inputs.filter((i) => i.at > rec.firstFrame!.at),
+        'no input',
+      ).toEqual([])
+      expect(await cartoucheShown(page)).toBe(false)
+      expect(rec.frames.at(-1)).toMatchObject({ visible: false, l5Final: true })
+      // Nothing of B1 nor of L1 to L5 still runs, and the hero is complete.
+      expect(
+        (await runningAnimations(page, { transitions: false })).filter(
+          (a) => a.target.includes('hero') || a.target.includes('boot'),
+        ),
+      ).toEqual([])
+      for (const selector of [
+        'h1 img',
+        '.hero__role',
+        '.hero__tagline',
+        '.hero__positioning',
+        ...L5_SELECTORS,
+      ]) {
+        expect(
+          await page.locator(selector).evaluate((el) => {
+            const s = getComputedStyle(el)
+            return (
+              Number(s.opacity) === 1 && /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/.test(s.transform)
+            )
+          }),
+          selector,
+        ).toBe(true)
+      }
     })
 
     test('a programmatic focus on the CTA skips (reason focus): visible, focused, not covered (review 2)', async ({

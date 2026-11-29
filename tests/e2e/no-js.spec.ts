@@ -55,8 +55,14 @@ test.describe('first visit', () => {
     // Review 6: the prerendered container is `hidden`, so even without CSS (text browser, reader
     // view) no line shows without its value; the motion gate's CSS is what shows it.
     await expect(page.locator('[data-boot-log]')).toHaveAttribute('hidden', '')
-    for (const line of await page.locator('[data-boot-line], [data-progress]').all()) {
-      await expect(line).toBeHidden()
+    expect(await page.locator('html').getAttribute('data-boot-progress')).toBeNull()
+    // Positive control: the prerendered lines and step segments exist, so the loop below is
+    // not run over an empty set.
+    const parts = page.locator('[data-boot-log] [data-boot-line], [data-boot-log] [data-step]')
+    expect(await page.locator('[data-boot-log] [data-step]').count()).toBe(6)
+    expect(await page.locator('[data-boot-log] [data-boot-line]').count()).toBeGreaterThan(0)
+    for (const part of await parts.all()) {
+      await expect(part).toBeHidden()
     }
     for (const selector of [
       'h1 img',
