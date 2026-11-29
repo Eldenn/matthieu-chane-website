@@ -116,7 +116,7 @@ What Matthieu decided: the title bar on the home page and its close leading to t
 ### 5.2 Icons, taskbar, launcher
 
 - **On arrival** the desktop is empty: the icons, the taskbar, no window (unless the address has a hash, §6). Focus is not moved.
-- **Icons**: a column on the left. One per app, plus "Site", a link to `/`. A single click, tap or Enter opens the app (a double click is not asked of a web or touch visitor). Opening an app that is already open brings its window to the front, and restores it if it was minimised.
+- **Icons**: a column on the left; a desk too short for it wraps them into more columns and scrolls to them, and the launcher menu scrolls too (400% zoom). One per app, plus "Site", a link to `/`. A single click, tap or Enter opens the app (a double click is not asked of a web or touch visitor). Opening an app that is already open brings its window to the front, and restores it if it was minimised.
 - **Taskbar**: at the bottom. Left: the launcher, on the monogram. Middle: one button per open window, in opening order; the active one is a filled, cut `--signal` tab, the others an outlined tab (shape and colour), and `aria-pressed` says it. Right: true values only, in HUD style, reusing the home page's (version, Bordeaux clock via `HudClock`). Under 700px the values are hidden: the band is for the launcher and the windows.
   - A task button brings a background or minimised window to the front; on the active window it minimises it.
 - **Launcher**: a menu on the monogram listing every app and "Retour au site". It is how an app is opened when a maximised window covers the icons. Menu-button pattern: click, Enter, Space or ArrowUp opens it with focus on the first item; ArrowUp and ArrowDown move, wrapping; Escape closes and returns focus to the launcher; choosing an item, clicking outside or tabbing out closes it.
@@ -140,16 +140,16 @@ All of a window's state is in one pure reducer, `src/lib/os-windows.ts`, in memo
 | Minimise                            | Leaves the desk, stays in the taskbar; the next window in the stack becomes active; focus goes to its task button.                  |
 | Maximise / restore                  | Fills the desk above the taskbar, then returns to its previous place and size. Also on a double click of the title bar.             |
 | Close                               | Leaves the desk and the taskbar; the next window becomes active; focus goes to its title bar, or to the app's icon if none is left. |
-| Desk resized                        | Every window is brought back inside it.                                                                                             |
+| Desk resized                        | Every window is brought back inside it. Not under 700px, where no window floats: the places are kept for when there is room again.  |
 
 Constants (all in `os-windows.ts`): default size `min(560, desk.w − 48)` × `min(420, desk.h − 48)`; cascade from `(136, 24)`, clear of the icon column, `+32, +32` per window, starting again after six; minimum size 280 × 200, or the desk if it is smaller; the title bar never leaves the desk: `x` in `[48 − w, desk.w − 48]`, `y` in `[0, desk.h − 44]`.
 
 - The active window is told from the others by more than colour: its title tab is filled `--signal` and cut; the others are outlined.
 - Escape does not close a window (it does not in an OS); it only closes the launcher.
-- `/os#cv` opens that app's window at load, maximised, in the place `:target` already showed it, with no entrance and no focus move. A hash that names no app is ignored. The windows do not write to the history: back leaves the desktop.
+- `/os#cv` opens that app's window at load, maximised, in the place `:target` already showed it, with no entrance and no focus move. A hash that names no app, or cannot be decoded, is ignored. The windows do not write to the history: back leaves the desktop.
 - The windows sit in `.os-desk`, its own stacking context: no window passes over the taskbar.
 
-**Under 700px** (`(width < 700px)`): no floating windows. Every open window fills the desk; no drag, no resize, no arrow-key move, no maximise control. The taskbar and the launcher switch between windows. Crossing 700px keeps the windows open; above it they float again where they were.
+**Under 700px** (`(width < 700px)`): no floating windows. Every open window fills the desk; no drag, no resize, no arrow-key move, no maximise control. The taskbar and the launcher switch between windows. Crossing 700px keeps the windows open; above it they float again where they were. While a window fills the desk (under 700px, or maximised) the icons it covers are `inert`, and its title bar is not a tab stop and says nothing about arrows: it cannot move.
 
 ## 7. Before the script, and semantics
 

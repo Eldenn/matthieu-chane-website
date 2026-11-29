@@ -59,19 +59,23 @@ export function Desktop() {
   React.useEffect(() => {
     const element = desk.current
     if (!element) return
+    const narrow = window.matchMedia(COMPACT)
     const measure = () =>
-      dispatch({ type: 'desk', size: { w: element.clientWidth, h: element.clientHeight } })
+      dispatch({
+        type: 'desk',
+        size: { w: element.clientWidth, h: element.clientHeight },
+        compact: narrow.matches,
+      })
     measure()
     // A window the address targets is already on screen, filling the desk (:target): it becomes
     // the first open window, in place, and the focus is left alone.
-    const target = decodeURIComponent(window.location.hash.slice(1))
+    const target = window.location.hash.slice(1)
     if (!fromAddress.current && os.apps.some((app) => app.id === target && app.id in APP_BODIES)) {
       fromAddress.current = true
       setQuiet(target)
       dispatch({ type: 'open', id: target })
       dispatch({ type: 'toggleMaximize', id: target })
     }
-    const narrow = window.matchMedia(COMPACT)
     const onNarrow = () => setCompact(narrow.matches)
     onNarrow()
     narrow.addEventListener('change', onNarrow)
@@ -85,11 +89,14 @@ export function Desktop() {
   }, [os.apps])
 
   const active = activeId(state)
+  // A window that fills the desk covers the icons: they leave the tab order and the
+  // accessibility tree with it (WCAG 2.4.11). The launcher opens the apps meanwhile.
+  const iconsCovered = state.windows.some((w) => !w.minimized && (compact || w.maximized))
   return (
     <main id="contenu" className="os" data-os data-os-ready={ready ? '' : undefined} ref={root}>
       <h1 className="sr-only">{os.meta.title}</h1>
       <div className="os-desk" ref={desk}>
-        <nav className="os-icons" aria-label={os.iconsLabel}>
+        <nav className="os-icons" aria-label={os.iconsLabel} inert={iconsCovered}>
           <ul role="list">
             {apps.map((app) => (
               <li key={app.id}>

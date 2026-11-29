@@ -25,10 +25,12 @@
 }
 
 /* ---- Icons ------------------------------------------------------------------------------------- */
+/* A desk too short for the column wraps the icons into more columns, and scrolls to them. */
 .os-icons {
   position: absolute;
   inset: 0;
   padding: 24px var(--gutter);
+  overflow: auto;
 }
 .os-icons ul {
   display: flex;
@@ -217,8 +219,11 @@
   left: 0;
   display: grid;
   min-width: 220px;
+  /* Never taller than the desk above the band: a short viewport scrolls the menu. */
+  max-height: calc(100dvh - 56px);
   margin: 0;
   padding: 8px 0;
+  overflow-y: auto;
   list-style: none;
   background: var(--petrole-clair);
   border: 1px solid var(--petrole-trait);

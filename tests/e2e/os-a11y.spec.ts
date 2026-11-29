@@ -135,6 +135,12 @@ test('a window is a named dialog and its controls name it', async ({ page }) => 
       name: 'CV : flèches pour déplacer, Maj + flèches pour redimensionner',
     }),
   ).toBeVisible()
+  // Maximised, the bar cannot move: it is no tab stop and says nothing about arrows.
+  await page.getByRole('button', { name: 'Agrandir CV' }).click()
+  const bar = osWindow(page, 'cv').locator('.os-window__bar')
+  await expect(bar).toHaveAttribute('tabindex', '-1')
+  await expect(bar).not.toHaveAttribute('aria-label')
+  await expect(page.locator('.os-icons')).toHaveAttribute('inert', '')
 })
 
 test('Tab order follows the DOM whatever the stack', async ({ page }) => {

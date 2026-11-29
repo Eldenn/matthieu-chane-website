@@ -43,7 +43,11 @@ export type DesktopAction =
   | { type: 'taskbar'; id: string }
   | { type: 'move'; id: string; x: number; y: number }
   | { type: 'resize'; id: string; w: number; h: number }
-  | { type: 'desk'; size: Size }
+  /**
+   * The desk was measured. `compact` (no floating windows at this width) keeps every floating
+   * place as it is, so the windows get it back when there is room again.
+   */
+  | { type: 'desk'; size: Size; compact?: boolean }
 
 export const MIN_SIZE: Size = { w: 280, h: 200 }
 /** Height of a window's title bar: what must stay on the desk vertically. */
@@ -99,7 +103,9 @@ export function desktopReducer(state: DesktopState, action: DesktopAction): Desk
     return {
       ...state,
       desk: action.size,
-      windows: state.windows.map((w) => ({ ...w, rect: clamp(w.rect, action.size) })),
+      windows: action.compact
+        ? state.windows
+        : state.windows.map((w) => ({ ...w, rect: clamp(w.rect, action.size) })),
     }
   }
   const win = state.windows.find((w) => w.id === action.id)

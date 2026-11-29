@@ -152,9 +152,11 @@ export function OsWindow({
       <header
         className="os-window__bar"
         {...(ready && {
-          role: 'group',
-          tabIndex: 0,
-          'aria-label': os.window.bar(title),
+          // A tab stop that says what the arrows do only while the window can move. Otherwise it
+          // still takes the focus when the window opens, and its title names it.
+          ...(floating
+            ? { role: 'group', tabIndex: 0, 'aria-label': os.window.bar(title) }
+            : { tabIndex: -1 }),
           onKeyDown: onBarKeyDown,
           onDoubleClick: (event: React.MouseEvent) => {
             if (!compact && !(event.target as Element).closest('button')) {

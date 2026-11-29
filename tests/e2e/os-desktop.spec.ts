@@ -152,6 +152,10 @@ test('hash: an app opens at load, anything else is ignored', async ({ page }) =>
   await page.goto('about:blank')
   await openDesktop(page, '/os#nope')
   await expect(page.locator('.os-window:visible')).toHaveCount(0)
+  // Not even a hash that cannot be decoded breaks the desktop.
+  await page.goto('about:blank')
+  await openDesktop(page, '/os#%')
+  await expect(page.locator('.os-icon')).toHaveCount(5)
   expect(errors).toEqual([])
 })
 

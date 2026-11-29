@@ -36,7 +36,7 @@ function Stack() {
   )
 }
 
-function Projet() {
+function ProjectApp() {
   const { project } = useContent()
   return (
     <>
@@ -60,6 +60,6 @@ function Contact() {
 export const APP_BODIES: Record<OsAppId, React.ComponentType> = {
   cv: Cv,
   stack: Stack,
-  projet: Projet,
+  projet: ProjectApp,
   contact: Contact,
 }

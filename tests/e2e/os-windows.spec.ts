@@ -92,3 +92,12 @@ test('an unknown id changes nothing', () => {
   const s = run(open('cv'))
   expect(desktopReducer(s, { type: 'close', id: 'nope' })).toBe(s)
 })
+
+test('a compact desk keeps every floating place for when there is room again', () => {
+  const moved = run(open('cv'), { type: 'move', id: 'cv', x: 400, y: 100 })
+  const small = desktopReducer(moved, { type: 'desk', size: { w: 400, h: 700 }, compact: true })
+  expect(small.desk).toEqual({ w: 400, h: 700 })
+  expect(win(small, 'cv').rect).toEqual({ x: 400, y: 100, w: 560, h: 420 })
+  const back = desktopReducer(small, { type: 'desk', size: desk })
+  expect(win(back, 'cv').rect).toEqual({ x: 400, y: 100, w: 560, h: 420 })
+})
