@@ -152,7 +152,7 @@ The bottom of the cartouche is often under the first screen, because the hero is
 
 **Anatomy** (top to bottom):
 
-1. The step bar: six segments, `data-progress`.
+1. The step bar: six segments, each with `data-step`. Progress is on `html[data-boot-progress]`.
 2. The skip line, B-SKIP.
 3. The line area, with two parts:
    - the build lines, B-1 and B-2, always shown;

@@ -268,16 +268,16 @@ The yellow background, the layout and the text are in the first paint. Nothing o
 
 **Skip.**
 
-- Any `keydown` (modifier keys included), `pointerdown`, `wheel` or `touchmove`, anywhere on the page, ends B1 at once: the cartouche is removed in the same task (no exit animation) and L5 is put at its end. `data-boot="skipped"`.
+- Any `keydown` (modifier keys included), `pointerdown`, `wheel`, `touchmove` or `focusin`, anywhere on the page, ends B1 at once: the cartouche is removed in the same task (no exit animation) and L5 is put at its end. `data-boot="skipped"`.
 - No `preventDefault`, no `stopPropagation`: the key or the pointer does what it would have done. A Tab moves the focus normally, after the synchronous removal, so the focused element is never under the cartouche (WCAG 2.4.11). A click on a link follows it.
 - **No skip button.** A focusable "Passer" would take the head of the Tab order before the skip link, then disappear under the focus, and inside an `aria-hidden` container it would be an axe violation. The means is said by the visible line B-SKIP.
 - Pause pressed during B1: B1 jumps to its end, `data-boot="done"`, L5 at its end (the stored pause also cancels L1 to L5 by CSS, §6). Note: a pointer or key press on the pause control already ends B1 through the skip listeners (`reason` click or key) before the toggle runs; the result is the same.
 
 **When it plays, memory.**
 
-- It plays only if all hold: `prefers-reduced-motion` is not `reduce`; `mc-motion` is not `paused`; `mc-boot` is absent; the URL has no fragment (a visitor arriving on `#contact` asked for a section, not for the hero); `document.hidden` is false.
-- `mc-boot = "seen"` is written **when the decision to play is taken**, so a reload during the log does not replay it; it is not written when B1 does not play. If storage throws, the flag lives in memory for the visit (a private window replays B1 at each load: accepted).
-- Reduced motion switched on during B1: same as Pause, B1 jumps to its end.
+- It plays only if all hold: the path is `/` (the home page); `prefers-reduced-motion` is not `reduce`; `mc-motion` is not `paused`; `mc-boot` is absent; the URL has no fragment (a visitor arriving on `#contact` asked for a section, not for the hero); `document.hidden` is false.
+- `mc-boot = "seen"` is written **when the decision to play is taken**, so a reload during the log does not replay it; it is not written when B1 does not play. If storage throws, nothing is remembered and B1 plays on each load (decision D7; `boot.ts:90`).
+- Reduced motion switched on during B1: the script listens for `change` on the `prefers-reduced-motion: reduce` media query (`reduce()` in `src/lib/boot.ts`). B1 then jumps to its end as with Pause: the cartouche is removed at once, L5 is put at its end, `data-boot="done"` and `data-intro="done"` are set at once, and `mc:boot` `end` has `reason` `pause`.
 
 **Accessibility.**
 
@@ -290,8 +290,8 @@ The yellow background, the layout and the text are in the first paint. Nothing o
 **Test hooks** (contract with QA, values exact).
 
 - `<html data-boot="playing|done|skipped">`; absent when B1 does not play.
-- `CustomEvent('mc:boot')` on `document`, `detail.phase` ∈ `start | line | progress | end`; `line` → `id`; `progress` → `value` (0 to 1, done steps / 6) and `source`; `end` → `reason` ∈ `complete | cap | click | key | pause` (and `wheel`, `touch`); every event → `at = performance.now()`.
-- Each line: `data-boot-line="<id>"` and `data-source` ∈ `build.date | build.commit | streaks.count | nav.responseEnd | logo.decode | fonts.loaded | hydration`. The bar: `data-progress`.
+- `CustomEvent('mc:boot')` on `document`, `detail.phase` ∈ `start | line | progress | end`; `line` → `id`; `progress` → `value` (0 to 1, done steps / 6) and `source`; `end` → `reason` ∈ `complete | cap | click | key | wheel | touch | focus | pause`; every event → `at = performance.now()`.
+- Each line: `data-boot-line="<id>"` and `data-source` ∈ `build.date | build.commit | streaks.count | nav.responseEnd | logo.decode | fonts.loaded | hydration`. The bar: `html[data-boot-progress]` (done steps / 6), `html[data-boot-steps]` (the done steps, space-separated), and one segment per step with `data-step` ∈ `nav | logo | font-display | font-text | font-mono | ui`. The bar node itself carries no value: the head script never writes into React's markup.
 - Storage key `mc-boot`, value `seen`.
 - The line texts are built by a pure function (`bootLines(labels, facts)`, `src/lib/boot-log.ts`), so a `null` fact can be shown to remove its line without a page.
 
@@ -564,7 +564,21 @@ Sum ≈ 84,850 px², an upper bound that counts whole boxes although only glyphs
 - **Timers:** the clock uses one `setTimeout` to the next minute; the glitch scheduler one `setTimeout` per event. The demo uses none. No `setInterval`, no permanent `requestAnimationFrame` loop. Timers are cleared when the tab is hidden (`visibilitychange`) and on pause.
 - **Build-time data:** the streak data is computed at build and inlined; there is no runtime request and no runtime computation beyond setting the inline style.
 - **No library:** CSS animations and transitions, CSS scroll-driven animations and the Web Animations API cover everything. The motion script (pause control, clock, glitch scheduler, in-view flags) is one dependency-free module, target under 3 kB gzipped, loaded after hydration; the page is complete without it.
-- **B1 inline script:** it runs in `<head>` on every load, before the first paint, so it is kept small (target ≤ 2 kB minified) and returns after the play decision (a few storage and media-query reads) when B1 does not play. When B1 plays it adds only passive listeners (`keydown`, `pointerdown`, `wheel`, `touchmove`, the fonts' `loadingdone`, one `paint` observer), a few one-shot timers (exit, cap, end of the chained L5) and no `requestAnimationFrame` loop; it removes every listener and timer at the end. No layout read: the cartouche's box is pure CSS (`spec.md` §2.4.1). Like `motionHeadScript`, a Content Security Policy would need its hash.
+- **B1 inline script** (`src/lib/boot.ts`, `bootHeadScript`): it runs in `<head>` on every load, before the first paint.
+  - Size: target ≤ 2 kB gzip. Measured: 4,111 bytes raw, 1,846 bytes gzip. It is not in the client bundle: the client reads its text back from `#mc-boot-script`.
+  - When B1 does not play, it returns after the play decision (a few storage and media-query reads, and the path).
+  - When B1 plays, it adds:
+    - capture listeners on `window` for `keydown`, `pointerdown`, `wheel`, `touchmove` and `focusin`, all passive;
+    - a `change` listener on the `prefers-reduced-motion: reduce` media query;
+    - one `MutationObserver` on `document`, with `childList` and `subtree` (to find the logo and rescan `responseEnd`) and `attributes` filtered to `data-motion` and `data-motion-ready`;
+    - one `PerformanceObserver` on `paint` (buffered), when supported;
+    - the fonts' `loadingdone` listener;
+    - a `DOMContentLoaded` listener, when the document is still loading;
+    - three timers: the exit, the end after the exit, and the 3s fallback for t0.
+  - At the end, `end()` removes all of the above: the 5 input listeners, the `change` listener, `loadingdone` and `DOMContentLoaded`; it disconnects both observers and clears the three timers.
+  - What is left after the end is one-shot: the timer that sets `data-intro="done"` after L5, the double `requestAnimationFrame` fallback for t0 (only without the paint API), and the logo's `decode()` promise, whose callback does nothing once B1 has ended.
+  - No `requestAnimationFrame` loop, no layout read: the cartouche's box is pure CSS (`spec.md` §2.4.1).
+  - Like `motionHeadScript`, a Content Security Policy would need its hash.
 - **B1 paint:** its exit `clip-path` is one box of at most 79,200 px², 12 steps over 180ms, once per first visit (listed with the other `clip-path` exceptions above).
 - **Containment:** `contain: layout paint` on each `.streaks` block; it is `position: absolute` and `pointer-events: none`.
 - **Budget check:** in Chrome DevTools Performance with 4× CPU throttling, scrolling the whole page and idling 30s on the hero must show no long frame caused by motion and no layout or style recalculation per frame from the continuous effects (only composite, plus the bounded paints listed above).
@@ -592,7 +606,7 @@ Sum ≈ 84,850 px², an upper bound that counts whole boxes although only glyphs
   - Skip: a click, and a key (Tab, Escape, a letter), each end B1 at once with `data-boot="skipped"` and the matching `reason`; after a Tab the focus is on the skip link, visible and not covered.
   - Pause pressed during B1: `data-boot="done"`, no cartouche, L5 at rest.
   - Truth: every visible line has `data-boot-line` and `data-source`; its text equals `bootLines(labels, facts)` for the facts measured in the page; for each fact set to `null` (no data streaks, no navigation entry, logo decode rejected, no font, hydration after the exit), `bootLines` drops exactly its line, and with no commit B-1 becomes `Build {date}` (pure-function test, no page). No line contains a hexadecimal string other than the build's commit (B-1, equal to `buildInfo.commit`).
-  - Lines and bar are driven by events: no line appears before its `mc:boot` `line` event; `data-progress` only increases, never reaches 1 by a timer, and stays below 1 if a step did not happen before the exit.
+  - Lines and bar are driven by events: no line appears before its `mc:boot` `line` event; `html[data-boot-progress]` only increases, never reaches 1 by a timer, and stays below 1 if a step did not happen before the exit.
   - Timeline and whole lines:
     - The visible measured lines are in increasing order of the time they state, after B-1 and B-2.
     - Every visible line's box is wholly inside the cartouche's line area, at 1280 × 720, 1280 × 800, 1440 × 900, 768, 400 and 360px.
