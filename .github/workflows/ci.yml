@@ -67,10 +67,17 @@ jobs:
         with:
           node-version: 22
       # The image's build context has no .git: the HUD's commit and the barcode data are passed in.
+      # Each value is computed on its own line, so a failing command fails the step (bash -e)
+      # instead of silently passing an empty value; the count of line counts goes to the log.
       - id: build-data
         run: |
-          echo "commit=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
-          echo "activity=$(node --experimental-strip-types scripts/build-activity.ts)" >> "$GITHUB_OUTPUT"
+          commit="$(git rev-parse --short=7 HEAD)"
+          activity="$(node --experimental-strip-types scripts/build-activity.ts)"
+          count=0
+          if [ -n "$activity" ]; then count=$(( $(tr -cd ',' <<< "$activity" | wc -c) + 1 )); fi
+          echo "BUILD_COMMIT=$commit, BUILD_ACTIVITY: $count line counts"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "activity=$activity" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
