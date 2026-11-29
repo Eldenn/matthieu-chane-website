@@ -19,8 +19,11 @@ import {
   endFrame,
   firstPaint,
   lineHistory,
+  orderViolations,
   readBoot,
+  readSegmentsAtEnd,
   recordBoot,
+  recordSegmentsAtEnd,
   waitBootEnd,
   waitBootPlaying,
   type BootRecord,
@@ -213,7 +216,9 @@ test.describe('first visit', () => {
     expect(sources.has('streaks.count'), 'Stries line iff the colophon has the row').toBe(
       streakCommits !== null,
     )
-    if ((responseEnd ?? 0) > 0) expect(sources.has('nav.responseEnd')).toBe(true)
+    // The page arrived long before the exit: its line must have been shown.
+    expect(responseEnd ?? 0, 'a navigation entry with responseEnd').toBeGreaterThan(0)
+    expect(sources.has('nav.responseEnd'), 'the page line').toBe(true)
     annotate('boot lines', Object.fromEntries(sources))
   })
 
@@ -249,16 +254,15 @@ test.describe('first visit', () => {
       expect(event.at).toBeGreaterThanOrEqual(rec.fontsDone[0]! - 5)
     }
     const fontLine = [...lineHistory(rec.frames)].find(([, l]) => l.source.includes('fonts.loaded'))
-    if (fontLine) {
-      const shown = rec.frames.find((f) => f.lines?.some((l) => l.id === fontLine[0]))!
-      expect(shown.at, 'the fonts line appears with the fonts').toBeGreaterThanOrEqual(600)
-    }
-    // The bar mirrors the last step: data-boot-progress on <html> (where the head script writes
-    // it, D6), else data-progress on the bar.
-    const bar = Number(
-      (await page.locator('html').getAttribute('data-boot-progress')) ??
-        (await page.locator('[data-progress]').getAttribute('data-progress')),
-    )
+    // Fonts at ≈ 600 ms, the exit at 800 ms or later: the fonts line must have been shown.
+    expect(fontLine, 'the fonts line was shown before the exit').toBeDefined()
+    const shown = rec.frames.find((f) => f.lines?.some((l) => l.id === fontLine![0]))!
+    expect(shown.at, 'the fonts line appears with the fonts').toBeGreaterThanOrEqual(600)
+    // The bar mirrors the last step on <html>, where the head script writes it (D6); a missing
+    // attribute fails here (Number(null) would be 0, so it is checked first).
+    const attribute = await page.locator('html').getAttribute('data-boot-progress')
+    expect(attribute, 'html[data-boot-progress]').not.toBeNull()
+    const bar = Number(attribute)
     expect(Math.abs(bar - previous)).toBeLessThan(0.001)
     annotate(
       'steps',
@@ -581,7 +585,257 @@ test.describe('first visit', () => {
       expect(await runningAnimations(page, { transitions: false })).toEqual([])
       expect(await page.evaluate(() => localStorage.getItem('mc-motion'))).toBe('paused')
     })
+
+    test('a programmatic focus on the CTA skips (reason focus): visible, focused, not covered (review 2)', async ({
+      page,
+    }) => {
+      // Not a key: a screen reader's virtual cursor, a script or history moves the focus with
+      // no keydown. D1: the cartouche never covers a focused element (WCAG 2.4.11).
+      await recordBoot(page)
+      await page.goto('/')
+      await waitBootPlaying(page)
+      await page.locator('.hero__cta').focus()
+      await expect(page.locator('.hero__cta')).toBeFocused()
+      await expect(page.locator('html')).toHaveAttribute('data-boot', 'skipped')
+      const rec = await readBoot(page)
+      const ends = endEvents(rec)
+      expect(ends).toHaveLength(1)
+      expect(ends[0]!.reason).toBe('focus')
+      expect(
+        rec.inputs.filter((i) => i.at > rec.firstFrame!.at),
+        'no key nor pointer input',
+      ).toEqual([])
+      await page.waitForTimeout(100)
+      expect(await cartoucheShown(page)).toBe(false)
+      const cta = await page.locator('.hero__cta').evaluate((el) => {
+        const s = getComputedStyle(el)
+        const r = el.getBoundingClientRect()
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        return {
+          opacity: Number(s.opacity),
+          transform: s.transform,
+          pointerEvents: s.pointerEvents,
+          focusVisible: el.matches(':focus-visible'),
+          outline: parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== 'none',
+          notCovered: hit !== null && (hit === el || el.contains(hit)),
+        }
+      })
+      expect(cta).toEqual({
+        opacity: 1,
+        transform: expect.stringMatching(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/),
+        pointerEvents: expect.not.stringMatching(/^none$/),
+        focusVisible: true,
+        outline: true,
+        notCovered: true,
+      })
+      await expect(page.locator('.hero__cta')).toBeInViewport()
+    })
+
+    test.describe('touch', () => {
+      test.use({ hasTouch: true })
+
+      test('a touch swipe skips at once (CDP touch events: pointerdown then touchmove)', async ({
+        page,
+      }) => {
+        await recordBoot(page)
+        await page.goto('/')
+        await waitBootPlaying(page)
+        const cdp = await page.context().newCDPSession(page)
+        const point = (y: number) => [{ x: 640, y, id: 1 }]
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(500) })
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(420) })
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(340) })
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await expect(page.locator('html')).toHaveAttribute('data-boot', 'skipped')
+        await page.waitForTimeout(200)
+        const rec = await readBoot(page)
+        const ends = endEvents(rec)
+        expect(ends).toHaveLength(1)
+        // A real touch starts with a pointerdown, which ends B1 first (reason click).
+        expect(ends[0]!.reason).toMatch(/^(click|touch)$/)
+        const input = rec.inputs.find((i) => i.at > rec.firstFrame!.at)!
+        expect(ends[0]!.at - input.at).toBeLessThanOrEqual(SKIP_MS)
+        expect(rec.frames.at(-1)).toMatchObject({ visible: false, l5Final: true })
+      })
+
+      test('a touchmove alone (no pointerdown) skips, reason touch', async ({ page }) => {
+        await recordBoot(page)
+        await page.goto('/')
+        await waitBootPlaying(page)
+        // A scroll gesture that started before the page could see it (or a browser that sends no
+        // pointer event) arrives as a lone touchmove.
+        await page.evaluate(() => {
+          const touch = new Touch({
+            identifier: 1,
+            target: document.body,
+            clientX: 200,
+            clientY: 300,
+          })
+          document.body.dispatchEvent(
+            new TouchEvent('touchmove', {
+              bubbles: true,
+              cancelable: true,
+              touches: [touch],
+              changedTouches: [touch],
+            }),
+          )
+        })
+        await expect(page.locator('html')).toHaveAttribute('data-boot', 'skipped')
+        await page.waitForTimeout(200)
+        const rec = await readBoot(page)
+        const ends = endEvents(rec)
+        expect(ends).toHaveLength(1)
+        expect(ends[0]!.reason).toBe('touch')
+        const move = rec.inputs.find((i) => i.type === 'touchmove')
+        expect(move, 'the touchmove reached the page').toBeDefined()
+        expect(ends[0]!.at - move!.at).toBeLessThanOrEqual(SKIP_MS)
+        expect(rec.frames.at(-1)).toMatchObject({ visible: false, l5Final: true })
+      })
+    })
   })
+
+  // Null => line absent, in the real path (review 3). The rule lives in two places:
+  // bootLines() (src/lib/boot-log.ts, unit-tested in boot-log.spec.ts) decides for the build
+  // values and the prerendered lines; the head script (src/lib/boot.ts) decides alone for the
+  // measured values (no navigation entry, decode() rejected, no brand family loaded, a value
+  // after the exit). These tests make the browser produce a null and check its line never shows
+  // and its segment stays outlined; B-6 after the exit is the slowed-down test above.
+  test.describe('a null value in the browser removes its line (review 3)', () => {
+    test('logo served as 404: decode() rejects, no B-4, the logo segment stays outlined', async ({
+      page,
+    }) => {
+      let served = 0
+      await page.route(/\/brand\/logotype-empile-[^/]*\.svg$/, (route) => {
+        served++
+        return route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' })
+      })
+      await recordBoot(page)
+      await recordSegmentsAtEnd(page)
+      await page.goto('/')
+      await waitBootEnd(page)
+      const rec = await readBoot(page)
+      expect(served, 'the hero logo was requested and refused').toBeGreaterThan(0)
+      expect(rec.logoDecoded, 'our own decode() rejected too').toBeNull()
+      const shown = [...lineHistory(rec.frames).values()].map((l) => l.source)
+      expect(shown.filter((s) => s.includes('logo.decode'))).toEqual([])
+      expect(rec.events.filter((e) => e.phase === 'line' && e.id === 'B-4')).toEqual([])
+      expect(rec.events.filter((e) => e.source === 'logo.decode')).toEqual([])
+      // Positive control: the other measured lines still came.
+      expect(
+        shown.some((s) => s.includes('nav.responseEnd')),
+        'the page line',
+      ).toBe(true)
+      const segments = (await readSegmentsAtEnd(page))!
+      expect(segments, 'segments read at the end event').toBeDefined()
+      expect(segments.find((s) => s.step === 'logo')).toEqual({
+        step: 'logo',
+        filled: false,
+        outlined: true,
+      })
+      expect(segments.find((s) => s.step === 'nav')?.filled, 'positive control: nav filled').toBe(
+        true,
+      )
+      // The cap ends it, since one step never comes.
+      expect(endEvents(rec)[0]?.reason).toBe('cap')
+    })
+
+    test('fonts held past the exit: no B-5, the three font segments stay outlined', async ({
+      page,
+    }) => {
+      test.setTimeout(60_000)
+      let held = 0
+      await page.route(/\.(woff2?|ttf|otf)$/, async (route) => {
+        held++
+        await new Promise((resolve) => setTimeout(resolve, 3_000))
+        await route.continue()
+      })
+      await recordBoot(page)
+      await recordSegmentsAtEnd(page)
+      await page.goto('/')
+      await waitBootEnd(page)
+      // Let the fonts arrive after the exit: their late value must not bring the line back.
+      await expect
+        .poll(() => page.evaluate(() => document.fonts.status), { timeout: 15_000 })
+        .toBe('loaded')
+      await page.waitForTimeout(300)
+      const rec = await readBoot(page)
+      expect(held, 'font files were requested and held').toBeGreaterThan(0)
+      const end = endEvents(rec)[0]!
+      expect(end.reason).toBe('cap')
+      expect(
+        rec.fontsDone.some((at) => at > end.at),
+        'the fonts loaded after the exit',
+      ).toBe(true)
+      const shown = [...lineHistory(rec.frames).values()].map((l) => l.source)
+      expect(shown.filter((s) => s.includes('fonts.loaded'))).toEqual([])
+      expect(rec.events.filter((e) => e.phase === 'line' && e.id === 'B-5')).toEqual([])
+      expect(rec.events.filter((e) => e.source === 'fonts.loaded')).toEqual([])
+      const segments = (await readSegmentsAtEnd(page))!
+      for (const step of ['font-display', 'font-text', 'font-mono']) {
+        expect(segments.find((s) => s.step === step)).toEqual({
+          step,
+          filled: false,
+          outlined: true,
+        })
+      }
+      expect(segments.find((s) => s.step === 'nav')?.filled, 'positive control: nav filled').toBe(
+        true,
+      )
+    })
+  })
+
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 360, height: 740 },
+  ]) {
+    test(`lines by the time they show, build lines on top, whole lines only (${viewport.width}×${viewport.height})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport)
+      // Fonts a little late, so the lines arrive in several batches and the order is exercised.
+      await page.route(/\.woff2$/, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 300))
+        await route.continue()
+      })
+      await recordBoot(page)
+      await page.goto('/')
+      await waitBootEnd(page)
+      const rec = await readBoot(page)
+      const firstValueAt = (id: string) =>
+        rec.events.find((e) => e.phase === 'line' && e.id === id && e.value !== undefined)?.at ??
+        Number.POSITIVE_INFINITY
+      const framesWithLines = rec.frames.filter((f) => f.visible && f.lines && f.lines.length)
+      expect(framesWithLines.length, 'frames that changed the lines').toBeGreaterThan(1)
+      // Positive control: at least three lines on screen together once, measured ones included.
+      expect(
+        framesWithLines.some(
+          (f) => f.lines!.length >= 3 && f.lines!.some((l) => !/^B-[12]$/.test(l.id)),
+        ),
+      ).toBe(true)
+      const violations = framesWithLines.flatMap((f) =>
+        orderViolations(f.lines!, firstValueAt).map((v) => `${Math.round(f.at)} ms: ${v}`),
+      )
+      expect(violations).toEqual([])
+      const cut = framesWithLines.flatMap((f) =>
+        f.lines!.filter((l) => l.cut).map((l) => `${Math.round(f.at)} ms: ${l.id}`),
+      )
+      expect(cut, 'lines cut by the box').toEqual([])
+      // B-1 is always shown, and B-2 whenever it exists (designer decision 2).
+      const hasStreaks = framesWithLines.some((f) => f.lines!.some((l) => l.id === 'B-2'))
+      for (const frame of framesWithLines) {
+        const ids = frame.lines!.map((l) => l.id)
+        expect(ids, `${Math.round(frame.at)} ms`).toContain('B-1')
+        if (hasStreaks) expect(ids, `${Math.round(frame.at)} ms`).toContain('B-2')
+      }
+      annotate(
+        'lines per frame',
+        framesWithLines.map((f) => [
+          Math.round(f.at),
+          [...f.lines!].sort((a, b) => a.top - b.top).map((l) => l.id),
+        ]),
+      )
+    })
+  }
 
   test('the screen reader gets nothing from it: hidden, inert, no live region, same tree (D7)', async ({
     page,
@@ -964,6 +1218,22 @@ test.describe('no boot log', () => {
       await openHome(page, '/#projet')
       expectNeverPlayed(await readBoot(page))
       expect(await storedBoot(page)).toBeNull()
+    })
+
+    test('another route (a 404 without hero): nothing plays, mc-boot is not used up (review 7)', async ({
+      page,
+    }) => {
+      await recordBoot(page)
+      await page.goto('/qa-no-such-page')
+      await page.waitForTimeout(1_800)
+      const rec = await readBoot(page)
+      expect(bootMarks(rec), 'data-boot marks').toEqual([])
+      expect(rec.events, 'mc:boot events').toEqual([])
+      expect(await storedBoot(page)).toBeNull()
+      // And the home page still plays it afterwards: the first visit was not spent.
+      await page.goto('/')
+      await waitBootEnd(page)
+      expect(bootMarks(await readBoot(page)).map((m) => m.value)).toEqual(['playing', 'done'])
     })
   })
 

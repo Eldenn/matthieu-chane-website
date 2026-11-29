@@ -52,6 +52,9 @@ test.describe('first visit', () => {
     await page.goto('/')
     await page.waitForTimeout(1_500) // past the CSS load sequence and the boot log's 1.5 s
     expect(await page.locator('html').getAttribute('data-boot')).toBeNull()
+    // Review 6: the prerendered container is `hidden`, so even without CSS (text browser, reader
+    // view) no line shows without its value; the motion gate's CSS is what shows it.
+    await expect(page.locator('[data-boot-log]')).toHaveAttribute('hidden', '')
     for (const line of await page.locator('[data-boot-line], [data-progress]').all()) {
       await expect(line).toBeHidden()
     }

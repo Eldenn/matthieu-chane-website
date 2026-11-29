@@ -9,6 +9,7 @@ import { expect, test } from '@playwright/test'
 
 import { fr } from '../../src/content/fr'
 import { BOOT_SLOT, bootLines } from '../../src/lib/boot-log'
+import { orderViolations } from './support/boot'
 import { fold } from './support/home'
 
 // --- Contract with src/lib/boot-log.ts ----------------------------------------------------------
@@ -212,4 +213,56 @@ test('a browser value still to come keeps its line with the slot, never a number
 
 test('more fonts than the three brand families is not a true count: the line is left out', () => {
   expect(bySource(lines(facts({ fontsLoaded: 4 })), 'fonts.loaded')).toEqual([])
+})
+
+// The order checker used by boot.spec.ts on real frames: it must catch what it is meant to catch.
+test.describe('orderViolations (test helper)', () => {
+  const line = (id: string, text: string, top: number) => ({
+    id,
+    text,
+    top,
+    source: '',
+    cut: false,
+  })
+  const never = () => Number.POSITIVE_INFINITY
+
+  test('accepts build lines on top then measured lines by their time', () => {
+    const frame = [
+      line('B-4', 'Logo décodé à 140 ms', 60),
+      line('B-1', 'Build 2026-11-29', 0),
+      line('B-3', 'Page reçue à 7 ms', 40),
+      line('B-2', 'Stries : 24 commits', 20),
+      line('B-5', 'Polices : 3/3 chargées', 80),
+    ]
+    expect(orderViolations(frame, (id) => (id === 'B-5' ? 163 : Number.NaN))).toEqual([])
+  })
+
+  test('catches a measured line out of time order, and B-5 placed by its first value', () => {
+    const frame = [
+      line('B-1', 'Build 2026-11-29', 0),
+      line('B-4', 'Logo décodé à 140 ms', 20),
+      line('B-3', 'Page reçue à 7 ms', 40),
+      line('B-5', 'Polices : 3/3 chargées', 60),
+      line('B-6', 'Interface prête à 120 ms', 80),
+    ]
+    expect(orderViolations(frame, (id) => (id === 'B-5' ? 163 : Number.NaN))).toEqual([
+      'B-4 (140) above B-3 (7)',
+      'B-5 (163) above B-6 (120)',
+    ])
+  })
+
+  test('catches a build line below a measured one, and B-2 above B-1', () => {
+    expect(
+      orderViolations(
+        [line('B-3', 'Page reçue à 7 ms', 0), line('B-1', 'Build 2026-11-29', 20)],
+        never,
+      ),
+    ).toHaveLength(1)
+    expect(
+      orderViolations(
+        [line('B-2', 'Stries : 24 commits', 0), line('B-1', 'Build 2026-11-29', 20)],
+        never,
+      ),
+    ).toHaveLength(1)
+  })
 })

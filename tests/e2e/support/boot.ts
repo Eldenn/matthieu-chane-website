@@ -1,7 +1,8 @@
 // Shared helpers for the first-visit boot log B1 (motion.md §3.1, ticket #6). The oracle is the
 // test hook of arbitration D8: data-boot="playing|done|skipped" on <html>, the "mc:boot"
 // CustomEvent on document (phase start|line|progress|end, `at` = performance.now()), one element
-// per line with data-boot-line and data-source, and data-progress on the step bar. A recorder
+// per line with data-boot-line and data-source, and the step state on <html>
+// (data-boot-steps, data-boot-progress). A recorder
 // installed before the first page script logs all of it, frame by frame.
 import { expect, type Page } from '@playwright/test'
 
@@ -54,6 +55,10 @@ export interface BootLine {
   id: string
   source: string
   text: string
+  /** Viewport top of the line, px: the visual order (CSS `order` differs from the DOM order). */
+  top: number
+  /** Only partly inside the box that clips the lines (lines outside it are not listed). */
+  cut: boolean
 }
 
 export interface BootFrame {
@@ -90,7 +95,7 @@ export interface BootRecord {
 
 /**
  * Records the boot log from the first page script on. Also exposes, in the page,
- * `__bootCartouche()` (the cartouche: the nearest ancestor of the step bar holding the lines) and
+ * `__bootCartouche()` (the cartouche: the `[data-boot-log]` container) and
  * `__bootText(el)` (a line's text, with the strings of its ::before and ::after, in case values
  * are drawn by CSS from custom properties on <html>, D6).
  */
@@ -133,13 +138,8 @@ export async function recordBoot(page: Page) {
           .map((n) => (n.nodeType === 1 ? text(n as Element) : (n.textContent ?? '')))
           .join('') +
         pseudo(el, '::after')
-      const cartouche = () => {
-        const log = document.querySelector('[data-boot-log]')
-        if (log) return log
-        let el: Element | null = document.querySelector('[data-progress]')
-        while (el && !el.querySelector('[data-boot-line]')) el = el.parentElement
-        return el ?? document.querySelector('[data-boot-line]')?.parentElement ?? null
-      }
+      /** The cartouche: the prerendered container that carries data-boot-log. */
+      const cartouche = () => document.querySelector('[data-boot-log]')
       const painted = (el: Element | null) => {
         if (!el || !el.isConnected) return false
         const r = el.getBoundingClientRect()
@@ -253,18 +253,42 @@ export async function recordBoot(page: Page) {
           const el = document.querySelector(selector)
           return el !== null && atRest(el)
         })
-        const lines = visible
-          ? [...document.querySelectorAll('[data-boot-line]')]
-              .filter((el) => painted(el))
-              .map((el) => ({
-                id: el.getAttribute('data-boot-line') ?? '',
-                source: el.getAttribute('data-source') ?? '',
-                text: text(el)
-                  .replace(/[\u00a0\u202f]/g, ' ')
-                  .replace(/\s+/g, ' ')
-                  .trim(),
-              }))
-          : []
+        /** The box that clips the lines: the nearest ancestor up to the cartouche that clips. */
+        const clipOf = (el: Element, box: Element) => {
+          for (let p = el.parentElement; p; p = p.parentElement) {
+            const s = getComputedStyle(p)
+            if (s.overflow !== 'visible' || s.overflowY !== 'visible' || p === box) {
+              return p.getBoundingClientRect()
+            }
+          }
+          return box.getBoundingClientRect()
+        }
+        // A line counts as shown when it is painted and inside its clip box at least in part;
+        // `cut` marks one only partly inside (the "whole lines" rule, motion.md §3.1).
+        const lines =
+          visible && box
+            ? [...document.querySelectorAll('[data-boot-line]')]
+                .filter((el) => painted(el))
+                .map((el) => {
+                  const r = el.getBoundingClientRect()
+                  const c = clipOf(el, box)
+                  const inside = r.top >= c.top - 0.5 && r.bottom <= c.bottom + 0.5
+                  const outside = r.bottom <= c.top + 0.5 || r.top >= c.bottom - 0.5
+                  return {
+                    id: el.getAttribute('data-boot-line') ?? '',
+                    source: el.getAttribute('data-source') ?? '',
+                    text: text(el)
+                      .replace(/[\u00a0\u202f]/g, ' ')
+                      .replace(/\s+/g, ' ')
+                      .trim(),
+                    top: Math.round(r.top),
+                    cut: !inside && !outside,
+                    outside,
+                  }
+                })
+                .filter((line) => !line.outside)
+                .map(({ outside: _, ...line }) => line)
+            : []
         const serial = JSON.stringify(lines)
         const frame: Record<string, unknown> = {
           at: performance.now(),
@@ -368,4 +392,72 @@ export function cartoucheBox(page: Page) {
     const r = el.getBoundingClientRect()
     return { x: r.x, y: r.y, width: r.width, height: r.height }
   })
+}
+
+export interface SegmentState {
+  step: string
+  /** Filled: background --signal (motion.md §3.1, "done"). */
+  filled: boolean
+  /** Outlined and empty: a border or outline, no --signal fill ("to do"). */
+  outlined: boolean
+}
+
+/**
+ * Snapshots the step bar's segments (`[data-step]`) at the boot log's `end` event, before the
+ * cartouche leaves: what the visitor saw last. Read back with readSegmentsAtEnd().
+ */
+export async function recordSegmentsAtEnd(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>
+    document.addEventListener(
+      'mc:boot',
+      (event) => {
+        if ((event as CustomEvent).detail?.phase !== 'end') return
+        w.__segments = [...document.querySelectorAll('[data-step]')].map((el) => {
+          const s = getComputedStyle(el)
+          const signal = 'rgb(247, 230, 0)'
+          const filled = s.backgroundColor === signal
+          const edge =
+            (parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none') ||
+            (parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== 'none')
+          return { step: el.getAttribute('data-step') ?? '', filled, outlined: edge && !filled }
+        })
+      },
+      true,
+    )
+  })
+}
+
+export function readSegmentsAtEnd(page: Page): Promise<SegmentState[] | undefined> {
+  return page.evaluate(() => (window as unknown as { __segments?: SegmentState[] }).__segments)
+}
+
+/**
+ * The visual order rule of the lines (motion.md §3.1, designer decision 1): B-1 then B-2 on top,
+ * then the measured lines by the time they show, the oldest on top; B-5 (no time) ranks at its
+ * first value. `firstValueAt` gives that instant for a line without a time in its text.
+ * Returns the violations found on one frame (empty when the order holds).
+ */
+export function orderViolations(lines: BootLine[], firstValueAt: (id: string) => number): string[] {
+  const visual = [...lines].sort((a, b) => a.top - b.top)
+  const ids = visual.map((l) => l.id)
+  const out: string[] = []
+  const head = ids.filter((id) => id === 'B-1' || id === 'B-2')
+  if (ids.slice(0, head.length).join(' ') !== head.join(' ') || head[0] === 'B-2') {
+    out.push(`build lines not on top: ${ids.join(' ')}`)
+  }
+  const measured = visual.filter((l) => l.id !== 'B-1' && l.id !== 'B-2')
+  const key = (l: BootLine) => {
+    const time = l.text.match(/(\d+)\s*ms\b/)
+    return time ? Number(time[1]) : firstValueAt(l.id)
+  }
+  for (let i = 1; i < measured.length; i++) {
+    // 2 ms: a time is rounded to the ms, the recorder's instant of B-5 is not.
+    if (key(measured[i - 1]!) > key(measured[i]!) + 2) {
+      out.push(
+        `${measured[i - 1]!.id} (${key(measured[i - 1]!)}) above ${measured[i]!.id} (${key(measured[i]!)})`,
+      )
+    }
+  }
+  return out
 }
