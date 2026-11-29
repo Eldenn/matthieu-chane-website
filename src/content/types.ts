@@ -25,13 +25,6 @@ export interface CareerEntry {
   responsibilities?: string[]
 }
 
-export interface Pillar {
-  label: string
-  title: Phrase
-  text: string[]
-  proof: { kind: 'link'; label: string; href: string } | { kind: 'hud'; label: string }
-}
-
 export interface SocialLink {
   name: string
   address: string
@@ -95,13 +88,6 @@ export interface SiteContent {
     entries: CareerEntry[]
     way: { title: string; items: string[] }
     facts: { term: string; values: string[]; mono?: boolean }[]
-  }
-  pillars: {
-    eyebrow: string
-    title: string
-    lead: string
-    openSource: string
-    items: Pillar[]
   }
   project: {
     eyebrow: string

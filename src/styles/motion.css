@@ -161,7 +161,6 @@
     .section-title {
       view-timeline: --title block;
     }
-    .card,
     .panel {
       view-timeline: --card block;
     }
@@ -222,26 +221,18 @@
         animation-range: entry 100% cover 50%;
       }
 
-      /* S4 Corner cut: cards lift, then their corner is cut (clip-path on three cards and one
-         panel, scroll-linked). The stagger follows the reading order; every card is finished once
-         it is wholly on screen. */
-      & :is(.card, .panel) {
-        --cut-range: entry 0% entry 100%;
+      /* S4 Corner cut: the panel lifts, then its corner is cut (clip-path on one panel,
+         scroll-linked). It is finished once it is wholly on screen. */
+      & .panel {
         animation: lift linear both;
         animation-timeline: --card;
-        animation-range: var(--cut-range);
+        animation-range: entry 0% entry 100%;
       }
-      & .card:nth-child(2) {
-        --cut-range: entry 15% entry 100%;
-      }
-      & .card:nth-child(3) {
-        --cut-range: entry 30% entry 100%;
-      }
-      & :is(.card, .panel)::before,
-      & :is(.card, .panel)::after {
+      & .panel::before,
+      & .panel::after {
         animation: corner-cut linear both;
         animation-timeline: --card;
-        animation-range: var(--cut-range);
+        animation-range: entry 0% entry 100%;
       }
 
       /* S5 Diagram draw (stroke-dashoffset on one small SVG), labels after their line */

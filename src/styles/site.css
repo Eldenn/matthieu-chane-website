@@ -152,12 +152,6 @@ html[data-motion='paused'] .motion-toggle__box {
   .nav-link {
     min-height: 44px;
   }
-  a.card__proof {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin-block: -10px;
-  }
   .site-nav__home {
     display: grid;
     place-items: center;
@@ -214,7 +208,7 @@ html[data-motion='paused'] .motion-toggle__box {
 }
 .streaks--night {
   --streak-ink: var(--signal);
-  --streak-bg: var(--nuit);
+  --streak-bg: var(--petrole);
   --streak-fade-at: 55%;
   width: min(24%, 280px);
 }
@@ -431,9 +425,6 @@ html[data-motion='paused'] .motion-toggle__box {
 .section--nuit {
   background: var(--nuit);
 }
-#piliers {
-  border-block: 1px solid var(--petrole-trait);
-}
 .section-head {
   display: flex;
   flex-direction: column;
@@ -566,70 +557,28 @@ html[data-motion='paused'] .motion-toggle__box {
   margin-block-end: 4px;
 }
 
-/* Cards and the project panel (spec §4.5): two clipped layers, the 1px border follows the cut. */
-.card,
+/* The project panel (spec §4.5): two clipped layers, the 1px border follows the cut. */
 .panel {
   position: relative;
   isolation: isolate;
   min-width: 0;
   padding: 24px;
 }
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.card::before,
-.card::after,
 .panel::before,
 .panel::after {
   content: '';
   position: absolute;
   clip-path: var(--cut);
 }
-.card::after,
 .panel::after {
   inset: 0;
   z-index: -2;
   background: var(--petrole-trait);
 }
-.card::before,
 .panel::before {
   inset: 1px;
   z-index: -1;
   background: var(--petrole-clair);
-}
-.card__label {
-  font: 400 var(--type-hud) / 1.4 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--signal);
-}
-.card__text {
-  font-size: var(--type-small);
-  color: var(--platine);
-}
-.card__proof {
-  align-self: flex-start;
-  margin-block-start: 4px;
-}
-a.card__proof {
-  font-size: var(--type-small);
-}
-
-/* Pillars (spec §2.6): descending widths, the weight on the left */
-.pillars {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
-  align-items: start;
-  padding: 0;
-  list-style: none;
-}
-@media (width >= 960px) {
-  .pillars {
-    grid-template-columns: 5fr 4fr 3fr;
-  }
 }
 
 /* Featured project (spec §2.7) */

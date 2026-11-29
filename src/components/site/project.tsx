@@ -6,7 +6,7 @@ import { useContent } from '@/lib/i18n'
 export function Project() {
   const { project } = useContent()
   return (
-    <section id="projet" aria-labelledby="projet-title" className="section section--petrole">
+    <section id="projet" aria-labelledby="projet-title" className="section section--nuit">
       <div className="container">
         <SectionHead id="projet-title" eyebrow={project.eyebrow} title={project.title} />
         <div className="project">

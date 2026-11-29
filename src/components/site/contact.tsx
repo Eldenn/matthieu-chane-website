@@ -15,7 +15,11 @@ function ArrowIcon() {
 export function Contact() {
   const { contact } = useContent()
   return (
-    <section id="contact" aria-labelledby="contact-title" className="section section--nuit contact">
+    <section
+      id="contact"
+      aria-labelledby="contact-title"
+      className="section section--petrole contact"
+    >
       <div className="contact__inner container">
         <h2 id="contact-title" className="section-title">
           {contact.title}

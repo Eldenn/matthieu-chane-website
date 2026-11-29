@@ -27,7 +27,6 @@ export const fr = frenchSpacing<SiteContent>({
     homeLabel: 'Matthieu Chane, haut de page',
     links: [
       { label: 'Parcours', href: '#parcours' },
-      { label: 'Piliers', href: '#piliers' },
       { label: 'Projet', href: '#projet' },
       { label: 'Contact', href: '#contact' },
     ],
@@ -127,36 +126,6 @@ export const fr = frenchSpacing<SiteContent>({
         values: [
           'React / React Native / TypeScript / JavaScript / Node.js / PHP / Symfony / MySQL / Redis / Java Android / Datadog / Git',
         ],
-      },
-    ],
-  },
-  pillars: {
-    eyebrow: '02 // TROIS PILIERS',
-    title: 'Le croisement',
-    lead: 'Du code solide, des agents IA utiles, et une signature visuelle.',
-    openSource:
-      "L'open source est la preuve transversale : c'est là que les trois piliers se voient en public.",
-    items: [
-      {
-        label: 'PILIER 01',
-        title: { text: 'Engineering', lang: 'en' },
-        text: ['Je construis des logiciels fiables et je sais mener une équipe technique.'],
-        proof: { kind: 'link', label: 'Voir le parcours', href: '#parcours' },
-      },
-      {
-        label: 'PILIER 02',
-        title: { text: 'IA agentique' },
-        text: ['Je conçois des agents et des workflows IA utiles, pas des démos.'],
-        proof: { kind: 'link', label: 'Voir Coreloom UML', href: '#projet' },
-      },
-      {
-        label: 'PILIER 03',
-        title: { text: 'Direction artistique' },
-        text: [
-          'Ce que je livre a une signature visuelle reconnaissable.',
-          "Ce n'est pas un métier séparé : c'est ma manière de faire le reste.",
-        ],
-        proof: { kind: 'hud', label: 'PREUVE // CE SITE' },
       },
     ],
   },
