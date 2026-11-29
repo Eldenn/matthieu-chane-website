@@ -13,7 +13,6 @@ import {
   BOOT_SOURCES,
   CARTOUCHE_MAX,
   FIRST_VISIT,
-  L5_SELECTORS,
   cartoucheBox,
   cartoucheShown,
   endFrame,
@@ -425,34 +424,63 @@ test.describe('first visit', () => {
     await page.goto('/')
     await waitBootEnd(page)
     await page.waitForTimeout(300)
+    // CTO arbitration (step 4): the lines scroll in flow, as a log does (no transform, so no
+    // layout read per frame): a shift whose sources are all inside the cartouche is accepted and
+    // bounded (sum ≤ 0.005); none may come from outside it (header, main, logo, L1 to L5).
     const shifts = await page.evaluate(
-      (l5) =>
-        new Promise<{ value: number; nodes: string[] }[]>((resolve) => {
-          const out: { value: number; nodes: string[] }[] = []
-          const cartouche = (
-            window as unknown as { __bootCartouche: () => Element | null }
-          ).__bootCartouche()
-          new PerformanceObserver((list) => {
-            for (const entry of list.getEntries()) {
-              const shift = entry as PerformanceEntry & {
-                value: number
-                sources: { node?: Node | null }[]
-              }
-              const nodes = shift.sources
-                .map((s) => s.node)
-                .filter((n): n is Element => n instanceof Element)
-                .filter(
-                  (n) => (cartouche?.contains(n) ?? false) || l5.some((sel) => n.closest(sel)),
+      () =>
+        new Promise<{ value: number; inside: string[]; outside: string[]; unknown: number }[]>(
+          (resolve) => {
+            const out: { value: number; inside: string[]; outside: string[]; unknown: number }[] =
+              []
+            const cartouche = (
+              window as unknown as { __bootCartouche: () => Element | null }
+            ).__bootCartouche()
+            const name = (n: Element) =>
+              `${n.tagName.toLowerCase()}.${n.getAttribute('class') ?? ''}`
+            new PerformanceObserver((list) => {
+              for (const entry of list.getEntries()) {
+                const shift = entry as PerformanceEntry & {
+                  value: number
+                  sources: { node?: Node | null }[]
+                }
+                const nodes = shift.sources.map((s) =>
+                  s.node instanceof Element ? s.node : (s.node?.parentElement ?? null),
                 )
-                .map((n) => `${n.tagName.toLowerCase()}.${n.getAttribute('class') ?? ''}`)
-              if (nodes.length) out.push({ value: shift.value, nodes })
-            }
-          }).observe({ type: 'layout-shift', buffered: true })
-          setTimeout(() => resolve(out), 200)
-        }),
-      L5_SELECTORS,
+                out.push({
+                  value: shift.value,
+                  inside: nodes
+                    .filter((n): n is Element => n !== null && (cartouche?.contains(n) ?? false))
+                    .map(name),
+                  outside: nodes
+                    .filter((n): n is Element => n !== null && !(cartouche?.contains(n) ?? false))
+                    .map(name),
+                  unknown: nodes.filter((n) => n === null).length,
+                })
+              }
+            }).observe({ type: 'layout-shift', buffered: true })
+            setTimeout(() => resolve(out), 200)
+          },
+        ),
     )
-    expect(shifts.filter((s) => s.value >= 0.001)).toEqual([])
+    annotate('layout shifts', shifts)
+    // Outside the cartouche, only the header's own font swap is allowed: the nav links narrow
+    // when Chakra Petch arrives (0.00008 on a returning visit too, measured), under the header
+    // rule of layout-stability.spec.ts (< 0.001); the browser may merge it with a line's move in
+    // one entry. Nothing from main (logo, L1 to L5, the rest) and no unattributed source.
+    const fromOutside = shifts.filter(
+      (s) =>
+        s.unknown > 0 ||
+        s.outside.some((n) => !n.startsWith('ul.site-nav__links')) ||
+        (s.outside.length > 0 && s.value >= 0.001),
+    )
+    expect(fromOutside).toEqual([])
+    // Every other entry (all its sources in the cartouche, or merged with the font swap) counts.
+    const inCartouche = shifts
+      .filter((s) => s.inside.length > 0)
+      .reduce((sum, s) => sum + s.value, 0)
+    annotate('cartouche CLS', inCartouche)
+    expect(inCartouche, JSON.stringify(shifts)).toBeLessThanOrEqual(0.005)
     expect(errors).toEqual([])
   })
 

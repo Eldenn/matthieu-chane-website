@@ -253,15 +253,27 @@ export async function recordBoot(page: Page) {
           const el = document.querySelector(selector)
           return el !== null && atRest(el)
         })
-        /** The box that clips the lines: the nearest ancestor up to the cartouche that clips. */
+        /**
+         * The visible box of the lines: the cartouche's box intersected, on both axes, with every
+         * ancestor between the line and the cartouche that clips (overflow not visible). A line
+         * wrapped out to the right (column-reverse wrap) is outside it, not shown.
+         */
         const clipOf = (el: Element, box: Element) => {
-          for (let p = el.parentElement; p; p = p.parentElement) {
+          const b = box.getBoundingClientRect()
+          let left = b.left
+          let top = b.top
+          let right = b.right
+          let bottom = b.bottom
+          for (let p = el.parentElement; p && p !== box; p = p.parentElement) {
             const s = getComputedStyle(p)
-            if (s.overflow !== 'visible' || s.overflowY !== 'visible' || p === box) {
-              return p.getBoundingClientRect()
-            }
+            if (s.overflowX === 'visible' && s.overflowY === 'visible') continue
+            const r = p.getBoundingClientRect()
+            left = Math.max(left, r.left)
+            top = Math.max(top, r.top)
+            right = Math.min(right, r.right)
+            bottom = Math.min(bottom, r.bottom)
           }
-          return box.getBoundingClientRect()
+          return { left, top, right, bottom }
         }
         // A line counts as shown when it is painted and inside its clip box at least in part;
         // `cut` marks one only partly inside (the "whole lines" rule, motion.md §3.1).
@@ -272,8 +284,17 @@ export async function recordBoot(page: Page) {
                 .map((el) => {
                   const r = el.getBoundingClientRect()
                   const c = clipOf(el, box)
-                  const inside = r.top >= c.top - 0.5 && r.bottom <= c.bottom + 0.5
-                  const outside = r.bottom <= c.top + 0.5 || r.top >= c.bottom - 0.5
+                  const tol = 0.5
+                  const inside =
+                    r.top >= c.top - tol &&
+                    r.bottom <= c.bottom + tol &&
+                    r.left >= c.left - tol &&
+                    r.right <= c.right + tol
+                  const outside =
+                    r.bottom <= c.top + tol ||
+                    r.top >= c.bottom - tol ||
+                    r.right <= c.left + tol ||
+                    r.left >= c.right - tol
                   return {
                     id: el.getAttribute('data-boot-line') ?? '',
                     source: el.getAttribute('data-source') ?? '',
