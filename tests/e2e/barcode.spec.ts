@@ -95,8 +95,11 @@ test.describe('generator (pure, no page)', () => {
           ),
         ).toBe(true)
       }
-      // No date or anything else than the line counts goes in: the strings hold only px stops.
-      expect(`${pattern.bars}${pattern.magenta}${pattern.cyan}`).not.toMatch(/\d{4}-\d{2}/)
+      // Nothing else than px stops goes in (no date, no author): each image is a list of stops.
+      const stop = String.raw`(?:var\(--[a-z-]+\)|transparent) \d+px \d+px`
+      for (const gradient of [pattern.bars, pattern.magenta, pattern.cyan]) {
+        expect(gradient).toMatch(new RegExp(`^linear-gradient\\(90deg, ${stop}(?:, ${stop})*\\)$`))
+      }
     }
   })
 
@@ -148,9 +151,10 @@ test.describe('generator (pure, no page)', () => {
     expect(readGitActivity(full)).toEqual([2])
   })
 
-  test('on real clones of this repository: shallow gives null, full history gives HEAD’s counts', () => {
+  test('on this repository: a shallow clone gives null, the full history one count per commit', () => {
     const repo = process.cwd()
     const sourceIsShallow = git(repo)(['rev-parse', '--is-shallow-repository']).trim() === 'true'
+    // os.tmpdir() honours TMPDIR (team convention: the scratch directory).
     const dir = mkdtempSync(join(tmpdir(), 'qa-barcode-'))
     try {
       execFileSync('git', [
@@ -166,10 +170,11 @@ test.describe('generator (pure, no page)', () => {
         // CI without fetch-depth: 0: the build must draw the recipe, which the page test checks.
         expect(readGitActivity(git(repo))).toBeNull()
       } else {
-        execFileSync('git', ['clone', '--quiet', '--no-local', repo, join(dir, 'full')])
-        const counts = readGitActivity(git(join(dir, 'full')))
-        expect(counts).toEqual(readGitActivity(git(repo)))
-        expect(counts!.length).toBeGreaterThan(0)
+        // An independent count of the same history: the newest non-merge commits, 24 at most.
+        const commits = Number(git(repo)(['rev-list', '--no-merges', '--count', 'HEAD']).trim())
+        const counts = readGitActivity(git(repo))!
+        expect(counts).toHaveLength(Math.min(MAX_COMMITS, commits))
+        expect(counts.every((n) => Number.isInteger(n) && n >= 0)).toBe(true)
       }
     } finally {
       rmSync(dir, { recursive: true, force: true })

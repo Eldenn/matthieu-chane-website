@@ -84,6 +84,53 @@ test('each career entry shows one line: its outcome, otherwise its details, othe
   await expect(page.locator('.log__duties')).toHaveCount(0)
 })
 
+test('an outcome line, once provided, has the style of spec §2.5', async ({ page }) => {
+  // No outcome is provided yet (copy.md P-n-OUTCOME), so the rendered page has none: inject one
+  // in the first entry, where the component would put it, and read the site's own CSS on it.
+  await openHome(page)
+  const style = await page
+    .locator('.log > li')
+    .first()
+    .evaluate((li) => {
+      const p = document.createElement('p')
+      p.className = 'log__outcome'
+      p.textContent = 'x'.repeat(200)
+      const org = li.querySelector('.log__org')!
+      org.after(p)
+      const s = getComputedStyle(p)
+      const ch = (() => {
+        const probe = document.createElement('span')
+        probe.textContent = '0'
+        probe.style.position = 'absolute'
+        p.append(probe)
+        const width = probe.getBoundingClientRect().width
+        probe.remove()
+        return width
+      })()
+      const result = {
+        family: s.fontFamily
+          .split(',')[0]!
+          .trim()
+          .replace(/^["']|["']$/g, ''),
+        weight: s.fontWeight,
+        size: s.fontSize,
+        color: s.color,
+        maxWidthCh: Math.round(parseFloat(s.maxWidth) / ch),
+        label: getComputedStyle(p, '::before').content,
+      }
+      p.remove()
+      return result
+    })
+  expect(style).toEqual({
+    family: 'Chakra Petch',
+    weight: '600',
+    size: '17px',
+    color: 'rgb(233, 238, 240)', // --os
+    maxWidthCh: 62,
+    label: 'none', // no "Résultat :" before it
+  })
+})
+
 test('no placeholder, no empty element, no dangling line anywhere in the page', async ({
   page,
 }) => {

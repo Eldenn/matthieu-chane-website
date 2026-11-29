@@ -3,7 +3,15 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-import { TOUR, button, decide, demo, openDemo, type DemoState } from './support/demo'
+import {
+  TOUR,
+  button,
+  decide,
+  demo,
+  demoAnimations,
+  openDemo,
+  type DemoState,
+} from './support/demo'
 import {
   BRAND_COLOURS,
   DECORATIVE_SELECTORS,
@@ -34,7 +42,7 @@ async function inEveryDemoState(page: Page, check: (state: DemoState) => Promise
     await expect(demo(page)).toHaveAttribute('data-state', step.to)
     if (seen.has(step.to)) continue
     seen.add(step.to)
-    await page.waitForTimeout(250) // past the 200 ms decision feedback
+    await expect.poll(() => demoAnimations(page)).toEqual([]) // past the decision feedback
     await check(step.to)
   }
   expect([...seen].sort()).toEqual(['accepted', 'pending', 'rejected', 'undone'])

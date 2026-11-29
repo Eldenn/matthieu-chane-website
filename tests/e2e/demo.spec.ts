@@ -151,9 +151,49 @@ test('a held key takes one decision, and a hidden button decides nothing', async
   }
 })
 
+test('a held Tab walks through the demo and out of it, both ways; a held Enter decides once', async ({
+  page,
+}) => {
+  await openDemo(page)
+  const where = () =>
+    page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null
+      if (el?.closest('.demo')) return el.dataset.decision ?? 'demo'
+      return el?.closest('#contact') ? 'contact' : (el?.getAttribute('href') ?? 'other')
+    })
+  // Tab held from "Voir le dépôt": repeated keydowns (repeat: true) must keep moving the focus
+  // (WCAG 2.1.2, no keyboard trap): Accepter, Refuser, then the first contact link.
+  await page.locator('a[href*="coreloom-uml"]').focus()
+  const forward: string[] = []
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.down('Tab')
+    forward.push(await where())
+  }
+  await page.keyboard.up('Tab')
+  expect(forward).toEqual(['accept', 'reject', 'contact'])
+  // Shift+Tab held back from the contact link: Refuser, Accepter, then "Voir le dépôt".
+  await page.keyboard.down('Shift')
+  const backward: string[] = []
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.down('Tab')
+    backward.push(await where())
+  }
+  await page.keyboard.up('Tab')
+  await page.keyboard.up('Shift')
+  expect(backward).toEqual(['reject', 'accept', 'https://github.com/Eldenn/coreloom-uml'])
+  // Enter held on Accepter: one decision, not a walk through every state.
+  await button(page, 'accept').focus()
+  for (let i = 0; i < 6; i++) await page.keyboard.down('Enter')
+  await page.keyboard.up('Enter')
+  await expect(demo(page)).toHaveAttribute('data-state', 'accepted')
+  expect((await readDemo(page)).focused).toBe('undo')
+})
+
 test('focus never falls on body during a decision', async ({ page }) => {
   await openDemo(page)
-  // Every focus change in the document, recorded synchronously.
+  // Focus changes that fire events (focusin, and the state right after each focusout). Chrome's
+  // focus fixup on a hidden element may fire none, so the per-step check of activeElement in
+  // "every transition with …" remains the primary oracle.
   await page.evaluate(() => {
     const log: string[] = []
     ;(window as unknown as { __focus: string[] }).__focus = log
@@ -334,19 +374,25 @@ test.describe('reduced motion', () => {
 })
 
 /**
- * Screenshot of the viewport, motion paused, after the 200 ms feedback, at the same scroll
- * position as the first one: moving focus to a new button may scroll the page a few pixels
- * (scrollIntoView on focus), which is not the state change being measured.
+ * Screenshot of the viewport, motion paused, once the decision feedback is over, at the same
+ * scroll position as the first one: moving focus to a new button may scroll the page a few
+ * pixels (scrollIntoView on focus), which is not the state change being measured. Positive
+ * control: the whole demo is inside the viewport on every screenshot.
  */
 async function still(page: Page, scrollY: number) {
-  await page.waitForTimeout(350)
+  await expect.poll(() => demoAnimations(page)).toEqual([])
   await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), scrollY)
+  const inside = await demo(page).evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth
+  })
+  expect(inside, 'the whole demo is in the screenshot').toBe(true)
   return page.screenshot({ animations: 'disabled', caret: 'hide' })
 }
 
 for (const width of [1280, 400]) {
   test(`no state change lights up more than the flash area, at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 1000 })
+    await page.setViewportSize({ width, height: 1100 })
     await openDemo(page)
     await pauseMotion(page)
     await demo(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
@@ -356,12 +402,17 @@ for (const width of [1280, 400]) {
     const areas: Record<string, number> = {}
     for (const step of TOUR) {
       await decide(page, step.decision, 'Enter')
+      await expect(demo(page)).toHaveAttribute('data-state', step.to)
       const next = await still(page, scrollY)
       areas[`${step.from} → ${step.to}`] = flashingPixels(previous, next)
       previous = next
     }
     test.info().annotations.push({ type: 'flash area (px²)', description: JSON.stringify(areas) })
     for (const [change, area] of Object.entries(areas)) {
+      // Positive control: every change repaints at least the status sentence (about 5,000 px²
+      // measured), so two identical screenshots (change not rendered, demo off screen) or a
+      // focus ring alone cannot pass.
+      expect(area, `${change}: ${area} px² changed`).toBeGreaterThan(1_000)
       expect(area, `${change}: ${area} px²`).toBeLessThan(FLASH_AREA_PX)
     }
   })
