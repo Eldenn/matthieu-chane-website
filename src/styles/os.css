@@ -9,9 +9,12 @@
   overflow: clip;
   background: var(--nuit);
 }
+/* Its own stacking context, so no window ever passes over the taskbar. */
 .os-desk {
   position: relative;
   min-height: 0;
+  overflow: clip;
+  isolation: isolate;
 }
 .os-pictogram {
   fill: none;
@@ -78,6 +81,47 @@
   flex-direction: column;
   box-sizing: border-box;
   background: var(--petrole);
+}
+.os-window[hidden] {
+  display: none;
+}
+/* A floating window: the panel, and under it the same box 6px down and right in --cyan, the
+   logotype's hard shadow as two flat layers (home spec §2.4.1). Its place is set inline. */
+.os[data-os-ready] .os-window[data-maximized='false'] {
+  inset: auto;
+  padding: 0 6px 6px 0;
+  background:
+    linear-gradient(var(--petrole), var(--petrole)) 0 0 / calc(100% - 6px) calc(100% - 6px)
+      no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) 6px 6px / calc(100% - 6px) calc(100% - 6px) no-repeat;
+}
+/* The active window keeps the filled tab; the others are outlined (shape, not only colour). */
+.os-window[data-active='false'] .os-window__title {
+  color: var(--os);
+  background: none;
+  clip-path: none;
+  outline: 1px solid var(--acier);
+  outline-offset: -1px;
+}
+.os[data-os-ready] .os-window__bar {
+  touch-action: none;
+  user-select: none;
+}
+.os-window__bar:focus-visible {
+  outline-offset: -2px;
+}
+.os-window__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 20px;
+  height: 20px;
+  cursor: nwse-resize;
+  touch-action: none;
+  /* A corner mark over the cyan layer: two 1.5px strokes. */
+  background:
+    linear-gradient(var(--nuit), var(--nuit)) right 2px bottom 2px / 10px 1.5px no-repeat,
+    linear-gradient(var(--nuit), var(--nuit)) right 2px bottom 2px / 1.5px 10px no-repeat;
 }
 .os-window__bar {
   display: flex;

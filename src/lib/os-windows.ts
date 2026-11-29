@@ -53,6 +53,8 @@ export const KEEP_VISIBLE = 48
 
 const DEFAULT_SIZE: Size = { w: 560, h: 420 }
 const MARGIN = 24
+/** Where the cascade starts: clear of the icon column on the left of the desk. */
+const ORIGIN = { x: 136, y: 24 }
 const CASCADE_STEP = 32
 const CASCADE_LENGTH = 6
 
@@ -102,11 +104,11 @@ export function desktopReducer(state: DesktopState, action: DesktopAction): Desk
   }
   const win = state.windows.find((w) => w.id === action.id)
   if (action.type === 'open' && !win) {
-    const offset = MARGIN + CASCADE_STEP * (state.opened % CASCADE_LENGTH)
+    const offset = CASCADE_STEP * (state.opened % CASCADE_LENGTH)
     const rect = clamp(
       {
-        x: offset,
-        y: offset,
+        x: ORIGIN.x + offset,
+        y: ORIGIN.y + offset,
         w: Math.min(DEFAULT_SIZE.w, state.desk.w - 2 * MARGIN),
         h: Math.min(DEFAULT_SIZE.h, state.desk.h - 2 * MARGIN),
       },

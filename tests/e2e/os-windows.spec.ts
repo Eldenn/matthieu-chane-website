@@ -16,8 +16,8 @@ const win = (s: DesktopState, id: string) => s.windows.find((w) => w.id === id)!
 
 test('open: default size, cascade, active on top', () => {
   const s = run(open('cv'), open('stack'))
-  expect(win(s, 'cv').rect).toEqual({ x: 24, y: 24, w: 560, h: 420 })
-  expect(win(s, 'stack').rect).toEqual({ x: 56, y: 56, w: 560, h: 420 })
+  expect(win(s, 'cv').rect).toEqual({ x: 136, y: 24, w: 560, h: 420 })
+  expect(win(s, 'stack').rect).toEqual({ x: 168, y: 56, w: 560, h: 420 })
   expect(activeId(s)).toBe('stack')
 })
 
@@ -30,8 +30,8 @@ test('open twice: one window, brought to the front and restored', () => {
 
 test('the cascade starts again after six windows', () => {
   const s = run(...['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(open))
-  expect(win(s, 'f').rect.x).toBe(184)
-  expect(win(s, 'g').rect.x).toBe(24)
+  expect(win(s, 'f').rect.x).toBe(296)
+  expect(win(s, 'g').rect.x).toBe(136)
 })
 
 test('focus, close, minimise hand the active window to the next in the stack', () => {
@@ -56,7 +56,7 @@ test('maximise keeps the floating place and gives it back', () => {
   const back = desktopReducer(max, { type: 'toggleMaximize', id: 'cv' })
   expect(win(back, 'cv')).toMatchObject({
     maximized: false,
-    rect: { x: 24, y: 24, w: 560, h: 420 },
+    rect: { x: 136, y: 24, w: 560, h: 420 },
   })
 })
 

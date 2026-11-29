@@ -1,49 +1,198 @@
-import type * as React from 'react'
+import * as React from 'react'
 
 import { OsIcon } from '@/components/os/icons'
 import { useContent } from '@/lib/i18n'
+import type { DesktopAction, Rect, WindowState } from '@/lib/os-windows'
+
+/** One press of an arrow key on the title bar moves or resizes the window by this much. */
+const KEY_STEP = 16
+
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+}
+
+/** "01 CV": the rank on two digits, then the title, as the boot's windows are named. */
+export function windowTitle(rank: number, title: string): string {
+  return `${String(rank).padStart(2, '0')} ${title}`
+}
 
 /**
- * One window of the desktop. Before any script it is a plain section that CSS shows when it is the
- * `:target` (docs/design/os/design.md §6.5), and its close control is a link back to the desktop.
+ * A pointer gesture on the element it is spread on: `onDrag` gets the distance from where the
+ * gesture started. It ends on release, and also when the pointer is cancelled or its capture is
+ * lost, so a gesture never stays stuck.
+ */
+function usePointerDrag(
+  enabled: boolean,
+  onStart: () => void,
+  onDrag: (dx: number, dy: number) => void,
+) {
+  const start = React.useRef<{ id: number; x: number; y: number } | null>(null)
+  const end = (event: React.PointerEvent<HTMLElement>) => {
+    const gesture = start.current
+    if (!gesture) return
+    start.current = null
+    if (event.currentTarget.hasPointerCapture(gesture.id)) {
+      event.currentTarget.releasePointerCapture(gesture.id)
+    }
+  }
+  return {
+    onPointerDown(event: React.PointerEvent<HTMLElement>) {
+      if (!enabled || event.button !== 0) return
+      if ((event.target as Element).closest('button, a')) return
+      start.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+      event.currentTarget.setPointerCapture(event.pointerId)
+      onStart()
+    },
+    onPointerMove(event: React.PointerEvent<HTMLElement>) {
+      const gesture = start.current
+      if (gesture) onDrag(event.clientX - gesture.x, event.clientY - gesture.y)
+    },
+    onPointerUp: end,
+    onPointerCancel: end,
+    onLostPointerCapture: end,
+  }
+}
+
+/**
+ * One window of the desktop. Before the desktop is ready it is a plain section that CSS shows
+ * when it is the `:target`, with a close link back to the desktop (docs/design/os/design.md §6.5).
+ * Ready, it renders its state from the reducer and sends it every gesture (§6.4).
  */
 export function OsWindow({
   id,
   rank,
   title,
+  ready,
+  win,
+  active,
+  dispatch,
+  onClose,
   children,
 }: {
   id: string
   /** Place among the apps, from 1: the "0n" of the title. */
   rank: number
   title: string
+  ready: boolean
+  /** Undefined while the window is closed. */
+  win: WindowState | undefined
+  active: boolean
+  dispatch: React.Dispatch<DesktopAction>
+  onClose: () => void
   children: React.ReactNode
 }) {
   const { os } = useContent()
   const titleId = `os-title-${id}`
+  const floating = Boolean(win && !win.maximized)
+  // The rect the current gesture started from.
+  const from = React.useRef<Rect | null>(null)
+  const grab = () => {
+    from.current = win?.rect ?? null
+  }
+  const move = usePointerDrag(floating, grab, (dx, dy) => {
+    if (from.current) dispatch({ type: 'move', id, x: from.current.x + dx, y: from.current.y + dy })
+  })
+  const resize = usePointerDrag(floating, grab, (dx, dy) => {
+    if (from.current) {
+      dispatch({ type: 'resize', id, w: from.current.w + dx, h: from.current.h + dy })
+    }
+  })
+
+  function onBarKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    const arrow = ARROWS[event.key]
+    if (!arrow || !win || !floating || event.target !== event.currentTarget) return
+    event.preventDefault()
+    const [dx, dy] = [arrow[0] * KEY_STEP, arrow[1] * KEY_STEP]
+    dispatch(
+      event.shiftKey
+        ? { type: 'resize', id, w: win.rect.w + dx, h: win.rect.h + dy }
+        : { type: 'move', id, x: win.rect.x + dx, y: win.rect.y + dy },
+    )
+  }
+
+  const shown = win && !win.minimized
+  const focus = () => dispatch({ type: 'focus', id })
   return (
-    <section className="os-window" id={id} data-app={id} aria-labelledby={titleId}>
-      <header className="os-window__bar">
+    <section
+      className="os-window"
+      id={id}
+      data-app={id}
+      aria-labelledby={titleId}
+      {...(ready && {
+        role: 'dialog',
+        hidden: !shown,
+        'data-active': active,
+        'data-maximized': Boolean(win?.maximized),
+        onPointerDown: focus,
+        onFocus: focus,
+        style: win && {
+          zIndex: win.z,
+          ...(floating && {
+            left: win.rect.x,
+            top: win.rect.y,
+            width: win.rect.w,
+            height: win.rect.h,
+          }),
+        },
+      })}
+    >
+      <header
+        className="os-window__bar"
+        {...(ready && {
+          role: 'group',
+          tabIndex: 0,
+          'aria-label': os.window.bar(title),
+          onKeyDown: onBarKeyDown,
+          onDoubleClick: (event: React.MouseEvent) => {
+            if (!(event.target as Element).closest('button')) {
+              dispatch({ type: 'toggleMaximize', id })
+            }
+          },
+          ...move,
+        })}
+      >
         <h2 className="os-window__title" id={titleId}>
           {windowTitle(rank, title)}
         </h2>
         <div className="os-window__controls">
-          <a
-            className="os-window__control"
-            data-control="close"
-            href="/os"
-            aria-label={os.window.close(title)}
-          >
-            <OsIcon name="close" />
-          </a>
+          {ready ? (
+            <>
+              <button
+                type="button"
+                className="os-window__control"
+                data-control="maximize"
+                aria-label={(win?.maximized ? os.window.restore : os.window.maximize)(title)}
+                onClick={() => dispatch({ type: 'toggleMaximize', id })}
+              >
+                <OsIcon name={win?.maximized ? 'restore' : 'maximize'} />
+              </button>
+              <button
+                type="button"
+                className="os-window__control"
+                data-control="close"
+                aria-label={os.window.close(title)}
+                onClick={onClose}
+              >
+                <OsIcon name="close" />
+              </button>
+            </>
+          ) : (
+            <a
+              className="os-window__control"
+              data-control="close"
+              href="/os"
+              aria-label={os.window.close(title)}
+            >
+              <OsIcon name="close" />
+            </a>
+          )}
         </div>
       </header>
       <div className="os-window__body">{children}</div>
+      {ready && floating && <span className="os-window__resize" aria-hidden="true" {...resize} />}
     </section>
   )
-}
-
-/** "01 CV": the rank on two digits, then the title, as the boot's windows are named. */
-export function windowTitle(rank: number, title: string): string {
-  return `${String(rank).padStart(2, '0')} ${title}`
 }
