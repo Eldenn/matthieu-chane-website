@@ -29,6 +29,7 @@ export const fr = frenchSpacing<SiteContent>({
       { label: 'Parcours', href: '#parcours' },
       { label: 'Projet', href: '#projet' },
       { label: 'Contact', href: '#contact' },
+      { label: 'Colophon', href: '#colophon' },
     ],
   },
   motionToggle: { short: 'Pause', more: ' des animations' },
@@ -138,8 +139,6 @@ export const fr = frenchSpacing<SiteContent>({
       "La partie IA agentique : un assistant d'espace de travail qui tourne sur le modèle de l'utilisateur. Il lit les vues d'une architecture et propose des modifications sous forme de diffs à accepter, refuser ou annuler. En mode auto, il propose des actions sur les projets, toujours mises en attente et appliquées seulement quand le propriétaire les accepte.",
       "Il peut aussi lancer une recherche web, résumer des fichiers joints, lire, dans un bac à sable, le dépôt GitHub suivi par un projet, et générer des conventions d'agents pour plusieurs outils de développement.",
     ],
-    principleTitle: "L'IA propose, l'humain valide.",
-    principle: "Rien n'est appliqué sans accord.",
     status:
       "Le projet est en cours : plusieurs fonctions de l'assistant sont derrière des feature flags désactivés par défaut.",
     stack: 'AdonisJS v7 / React 19 / TypeScript strict / pnpm / Turborepo',
@@ -150,13 +149,37 @@ export const fr = frenchSpacing<SiteContent>({
       hiddenLabel: ' Coreloom UML sur GitHub',
       href: 'https://github.com/Eldenn/coreloom-uml',
     },
-    figure: {
-      caption:
-        "Diagramme de séquence : l'assistant lit les vues et propose un diff ; le propriétaire l'accepte, le refuse ou l'annule. Rien n'est appliqué sans accord.",
-      lifelines: ['Assistant', 'Vues', 'Propriétaire'],
-      messages: ['lit les vues', 'propose un diff'],
-      decisions: ['Accepter', 'Refuser', 'Annuler'],
-      note: "Rien n'est appliqué sans accord.",
+    demo: {
+      title: "L'IA propose, l'humain valide.", // J-PRINCIPLE-H3
+      principle: "Rien n'est appliqué sans accord.", // J-PRINCIPLE
+      note: "Simulation : aucun modèle n'est appelé, la vue est un exemple fictif.", // J-DEMO-NOTE
+      proposal: "L'assistant propose d'ajouter une classe Paiement liée à Commande.", // J-DEMO-PROPOSAL
+      viewLabel: "Vue d'exemple : un diagramme de classes en Mermaid.", // J-DEMO-VIEW
+      addedLabel: 'Lignes proposées :', // J-DEMO-ADDED-SR
+      // J-DEMO-CODE-1 to -6
+      view: [
+        'classDiagram',
+        '  Client --> Commande',
+        '  class Commande {',
+        '    +date',
+        '    +total',
+        '  }',
+      ],
+      // J-DEMO-CODE-7 to -10
+      proposed: ['  Commande --> Paiement', '  class Paiement {', '    +montant', '  }'],
+      sketch: ['Client', 'Commande', 'Paiement'],
+      decisions: {
+        accept: 'Accepter', // J-DEMO-B-ACCEPT
+        reject: 'Refuser', // J-DEMO-B-REJECT
+        undo: 'Annuler', // J-DEMO-B-UNDO
+        reset: 'Revoir la proposition', // J-DEMO-B-RESET
+      },
+      status: {
+        pending: 'Diff en attente de votre décision.', // J-DEMO-S-PENDING
+        accepted: 'Diff accepté : la classe Paiement est ajoutée à la vue.', // J-DEMO-S-ACCEPTED
+        rejected: "Diff refusé : la vue n'a pas changé.", // J-DEMO-S-REJECTED
+        undone: "Diff annulé : la vue revient à son état d'avant.", // J-DEMO-S-UNDONE
+      },
     },
   },
   contact: {
@@ -178,6 +201,69 @@ export const fr = frenchSpacing<SiteContent>({
         href: 'https://instagram.com/matthieu_chane',
       },
     ],
+  },
+  colophon: {
+    title: 'Colophon', // K-H2
+    lead: 'Comment ce site est fait.', // K-LEAD
+    intro:
+      "La direction artistique n'est pas un métier séparé : c'est ma manière de faire le reste.", // K-INTRO
+    fonts: {
+      term: 'Polices', // K-T-FONTS
+      lead: 'Trois polices libres, aucune autre.', // K-FONTS-LEAD
+      items: [
+        { name: 'Big Shoulders Display', font: 'display', role: ' : les titres.' }, // K-FONT-1
+        { name: 'Chakra Petch', font: 'text', role: ' : le texte courant.' }, // K-FONT-2
+        {
+          name: 'JetBrains Mono',
+          font: 'mono',
+          role: ' : le code, les dates et les valeurs de build.',
+        }, // K-FONT-3
+      ],
+    },
+    colours: {
+      term: 'Couleurs', // K-T-COLOURS
+      lead: 'Dix couleurs, pas une de plus.', // K-COLOURS-LEAD
+      // K-C-1 to K-C-10, in BRAND §3's order
+      items: [
+        { name: 'Signal', hex: '#F7E600', token: '--signal' },
+        { name: 'Cyan', hex: '#19E3E6', token: '--cyan' },
+        { name: 'Magenta', hex: '#FF2E9E', token: '--magenta' },
+        { name: 'Nuit', hex: '#06121A', token: '--nuit' },
+        { name: 'Pétrole', hex: '#0B1A22', token: '--petrole' },
+        { name: 'Pétrole clair', hex: '#11262F', token: '--petrole-clair' },
+        { name: 'Pétrole trait', hex: '#1E3945', token: '--petrole-trait' },
+        { name: 'Os', hex: '#E9EEF0', token: '--os' },
+        { name: 'Platine', hex: '#C5CDD1', token: '--platine' },
+        { name: 'Acier', hex: '#7E96A3', token: '--acier' },
+      ],
+    },
+    motion: {
+      term: 'Mouvement', // K-T-MOTION
+      // K-MOTION
+      text: "Le mouvement rejoue la fabrication de la marque : les stries se calent, le coin se coupe, les titres s'impriment. Tout s'arrête avec le bouton Pause, ou si votre système demande moins d'animations. Aucun effet ne clignote plus de trois fois par seconde.",
+    },
+    motifs: {
+      term: 'Motifs', // K-T-MOTIFS
+      lead: 'Deux motifs au plus par section, en plus du logo :', // K-MOTIFS-LEAD
+      // K-M-1 to K-M-7
+      items: [
+        'Navigation : aucun.',
+        'Haut de page : stries sur jaune, étiquettes HUD.',
+        'Parcours : aucun.',
+        'Coreloom UML : coin coupé.',
+        'Contact : stries sur pétrole, ligne magenta.',
+        'Colophon : aucun.',
+        'Pied de page : étiquettes HUD.',
+      ],
+    },
+    streaks: {
+      term: 'Stries', // K-T-STREAKS
+      // K-STREAKS; a function, so frenchSpacing() is applied to its result here.
+      text: (commits) =>
+        frenchSpacing(
+          `Les stries du haut de page sont les ${commits} derniers commits de ce dépôt, le plus récent à gauche : un groupe de traits par commit, d'autant plus espacé que le commit a changé de lignes.`,
+        ),
+    },
   },
   footer: {
     logoAlt: 'Matthieu Chane',

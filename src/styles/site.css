@@ -436,6 +436,26 @@ html[data-motion='paused'] .motion-toggle__box {
   --btn-bg: var(--nuit);
   --btn-fg: var(--signal);
 }
+/* The demo's decisions (spec §4.5): platine text, 1px acier border, no fill, no cut corner. The
+   border is a real border (1px less padding), not an inset shadow: the page has one shadow, the
+   magenta rule's glow. */
+.btn-ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--platine);
+  padding: 12px 21px;
+  border: 1px solid var(--acier);
+}
+.btn-ghost::before {
+  clip-path: none;
+}
+.btn-ghost:hover,
+.btn-ghost:focus-visible {
+  --btn-fg: var(--os);
+  border-color: var(--os);
+}
+.btn[hidden] {
+  display: none;
+}
 
 /* ---- Night sections --------------------------------------------------------------------------- */
 .section {
@@ -446,6 +466,13 @@ html[data-motion='paused'] .motion-toggle__box {
 }
 .section--nuit {
   background: var(--nuit);
+}
+/* Spec §2: the project band and the colophon are separated by --petrole-trait lines. */
+#projet {
+  border-block: 1px solid var(--petrole-trait);
+}
+#colophon {
+  border-top: 1px solid var(--petrole-trait);
 }
 .section-head {
   display: flex;
@@ -573,28 +600,32 @@ html[data-motion='paused'] .motion-toggle__box {
 .facts dt {
   margin-block-end: 4px;
   font: 600 var(--type-small) / 1.4 var(--font-text);
-  color: var(--platine);
+  color: var(--acier);
 }
 
-/* The project panel (spec §4.5): two clipped layers, the 1px border follows the cut. */
-.panel {
+/* The project panel (spec §4.5): two clipped layers, the 1px border follows the cut. The cut is
+   never on the card itself, so the focus outline of the demo's buttons is not clipped. */
+.card {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   min-width: 0;
   padding: 24px;
 }
-.panel::before,
-.panel::after {
+.card::before,
+.card::after {
   content: '';
   position: absolute;
   clip-path: var(--cut);
 }
-.panel::after {
+.card::after {
   inset: 0;
   z-index: -2;
   background: var(--petrole-trait);
 }
-.panel::before {
+.card::before {
   inset: 1px;
   z-index: -1;
   background: var(--petrole-clair);
@@ -622,77 +653,130 @@ html[data-motion='paused'] .motion-toggle__box {
   font: 600 20px / 1.4 var(--font-text);
   color: var(--os);
 }
-.project__principle {
-  color: var(--signal);
-}
 .project__stack {
   font: 400 var(--type-code) / 1.6 var(--font-mono);
   color: var(--platine);
 }
 .project__meta {
-  font-size: var(--type-small);
+  font-size: 16px;
   color: var(--platine);
 }
-
-/* Sequence diagram (spec §2.7) */
-.diagram {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.diagram__svg {
-  display: block;
+.project__panel {
   width: 100%;
   max-width: 480px;
+}
+
+/* The demo (spec §2.7.1). Every state keeps the same height: the code block reserves 10 lines,
+   the sketch has a fixed ratio and the status line two lines, so nothing below ever moves. */
+.demo {
+  display: flex;
+  flex-direction: column;
+}
+.demo__title {
+  color: var(--signal);
+}
+.demo__principle {
+  margin-block-start: 8px;
+  font: 600 var(--type-body) / 1.4 var(--font-text);
+  color: var(--os);
+}
+.demo__note {
+  margin-block-start: 8px;
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--acier);
+}
+.demo__proposal {
+  margin-block-start: 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--platine);
+}
+.demo__view-label {
+  margin-block: 4px 8px;
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--acier);
+}
+/* BRAND §8 code block. 10 lines of 1.6em, the padding and the border. */
+.demo__code {
+  min-block-size: calc(10 * 1.6em + 34px);
+  padding: 16px;
+  border: 1px solid var(--petrole-trait);
+  background: var(--nuit);
+  font: 400 var(--type-code) / 1.6 var(--font-mono);
+  /* Mermaid is read as written: "-->" stays three characters, not a ligature arrow. */
+  font-variant-ligatures: none;
+  color: var(--os);
+}
+.demo__lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A 2ch gutter on every line holds the "+", so lines stay aligned in every state. */
+.demo__line {
+  position: relative;
+  padding-inline-start: 2ch;
+}
+.demo__line code {
+  font: inherit;
+  white-space: pre;
+  overflow-wrap: anywhere;
+}
+.demo__sign {
+  position: absolute;
+  inset-inline-start: 0;
+}
+.demo__added {
+  margin-inline-start: -1px;
+  border-inline-start: 1px dashed var(--cyan);
+}
+.demo__line--added {
+  color: var(--cyan);
+}
+.demo__sketch {
+  display: block;
+  width: 100%;
   height: auto;
+  margin-block: 16px;
   overflow: visible;
 }
-.diagram__stroke,
-.diagram__box,
-.diagram__outline {
+.demo__sketch :is(rect, line, polyline) {
+  fill: none;
   stroke: var(--acier);
   stroke-width: 1.5;
   stroke-linecap: square;
   stroke-linejoin: miter;
 }
-.diagram__stroke,
-.diagram__outline {
-  fill: none;
-}
-.diagram__box {
-  fill: var(--petrole-clair);
-}
-.diagram__decision-fill {
-  fill: var(--petrole-clair);
-}
-.diagram__label-bg {
-  fill: var(--petrole-clair);
-}
-.diagram__lifeline-label,
-.diagram__note-label {
-  font: 400 15px var(--font-text);
+.demo__sketch text {
+  font: 400 14px var(--font-text);
   fill: var(--os);
-}
-.diagram__lifeline-label,
-.diagram__message,
-.diagram__decision-label {
   text-anchor: middle;
 }
-.diagram__message,
-.diagram__decision-label {
-  font: 400 14px var(--font-mono);
-  fill: var(--platine);
+/* Pending: the proposed box and its link are cyan and dashed (state said by the code text too). */
+.demo[data-state='pending'] .demo__sketch-new :is(rect, line, polyline) {
+  stroke: var(--cyan);
 }
-.diagram__decision-label {
-  fill: var(--os);
+.demo[data-state='pending'] .demo__sketch-new :is(rect, line) {
+  stroke-dasharray: 4 3;
 }
-.diagram__token {
-  fill: var(--signal);
+.demo__status {
+  min-block-size: 2lh;
+  margin-block: 16px 12px;
+  font: 600 16px / 1.4 var(--font-text);
+  color: var(--os);
 }
-.diagram__caption {
-  font-size: var(--type-small);
-  line-height: 1.5;
-  color: var(--platine);
+.demo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-block-size: 44px;
+}
+/* Before hydration (no JS, bundle blocked) the buttons keep their place but cannot be seen or
+   focused: data-demo-ready is set by the demo component's effect. */
+.demo:not([data-demo-ready]) .demo__actions {
+  visibility: hidden;
 }
 
 /* Contact (spec §2.8) */
@@ -813,5 +897,84 @@ html[data-motion='paused'] .motion-toggle__box {
 }
 .site-footer__tagline {
   font: 600 var(--type-small) / 1.4 var(--font-text);
+  color: var(--platine);
+}
+
+/* ---- Colophon (spec §2.9): no motif; the swatches are samples of the palette ---------------- */
+.colophon {
+  max-width: 62rem;
+}
+.colophon__row {
+  display: grid;
+  gap: 8px;
+  padding-block: 16px;
+  border-top: 1px solid var(--petrole-trait);
+}
+@media (width >= 700px) {
+  .colophon__row {
+    grid-template-columns: 10rem 1fr;
+    gap: 24px;
+  }
+}
+.colophon dt {
+  font: 600 var(--type-body) / 1.4 var(--font-text);
   color: var(--os);
+}
+.colophon dd {
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--platine);
+}
+.colophon__list {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 12px;
+  padding: 0;
+  list-style: none;
+}
+/* Each font name is set in its own font (K-FONT-1 to -3). */
+.colophon__font {
+  color: var(--os);
+}
+.colophon__font--display {
+  font: 800 28px / 1.1 var(--font-display);
+  text-transform: uppercase;
+}
+.colophon__font--text {
+  font: 600 var(--type-body) / 1.4 var(--font-text);
+}
+.colophon__font--mono {
+  font: 400 var(--type-small) / 1.4 var(--font-mono);
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 8px 24px;
+  margin-block-start: 12px;
+  padding: 0;
+  list-style: none;
+}
+.swatches li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+/* A 16px sample of the token; the acier outline shows --nuit and --petrole on night. */
+.swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--swatch);
+  outline: 1px solid var(--acier);
+  outline-offset: -1px;
+}
+.swatch__name {
+  font: 600 var(--type-small) / 1.4 var(--font-text);
+  color: var(--os);
+}
+.swatch__hex {
+  font: 400 var(--type-code) / 1.4 var(--font-mono);
+  color: var(--platine);
 }

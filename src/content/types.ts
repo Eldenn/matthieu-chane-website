@@ -35,6 +35,59 @@ export interface SocialLink {
   href: string
 }
 
+/** The demo's states (spec §2.7.1): `data-state` of `.demo`. */
+export type DemoState = 'pending' | 'accepted' | 'rejected' | 'undone'
+
+/** The demo's decisions: `data-decision` of its buttons. */
+export type DemoDecision = 'accept' | 'reject' | 'undo' | 'reset'
+
+/** The project demo: a simulated diff the visitor accepts, rejects or undoes. */
+export interface DemoContent {
+  /** The panel's h3, which names the group: the principle. */
+  title: string
+  principle: string
+  /** Says it is a simulation: no model, a fictional view. */
+  note: string
+  proposal: string
+  viewLabel: string
+  /** Visually hidden, before the proposed lines. */
+  addedLabel: string
+  /** The example view (Mermaid), one string per line, leading spaces kept. */
+  view: string[]
+  /** The proposed lines, added to the view when accepted. */
+  proposed: string[]
+  /** The sketch's three boxes: the two of the view, then the proposed one. */
+  sketch: [string, string, string]
+  decisions: Record<DemoDecision, string>
+  status: Record<DemoState, string>
+}
+
+/** One colophon row: a term and its description. */
+interface ColophonRow {
+  term: string
+}
+
+/** The colophon (spec §2.9): the rules this page follows, checkable on the page itself. */
+export interface ColophonContent {
+  title: string
+  lead: string
+  intro: string
+  fonts: ColophonRow & {
+    lead: string
+    /** Each name is set in its own font. */
+    items: { name: string; font: 'display' | 'text' | 'mono'; role: string }[]
+  }
+  colours: ColophonRow & {
+    lead: string
+    /** In BRAND's order; `token` is the CSS custom property the swatch shows. */
+    items: { name: string; hex: string; token: string }[]
+  }
+  motion: ColophonRow & { text: string }
+  motifs: ColophonRow & { lead: string; items: string[] }
+  /** Only rendered when the hero streaks are drawn from commit data. */
+  streaks: ColophonRow & { text: (commits: number) => string }
+}
+
 export interface SiteContent {
   /** `<html lang>`. */
   lang: string
@@ -96,20 +149,12 @@ export interface SiteContent {
     title: string
     slogan: Phrase
     paragraphs: string[]
-    principleTitle: string
-    principle: string
     status: string
     stack: string
     monorepo: string
     meta: string
     cta: { label: string; hiddenLabel: string; href: string }
-    figure: {
-      caption: string
-      lifelines: [string, string, string]
-      messages: [string, string]
-      decisions: [string, string, string]
-      note: string
-    }
+    demo: DemoContent
   }
   contact: {
     title: string
@@ -117,6 +162,7 @@ export interface SiteContent {
     listLabel: string
     links: SocialLink[]
   }
+  colophon: ColophonContent
   footer: {
     logoAlt: string
     copyright: (year: string) => string

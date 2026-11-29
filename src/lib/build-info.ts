@@ -1,5 +1,7 @@
 // Values fixed at build time by vite.config.ts (`define`). A value that could not be known is
 // `null`, and the HUD leaves its segment out rather than printing a placeholder.
+import { streakPattern, type StreakPattern } from '@/lib/git-activity'
+
 declare const __APP_VERSION__: string | null
 declare const __BUILD_COMMIT__: string | null
 declare const __BUILD_DATE__: string
@@ -28,6 +30,9 @@ export const buildInfo: BuildInfo = {
   year: __BUILD_DATE__.slice(0, 4),
   activity: __GIT_ACTIVITY__,
 }
+
+/** The hero's data streaks (motion.md §2), or null for the BRAND recipe; the colophon says it. */
+export const dataStreaks: StreakPattern | null = streakPattern(buildInfo.activity)
 
 export interface BuildLabels {
   version: string

@@ -1,8 +1,8 @@
 // The page's motion runtime, dependency-free (docs/design/home/motion.md §6 to §9):
 // - the pause state (data-motion="paused" on <html>, remembered in localStorage) shared by both
 //   pause controls,
-// - in-view flags that stop off-screen streaks and start the diagram loop, registered by each
-//   observed element once React owns it (observeInView, observeDiagram),
+// - in-view flags that stop off-screen streaks and the magenta rule, registered by each observed
+//   element once React owns it (observeInView),
 // - the glitch scheduler (one event at a time, at least 3 s apart),
 // - the end of the load sequence.
 // Everything that moves is CSS; this file only flips attributes and runs two WAAPI glitches.
@@ -95,7 +95,6 @@ const visibleStreaks = new Set<HTMLElement>()
 const blockHeights = new WeakMap<Element, number>()
 
 let inViewObserver: IntersectionObserver | undefined
-let diagramObserver: IntersectionObserver | undefined
 let sizeObserver: ResizeObserver | undefined
 
 /**
@@ -125,21 +124,6 @@ function getSizeObserver(): ResizeObserver {
   return sizeObserver
 }
 
-/** Diagram: its loop runs from 60% visible until it leaves the screen (data-playing). */
-function getDiagramObserver(): IntersectionObserver {
-  diagramObserver ??= new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        const panel = entry.target as HTMLElement
-        if (entry.intersectionRatio >= 0.6) panel.dataset.playing = ''
-        else if (!entry.isIntersecting) delete panel.dataset.playing
-      }
-    },
-    { threshold: [0, 0.6] },
-  )
-  return diagramObserver
-}
-
 /**
  * Ref callback for a streak block or the magenta rule: sets data-inview (motion.md §9); a streak
  * block is also measured for the glitch guards (§8).
@@ -154,13 +138,6 @@ export function observeInView(element: HTMLElement | null) {
     visibleStreaks.delete(element)
     if (streaks) getSizeObserver().unobserve(element)
   }
-}
-
-/** Ref callback for the diagram panel: sets data-playing for the C6 loop (motion.md §2). */
-export function observeDiagram(element: HTMLElement | null) {
-  if (!element) return
-  getDiagramObserver().observe(element)
-  return () => getDiagramObserver().unobserve(element)
 }
 
 // --- Runtime -----------------------------------------------------------------------------------
@@ -187,7 +164,7 @@ const between = (min: number, max: number) => min + Math.random() * (max - min)
 /**
  * Starts the glitch scheduler and the end of the load sequence, and opens the gate of the
  * continuous effects and of the pause controls (data-motion-ready on <html>). The in-view flags it
- * relies on are registered by each element (observeInView, observeDiagram).
+ * relies on are registered by each element (observeInView).
  * Call once on the client, after hydration; returns the cleanup, which closes the gate again.
  */
 export function startMotionRuntime(): () => void {
