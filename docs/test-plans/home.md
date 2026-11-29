@@ -15,7 +15,7 @@ E2E_SKIP_BUILD=1 E2E_MEASURE=1 E2E_MEASURE_OUT=/path/smoothness.json pnpm test:e
 - The web server is `node .output/server/index.mjs` on a free port chosen by `playwright.config.ts`.
 - CI: job `e2e` in `.github/workflows/ci.yml`, on every pull request, with the whole git history (`fetch-depth: 0`, D9). It installs Chromium with `pnpm exec playwright install --with-deps chromium` and uploads the HTML report and traces.
 - Browsers: `@playwright/test` 1.63.0 (Chromium build 1243, Firefox build 1543), `@axe-core/playwright` 4.13.0.
-- The data streaks tests are valid with and without a history: with one, the hero must draw the commits of the build and the colophon must say how many; without one (shallow clone, no `.git`, `BUILD_ACTIVITY=""`), the hero must draw the BRAND recipe and the colophon has no Stries row. Both cases were run on 935f518 (full clone: 24 commits; `git clone --depth 1`: recipe), 78 passed each.
+- The data streaks tests are valid with and without a history: with one, the hero must draw the commits of the build and the colophon must say how many; without one (shallow clone, no `.git`, `BUILD_ACTIVITY=""`), the hero must draw the BRAND recipe and the colophon has no Stries row. Both cases were run on c2898a9 (full clone: 24 commits; `git clone --depth 1`: recipe), 79 passed each.
 
 ## Oracles
 
