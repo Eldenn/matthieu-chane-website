@@ -42,3 +42,31 @@ test('without JavaScript: the demo shows its complete pending state and no dead 
   await page.goto('/')
   await expectStaticPendingDemo(page)
 })
+
+test.describe('first visit', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test('without JavaScript: no boot log, no data-boot, the hero complete (ticket #6, D6)', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await page.waitForTimeout(1_500) // past the CSS load sequence and the boot log's 1.5 s
+    expect(await page.locator('html').getAttribute('data-boot')).toBeNull()
+    for (const line of await page.locator('[data-boot-line], [data-progress]').all()) {
+      await expect(line).toBeHidden()
+    }
+    for (const selector of [
+      'h1 img',
+      '.hero__tagline',
+      '.hero__positioning',
+      '.hero__cta',
+      '.hero__hud',
+    ]) {
+      await expect(page.locator(selector)).toBeVisible()
+      expect(
+        await page.locator(selector).evaluate((el) => Number(getComputedStyle(el).opacity)),
+        selector,
+      ).toBe(1)
+    }
+  })
+})

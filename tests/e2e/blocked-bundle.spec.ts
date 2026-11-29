@@ -4,6 +4,15 @@
 // ready flag must come from React and not from it (spec.md §2.7.1, D5).
 import { expect, test, type Page } from '@playwright/test'
 
+import {
+  BOOT_CAP_MS,
+  FIRST_VISIT,
+  endFrame,
+  firstPaint,
+  lineHistory,
+  readBoot,
+  recordBoot,
+} from './support/boot'
 import { expectStaticPendingDemo } from './support/demo'
 import { SECTION_IDS } from './support/home'
 
@@ -50,4 +59,35 @@ test('JS bundle blocked: the demo shows its pending state and no dead button', a
   await page.waitForTimeout(1_500)
   expect(blocked.length).toBeGreaterThan(0)
   await expectStaticPendingDemo(page)
+})
+
+test.describe('first visit', () => {
+  test.use({ storageState: FIRST_VISIT })
+
+  // The inline <head> script still runs here: it may start the boot log, and it alone must end
+  // it (D3, D6: its own timer holds the cap, a bundle in error never blocks the cartouche).
+  test('JS bundle blocked: the boot log, if it starts, ends by the cap and leaves the hero complete', async ({
+    page,
+  }) => {
+    const blocked = await blockBundle(page)
+    await recordBoot(page)
+    await page.goto('/')
+    await page.waitForTimeout(2_500)
+    expect(blocked.length).toBeGreaterThan(0)
+    const rec = await readBoot(page)
+    const t0 = await firstPaint(page)
+    expect(await page.locator('html').getAttribute('data-boot')).not.toBe('playing')
+    const end = endFrame(rec.frames)
+    expect(end, 'cartouche gone and L5 at rest, to the last frame').toBeDefined()
+    if (rec.frames.some((f) => f.visible)) {
+      test.info().annotations.push({ type: 'boot', description: 'played without the bundle' })
+      expect(end!.at - t0).toBeLessThanOrEqual(BOOT_CAP_MS + 100)
+    }
+    // The interface never came: its line was never shown.
+    const sources = [...lineHistory(rec.frames).values()].map((l) => l.source)
+    expect(sources.filter((s) => s.includes('hydration'))).toEqual([])
+    for (const selector of ['h1 img', '.hero__cta', '.hero__hud']) {
+      await expect(page.locator(selector)).toBeVisible()
+    }
+  })
 })
