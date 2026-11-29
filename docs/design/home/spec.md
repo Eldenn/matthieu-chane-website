@@ -1,6 +1,6 @@
 # Homepage design spec
 
-Status: design spec v2 (anti-slop, wave 1), to implement. Companion files: `motion.md` (every animation), `copy.md` (every visible text, with sources), `../motion-rules-proposal.md` (proposed brand rule for animation).
+Status: design spec v2 (anti-slop, wave 1) plus the v3 boot log B1 (ticket #6, §2.4.1), to implement. Companion files: `motion.md` (every animation), `copy.md` (every visible text, with sources), `../motion-rules-proposal.md` (proposed brand rule for animation).
 
 Brand reference: `BRAND.md` v1.7 (sections quoted as §N). When this spec and BRAND disagree, BRAND wins, except on animation, where the decision to animate heavily is taken and `motion.md` applies. Open interpretations are listed at the end of this file.
 
@@ -37,7 +37,7 @@ Direction brief:
 - Three adjectives: **sharp, registered, alive.**
 - Anti-adjective: **decorative** (nothing moves or glows without a reason it can state).
 - References outside web SaaS: screen-print registration marks and press proofs, a book's colophon, site hazard tape (yellow and dark bands), oscilloscope traces, a code review on paper with additions marked in the margin.
-- What it is not: synthwave (no perspective grid, no sunset, no neon city), no game citation, no RGB-split text, no fake terminal noise, no fake AI typing.
+- What it is not: synthwave (no perspective grid, no sunset, no neon city), no game citation, no RGB-split text, no fake terminal noise, no fake AI typing. The one boot log of the page, B1 (§2.4.1, `motion.md` §3.1), is not noise: on a first visit it lists only true data (build values, steps measured in the visitor's browser), each line whole, and leaves out what is unknown.
 
 The squint test: a yellow block top left with a huge dark name, dark bands on the right edge, then a long column alternating petrol and night with yellow titles on the left. If the logo is removed, the yellow block, the right-edge streaks and the 45° cut still say "Matthieu Chane".
 
@@ -113,6 +113,44 @@ The streaks are the commits of this repository when the build has the history, t
 Dosage check (§3): yellow is about 65% of the hero, nuit (logo, text, streak bars) about 25%, cyan and magenta (streak bars, logo shadow) about 10%. With data the spacing is 40 to 64px instead of 44px, so the dark share of the streak block is at most the recipe's (9/40 of a group instead of 9/44): the dosage holds.
 
 Logo size and protection zone, which drive the hero's left padding and the streak gap, are in §3.3.
+
+#### 2.4.1 Boot log cartouche (B1, first visit only)
+
+Behaviour, timeline and conditions: `motion.md` §3.1. Texts: `copy.md` §3.1. This section is the layout.
+
+**Place.** Absolutely positioned in the hero, over the box of the L5 elements (CTA and live HUD block), which are in their hidden from-state while it is shown; it extends down into the empty yellow under the HUD. It never covers the role line, the logo, the tagline, the positioning sentence or the streak block, and is never shown outside the hero.
+
+- Top and left: the CTA's top and left.
+- Width: `min(360px, <space up to 8px before the streak block>)`. The hero column already ends 24px before the streak block (`padding-inline-end`, `src/styles/site.css:339`), so this is `min(360px, calc(<column width> + 16px))`. The extra 16px is needed: at 360px the column is 244px wide, and a 26-character line plus the padding needs 255px.
+- Height: `min(220px, <L5 box height> + <hero bottom padding> − 16px)`: at most 220px, and the box ends at least 16px above the hero's bottom edge. The hero bottom padding is `min(var(--section-pad), 7svh)` (`site.css:336`).
+- The box rules are CSS only, with no layout read in script (`motion.md` §9). One way to do it: a wrapper around the CTA and the HUD block as the positioning context. `.hero__body` is a flex column (`site.css:353`), so an absolutely positioned child does not get the CTA's static position. The frontend chooses the method.
+
+**Measured box** (v2 layout, base build, CSS px; top is from the hero's top):
+
+| Viewport | Left | Top | Width | Height | Area       | L5 box (CTA top → HUD bottom) |
+| -------- | ---- | --- | ----- | ------ | ---------- | ----------------------------- |
+| 360      | 42   | 501 | 260   | 201    | 52,122 px² | 501 → 674                     |
+| 400      | 46   | 491 | 290   | 213    | 61,623 px² | 491 → 664                     |
+| 768      | 72   | 582 | 360   | 192    | 69,227 px² | 582 → 721                     |
+| 1280     | 109  | 597 | 360   | 146    | 52,414 px² | 597 → 703                     |
+| 1440     | 189  | 649 | 360   | 153    | 54,934 px² | 649 → 755                     |
+
+At 768px the HUD block (431px) is wider than the cartouche: its uncovered part is in its from-state (opacity 0), so nothing visible is uncovered or covered. Every area is under the general-flash area (87,296 px², `motion.md` §8); the hard cap is 360 × 220 = 79,200 px².
+
+**Anatomy** (top to bottom): the log (`<ol>`, one `<li>` per line, `data-boot-line`, `data-source`), the step bar (six segments, `data-progress`), the skip line (B-SKIP). The whole cartouche is `aria-hidden="true"` and `inert`.
+
+**Tokens.**
+
+- Background `--nuit`. No border, no radius (`border-radius: 0`), no shadow, no glow, no cut corner (the hero is already at two motifs, §2.1: the cartouche is the HUD motif in a solid cartouche, BRAND §7 l.268 "une étiquette sur un cartouche plein", not a third motif).
+- Padding 12px on every side.
+- Log lines: `.hud` on night, JetBrains Mono 400, `--type-hud` (12px), uppercase, `letter-spacing: .14em`, line-height 1.4 (≈ 17px), `--signal`. One line never wraps (`white-space: nowrap`): every text is ≤ 26 characters, ≈ 231px at 12px with .14em, inside the 236px of the narrowest box (360px viewport).
+- Step bar: 12px under the log; six segments, `flex: 1`, gap 4px, height 6px; done = background `--signal`; to do = `box-shadow: inset 0 0 0 1px var(--acier)` (an inset stroke, not a drop shadow), no fill.
+- Skip line: 8px under the bar, same type as the log, `--acier`.
+- Allowed pairs (§4.1): signal and acier on nuit (nuit is within 1% of petrol's luminance: ≈ 13.7 and ≈ 5.7, both pass 4.5:1). No other colour, no text on yellow inside the cartouche.
+
+**Overflow.** The list is anchored to the bottom of its area (`justify-content: flex-end`, `overflow: clip`): when the box is shorter than the lines (≈ 4 log lines fit at 1280px, 7 at 768px), the oldest lines are clipped at the top, at once. The bar and the skip line are always visible.
+
+**Exit.** `clip-path: inset(0) → inset(0 100% 0 0)`, `steps(12, end)`, 180ms (`motion.md` §3.1). Skipped: removed at once.
 
 ### 2.5 Career (`#parcours`, Night)
 
@@ -746,12 +784,13 @@ BRAND §2 l.95: a HUD label must say something true (a date, a version, a real s
 | Pillar card labels and `PREUVE // CE SITE`                  | **Removed** with the section.                                                                         |
 | Footer tagline `SOFTWARE WITH TASTE`                        | **Convert** to the text `Software with taste.` (§2.10).                                               |
 | Footer build line                                           | **Keep** `.hud`: true values.                                                                         |
+| Boot log B1 (v3, first visit only, §2.4.1)                  | **Keep** `.hud`: each line is a build value or a browser measurement; unknown = line absent.          |
 
 Not HUD and unchanged: nav links, buttons, the pause control's label, the contact network names, the career dates (13px, `log__dates`). They use mono capitals as BRAND §8 interface styles, not as HUD labels.
 
 How a section opens without an eyebrow: the `h2` comes first, printed by the write head (`motion.md` S2), followed by the intro paragraph when there is one. Contact already worked that way in v1.
 
-Oracle: no text on the page matches `/\b\d{2} \/\//` and every `.hud` element is one of the four kept uses above.
+Oracle: no text on the page matches `/\b\d{2} \/\//` and every `.hud` element is one of the five kept uses above (four, plus B1 on a first visit).
 
 ---
 
@@ -786,6 +825,7 @@ Rules:
 - **Demo**: native buttons in a named group; focus moved to the first button of the new set, never on `body` (§2.7.1); one `role="status"` region, prerendered with the pending sentence, replaced once per action; no automatic decision ever; without JS, no visible dead button and no layout shift at hydration; transitions instant under reduced motion; no area larger than 87,296 px² changes luminance on a state change (`motion.md` §8).
 - **Career**: no element renders "[à compléter]" or `TO_COMPLETE`, no empty `p`/`li`, no line ending with "—" or ":".
 - Motion: `motion.md` §6 to §8 (pause control, reduced motion, flash budget).
+- **Boot log B1** (first visit only): `aria-hidden="true"` and `inert`, nothing focusable inside, no live region, no announcement; any key or pointer ends it without `preventDefault`, so the Tab order and the focus are never held or covered; never shown under reduced motion, a stored pause or without JavaScript; one dark box ≤ 79,200 px², under the general-flash area (`motion.md` §3.1, §8).
 - No `target="_blank"`. No tracker, no third-party request.
 - axe (WCAG 2.2 A and AA tags) passes on the page and on each of the four demo states.
 
@@ -805,3 +845,5 @@ Rules:
 10. **Outcome replaces details.** When an outcome is provided it is the entry's one line, and the details sentence is no longer shown (§2.5). For Lead Tech this hides the duties sentence: if Matthieu wants both, the outcome goes first and details second, still without labels.
 11. **Colophon sentence on art direction.** K-INTRO switches BRAND §1 l.57 to the first person ("ce n'est pas un métier séparé : c'est ma manière de faire le reste"), as the v1 pillar card did. To validate with Matthieu, with K-MOTION.
 12. **Tables in HUD style.** BRAND §8 l.319 sets table headers in HUD style. The colophon uses lists instead of a table, so HUD stays reserved for data (§4.7).
+13. **Boot log and BRAND §13.7.** BRAND §13.7 forbids "faux texte technique". B1 (§2.4.1) shows only true values, so it does not break the letter of that rule, but it is a terminal-like log the brand never described. An amendment is proposed in `../motion-rules-proposal.md`. To validate with Matthieu.
+14. **Duration origin of B1.** Its 1.5s are counted from the first paint, not from the navigation start. On a slow phone the first paint comes ≈ 0.9s after the navigation start, so the log ends ≈ 2.3s after the navigation start. This is the CTO's decision, raised with the user, and reversible.

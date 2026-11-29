@@ -1,6 +1,6 @@
 # Homepage copy deck (French)
 
-Status: copy deck v2 (anti-slop, wave 1), with `spec.md` v2.
+Status: copy deck v2 (anti-slop, wave 1), with `spec.md` v2; v3 adds the boot log texts B-1 to B-6 and B-SKIP (§3.1, ticket #6).
 
 Every visible text of the page, with its source. Source format: `§section l.line` in `BRAND.md` v1.7 (the brand reference file of the brand kit). "README l.N" means the Coreloom UML README (`github.com/Eldenn/coreloom-uml`, file `README.md`, as read on 2026-11-29), which BRAND §1 l.49 names as the source for any other claim about the project. "UI" means an interface label that states no fact about Matthieu (navigation, buttons, accessible names, the demo's fictional example). "Build" means a value computed at build time or at runtime, never typed by hand.
 
@@ -63,6 +63,36 @@ The v1 link `Piliers` → `#piliers` is removed.
 | H-HUD-CLOCK  | Running: `BORDEAUX {HH:MM}` (Europe/Paris time). Static (no JS, paused, reduced motion): `BORDEAUX · EUROPE/PARIS`              | Bordeaux §1 l.30; time computed at runtime                                    |
 
 The hero streaks have no text (no text on streaks, §7 l.268). What they encode is said in the colophon (K-STREAKS).
+
+---
+
+## 3.1 Boot log (`B1`, first visit only)
+
+Behaviour: `motion.md` §3.1. Layout: `spec.md` §2.4.1. These texts are the keys of `src/content/fr.ts`, word for word. They are written in sentence case and shown in capitals by the `.hud` style. Every line is 26 characters at most, so it never wraps at 360px.
+
+Rules for every line:
+
+- Each line states one true value, read at build time or measured in the visitor's browser. It is never typed letter by letter.
+- A line appears whole, at the event it describes.
+- An unknown value removes its line: no placeholder, no "…", no 0.
+- Times are in ms since the navigation start (`performance.now()` timebase), rounded to the integer, written without a thousands separator (`1620`).
+- A line's text is produced by `bootLines(labels, facts)` in `src/lib/boot-log.ts`.
+
+| ID     | Text (template)                                                                 | Source (`data-source`)                                                                                                                                                                                                                                                | Absent when                                                                                   |
+| ------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| B-1    | `Build {AAAA-MM-JJ} · {hash7}`; `Build {AAAA-MM-JJ}` when the commit is unknown | Build: `buildInfo.date` and `buildInfo.commit` (`src/lib/build-info.ts:21-26`), injected by `vite.config.ts` (`define`) (`build.date`, `build.commit`)                                                                                                                | never (the build date is always known); the `· {hash7}` part is dropped when `commit` is null |
+| B-2    | `Stries : {n} commits`                                                          | Build: `dataStreaks.commits` (`src/lib/build-info.ts:32`, `src/lib/git-activity.ts:108`), 9 to 24 (`streaks.count`)                                                                                                                                                   | `dataStreaks` is null (recipe streaks, no colophon "Stries" row either)                       |
+| B-3    | `Page reçue à {t} ms`                                                           | Browser: `performance.getEntriesByType('navigation')[0].responseEnd` (`nav.responseEnd`)                                                                                                                                                                              | no navigation entry, or `responseEnd` is 0                                                    |
+| B-4    | `Logo décodé à {t} ms`                                                          | Browser: the time `decode()` of the hero logo `<img>` resolves (`logo.decode`)                                                                                                                                                                                        | `decode()` rejects, or has not resolved before the exit                                       |
+| B-5    | `Polices : {k}/3 chargées`                                                      | Browser: the number of BRAND families (Big Shoulders Display, Chakra Petch, JetBrains Mono) with at least one `FontFace` whose `status` is `loaded`, counted on the fonts' `loadingdone` event; not `document.fonts.ready`, which resolves too early (`fonts.loaded`) | no BRAND family loaded before the exit (k = 0 is never shown)                                 |
+| B-6    | `Interface prête à {t} ms`                                                      | Browser: the effect of the React shell has run, which marks the end of hydration (`src/routes/__root.tsx:66`) (`hydration`)                                                                                                                                           | the effect runs after the exit                                                                |
+| B-SKIP | `Passer : touche ou clic`                                                       | UI. Any key or pointer press ends the log (`motion.md` §3.1). Not a button.                                                                                                                                                                                           | never, while the cartouche is shown                                                           |
+
+Rendered example, mobile, cold load. The times are the medians the frontend measured on the base build (CPU ×4, 1.6 Mb/s, 150ms RTT). The build values stay templates here, because on the page they are always the ones of the build:
+
+`BUILD {AAAA-MM-JJ} · {HASH7}`, `STRIES : {N} COMMITS`, `PAGE REÇUE À 271 MS`, `LOGO DÉCODÉ À 837 MS`, `POLICES : 3/3 CHARGÉES`, `INTERFACE PRÊTE À 1620 MS`, then `PASSER : TOUCHE OU CLIC` in `--acier`.
+
+Voice (BRAND §2): French, plain words for what was measured, no game slang, no role-play, no "SYSTEM ONLINE", no decorative English. "Build" and "commits" are the terminal words the brand allows (§2 l.89), and they are also the HUD's own words.
 
 ---
 
@@ -266,6 +296,7 @@ The colophon makes no claim about Matthieu beyond K-INTRO (BRAND §1 l.57). Ever
 | Footer logo                                                                                   | `alt="Matthieu Chane"`                                                          |
 | Sections                                                                                      | `aria-labelledby` → their `h2` (no extra label)                                 |
 | Streaks, scan gap, rule, career line and markers, caret, arrows, demo sketch, colour swatches | `aria-hidden="true"`, no text                                                   |
+| Boot log cartouche B1 (§3.1)                                                                  | `aria-hidden="true"` and `inert`; no live region, no announcement, no button    |
 
 ---
 

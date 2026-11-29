@@ -14,5 +14,18 @@ Proposition à valider par Matthieu. Elle remplace le point **Animation** de la 
   - **Bouton de pause.** Un bouton visible « Pause des animations », dans la navigation et dans le pied de page, utilisable au clavier, avec son état annoncé (`aria-pressed`) et mémorisé (`localStorage`). Il arrête tout le mouvement continu, les glitchs, l'horloge et les animations au défilement ; la page revient à son état fixe de marque. Seuls les retours de survol et de focus restent.
   - **Mouvement réduit.** Avec `prefers-reduced-motion: reduce`, la page est calme et complète dès le premier affichage : pas d'animation de chargement, pas de mouvement continu, pas de glitch, pas d'animation au défilement, changements de couleur instantanés au survol et au focus. Le bouton de pause est alors masqué, puisque rien ne bouge.
   - **Sans support.** Un contenu n'est jamais caché en attendant une animation : sans JavaScript, sans `animation-timeline` ou en mouvement réduit, tout est visible et à sa place.
+    - **[proposé]** Seule exception, le journal de démarrage de la première visite. Il ne recouvre que des éléments encore dans leur état de départ d'animation (le bouton et le HUD du haut de page) et du jaune vide, au plus 1,5 seconde. Il ne recouvre jamais le logo, un texte visible ou un élément qui a le focus. Il n'apparaît jamais sans JavaScript, en mouvement réduit, quand la pause est mémorisée ou aux visites suivantes.
   - **Performance.** On anime `transform` et `opacity`. `clip-path`, `stroke-dashoffset` et les changements de couleur sont réservés à de petites surfaces, une fois ou au défilement. Pas d'animation de `background-position`, pas de lecture de mise en page pendant le défilement, `will-change` seulement sur les couches de stries en mouvement, mouvements arrêtés hors écran. Pas de bibliothèque d'animation.
   - **Portée.** Cette règle concerne le site. Elle ne change rien aux visuels des réseaux (posts, bannières, avatars).
+
+---
+
+## Amendement proposé de la section 13 (interdits), point 7
+
+Le point 7 de la section 13 de BRAND.md (v1.7) dit aujourd'hui : « Pas d'argot du jeu, pas de jeu de rôle, pas de faux texte technique. » La page d'accueil a un journal de démarrage à la première visite (`docs/design/home/motion.md` §3.1, B1). Ce journal respecte cette règle à la lettre, parce que chaque ligne est vraie. Il vaut mieux l'écrire dans la règle, pour qu'il ne serve pas de précédent à un faux terminal.
+
+- **[proposé]** 7. Pas d'argot du jeu, pas de jeu de rôle, pas de faux texte technique. Un journal de démarrage est permis si chaque ligne est vraie :
+  - chaque ligne est une valeur lue au build ou mesurée dans le navigateur au moment où elle s'affiche ;
+  - elle s'affiche entière, jamais lettre à lettre ;
+  - elle est absente si la valeur est inconnue ;
+  - aucun hexadécimal aléatoire, aucune barre de chargement minutée.
