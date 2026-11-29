@@ -148,8 +148,43 @@ export function observeInView(element: HTMLElement | null) {
 
 // --- Runtime -----------------------------------------------------------------------------------
 
+/**
+ * Calls back once with the time of the first paint (ms since navigation start): the buffered
+ * paint entry, or two frames from now where paint timing is not supported. Returns a cancel.
+ */
+function whenFirstPaint(callback: (time: number) => void): () => void {
+  let settled = false
+  const settle = (time: number) => {
+    if (settled) return
+    settled = true
+    callback(time)
+  }
+  if (PerformanceObserver.supportedEntryTypes?.includes('paint')) {
+    const observer = new PerformanceObserver((list) => {
+      const first = list.getEntries()[0]
+      if (first) {
+        settle(first.startTime)
+        observer.disconnect()
+      }
+    })
+    observer.observe({ type: 'paint', buffered: true })
+    return () => {
+      settled = true
+      observer.disconnect()
+    }
+  }
+  const frame = requestAnimationFrame(() => requestAnimationFrame(() => settle(performance.now())))
+  return () => {
+    settled = true
+    cancelAnimationFrame(frame)
+  }
+}
+
 const INTRO_END_MS = 1100
-const FIRST_GLITCH_MS = INTRO_END_MS + 2500
+/** Margin after the sequence's last frame before data-intro="done" removes it. */
+const INTRO_MARGIN_MS = 100
+/** The first glitch comes at least this long after the real end of the load sequence. */
+const FIRST_GLITCH_AFTER_MS = 2500
 const GLITCH_FLOOR_MS = 3000
 const CYAN_SLIPS = [-12, -8, -6, 6, 8, 12] as const
 const MAGENTA_SLIPS = [-6, -4, 4, 6] as const
@@ -183,19 +218,32 @@ export function startMotionRuntime(): () => void {
     delete root.dataset.motionReady
   })
 
-  // The load sequence plays once: after it, pausing and resuming must not replay it.
-  const introTimer = window.setTimeout(
-    () => {
-      root.dataset.intro = 'done'
-    },
-    Math.max(0, INTRO_END_MS + 100 - performance.now()),
-  )
-  cleanups.push(() => window.clearTimeout(introTimer))
+  // The load sequence plays once: after it, pausing and resuming must not replay it. Its CSS
+  // animations start with the first paint, not with navigation (on a slow phone the first paint
+  // comes about 0.9 s in), so its end is counted from there. When the boot log B1 plays, its head
+  // script ends the sequence itself (src/lib/boot.ts), bundle or not.
+  if (root.dataset.boot === undefined && root.dataset.intro !== 'done') {
+    let introTimer: number | undefined
+    const stopPaint = whenFirstPaint((firstPaint) => {
+      introTimer = window.setTimeout(
+        () => {
+          root.dataset.intro = 'done'
+        },
+        Math.max(0, firstPaint + INTRO_END_MS + INTRO_MARGIN_MS - performance.now()),
+      )
+    })
+    cleanups.push(() => {
+      stopPaint()
+      window.clearTimeout(introTimer)
+    })
+  }
 
   // Glitch scheduler: one event at a time, page-wide, never while paused, reduced or hidden.
   let timer: number | undefined
   let running: Animation | undefined
   let lastStart = Number.NEGATIVE_INFINITY
+  /** When the first glitch may come; unknown until the load sequence has ended. */
+  let firstGlitchAt: number | undefined
 
   const allowed = () => !readPaused() && !reduced.matches && !document.hidden
 
@@ -285,11 +333,24 @@ export function startMotionRuntime(): () => void {
       stop()
       return
     }
-    if (timer === undefined && !running) {
-      const sinceStart = performance.now()
-      schedule(sinceStart < FIRST_GLITCH_MS ? FIRST_GLITCH_MS - sinceStart : between(5000, 11000))
+    // Before the load sequence has ended there is no first slot yet: introEnded() resumes.
+    if (timer === undefined && !running && firstGlitchAt !== undefined) {
+      const now = performance.now()
+      schedule(now < firstGlitchAt ? firstGlitchAt - now : between(5000, 11000))
     }
   }
+
+  // The first glitch waits for the real end of the load sequence (data-intro="done", set above or
+  // by the boot log's head script, possibly before this runtime started), plus 2.5 s.
+  const introEnded = () => {
+    if (firstGlitchAt !== undefined || root.dataset.intro !== 'done') return
+    firstGlitchAt = performance.now() + FIRST_GLITCH_AFTER_MS
+    resume()
+  }
+  const introObserver = new MutationObserver(introEnded)
+  introObserver.observe(root, { attributes: true, attributeFilter: ['data-intro'] })
+  cleanups.push(() => introObserver.disconnect())
+  introEnded()
 
   resume()
   cleanups.push(subscribePaused(resume))
