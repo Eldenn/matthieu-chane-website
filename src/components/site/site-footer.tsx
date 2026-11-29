@@ -19,7 +19,7 @@ export function SiteFooter() {
             className="site-footer__logo"
           />
           <p className="site-footer__copy">{footer.copyright(buildInfo.year)}</p>
-          <p className="hud" lang={footer.tagline.lang}>
+          <p className="site-footer__tagline" lang={footer.tagline.lang}>
             {footer.tagline.text}
           </p>
           <p className="hud">

@@ -52,7 +52,6 @@ export const fr = frenchSpacing<SiteContent>({
     status: 'STATUT · OUVERT AUX POSTES ET AUX MISSIONS FREELANCE',
   },
   career: {
-    eyebrow: '01 // DEPUIS 2019',
     title: 'Parcours',
     intro: "J'ai plus de 7 ans d'expérience en développement web et mobile.",
     entries: [
@@ -114,14 +113,14 @@ export const fr = frenchSpacing<SiteContent>({
       ],
     },
     facts: [
-      { term: 'BASE', values: ['Bordeaux (Cenon), France'] },
-      { term: 'LANGUES', values: ['Français natif, anglais professionnel'] },
+      { term: 'Base', values: ['Bordeaux (Cenon), France'] },
+      { term: 'Langues', values: ['Français natif, anglais professionnel'] },
       {
-        term: 'FORMATION',
+        term: 'Formation',
         values: ['Licence pro TLWTM, Université de Poitiers (2019-2020)', 'BTS SIO (2017-2019)'],
       },
       {
-        term: 'STACK',
+        term: 'Stack',
         mono: true,
         values: [
           'React / React Native / TypeScript / JavaScript / Node.js / PHP / Symfony / MySQL / Redis / Java Android / Datadog / Git',
@@ -130,7 +129,6 @@ export const fr = frenchSpacing<SiteContent>({
     ],
   },
   project: {
-    eyebrow: '03 // PROJET PHARE // EN COURS',
     title: 'Coreloom UML',
     slogan: {
       text: 'Draw your software architectures in UML, and share them with a link.',
@@ -147,7 +145,7 @@ export const fr = frenchSpacing<SiteContent>({
       "Le projet est en cours : plusieurs fonctions de l'assistant sont derrière des feature flags désactivés par défaut.",
     stack: 'AdonisJS v7 / React 19 / TypeScript strict / pnpm / Turborepo',
     monorepo: 'Monorepo : une API, une application web et un CLI.',
-    meta: 'LICENCE MIT // OPEN SOURCE',
+    meta: 'Open source, licence MIT.',
     cta: {
       label: 'Voir le dépôt',
       hiddenLabel: ' Coreloom UML sur GitHub',
@@ -185,7 +183,7 @@ export const fr = frenchSpacing<SiteContent>({
   footer: {
     logoAlt: 'Matthieu Chane',
     copyright: (year) => `© ${year} Matthieu Chane`,
-    tagline: { text: 'SOFTWARE WITH TASTE', lang: 'en' },
+    tagline: { text: 'Software with taste.', lang: 'en' },
     source: {
       label: 'Code source : ',
       linkText: 'github.com/Eldenn/matthieu-chane-website',

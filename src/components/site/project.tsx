@@ -8,7 +8,7 @@ export function Project() {
   return (
     <section id="projet" aria-labelledby="projet-title" className="section section--nuit">
       <div className="container">
-        <SectionHead id="projet-title" eyebrow={project.eyebrow} title={project.title} />
+        <SectionHead id="projet-title" title={project.title} />
         <div className="project">
           <div className="project__text">
             <p className="project__slogan reveal" lang={project.slogan.lang}>
@@ -27,7 +27,7 @@ export function Project() {
               <p>{project.status}</p>
               <p className="project__stack">{project.stack}</p>
               <p>{project.monorepo}</p>
-              <p className="hud">{project.meta}</p>
+              <p className="project__meta">{project.meta}</p>
             </div>
             <div className="reveal">
               <ExternalLink href={project.cta.href} className="btn btn-primary">

@@ -17,7 +17,7 @@ export function Career() {
   return (
     <section id="parcours" aria-labelledby="parcours-title" className="section section--petrole">
       <div className="container">
-        <SectionHead id="parcours-title" eyebrow={career.eyebrow} title={career.title}>
+        <SectionHead id="parcours-title" title={career.title}>
           <p className="section-intro reveal">{career.intro}</p>
         </SectionHead>
         <div className="career">
@@ -50,7 +50,7 @@ export function Career() {
             <dl className="facts">
               {career.facts.map((fact) => (
                 <div key={fact.term}>
-                  <dt className="hud">{fact.term}</dt>
+                  <dt>{fact.term}</dt>
                   {fact.values.map((value) => (
                     <dd key={value} className={fact.mono ? 'facts__mono' : undefined}>
                       {value}

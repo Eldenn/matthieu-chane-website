@@ -555,6 +555,8 @@ html[data-motion='paused'] .motion-toggle__box {
 }
 .facts dt {
   margin-block-end: 4px;
+  font: 600 var(--type-small) / 1.4 var(--font-text);
+  color: var(--platine);
 }
 
 /* The project panel (spec §4.5): two clipped layers, the 1px border follows the cut. */
@@ -608,6 +610,10 @@ html[data-motion='paused'] .motion-toggle__box {
 }
 .project__stack {
   font: 400 var(--type-code) / 1.6 var(--font-mono);
+  color: var(--platine);
+}
+.project__meta {
+  font-size: var(--type-small);
   color: var(--platine);
 }
 
@@ -787,4 +793,8 @@ html[data-motion='paused'] .motion-toggle__box {
 .site-footer__source {
   font-size: var(--type-small);
   color: var(--platine);
+}
+.site-footer__tagline {
+  font: 600 var(--type-small) / 1.4 var(--font-text);
+  color: var(--os);
 }

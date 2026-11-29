@@ -82,7 +82,6 @@ export interface SiteContent {
     status: string
   }
   career: {
-    eyebrow: string
     title: string
     intro: string
     entries: CareerEntry[]
@@ -90,7 +89,6 @@ export interface SiteContent {
     facts: { term: string; values: string[]; mono?: boolean }[]
   }
   project: {
-    eyebrow: string
     title: string
     slogan: Phrase
     paragraphs: string[]
