@@ -278,7 +278,13 @@ export async function recordBoot(page: Page) {
           lastLines = serial
         }
         store.frames.push(frame)
-        if (!store.firstFrame && document.querySelector('h1 img')) {
+        // The first frame after the first paint (its paint entry exists): under a slow CPU a
+        // frame callback can run before anything is painted, and that frame is nobody's.
+        if (
+          !store.firstFrame &&
+          document.querySelector('h1 img') &&
+          performance.getEntriesByType('paint').length > 0
+        ) {
           store.firstFrame = {
             at: performance.now(),
             boot: root.getAttribute('data-boot'),
