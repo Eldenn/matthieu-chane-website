@@ -150,7 +150,9 @@ export function observeInView(element: HTMLElement | null) {
 
 /**
  * Calls back once with the time of the first paint (ms since navigation start): the buffered
- * paint entry, or two frames from now where paint timing is not supported. Returns a cancel.
+ * paint entry, or two frames from now where paint timing is not supported. That fallback counts
+ * from when the runtime starts, after hydration (about 1.6 s in on a slow phone), so the sequence
+ * ends late there: harmless, data-intro and the first glitch only come later. Returns a cancel.
  */
 function whenFirstPaint(callback: (time: number) => void): () => void {
   let settled = false

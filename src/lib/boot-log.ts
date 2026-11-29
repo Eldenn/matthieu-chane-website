@@ -83,7 +83,11 @@ function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match)
 }
 
-/** A measurement as printed: the slot unchanged, a number rounded; null when not a real value. */
+/**
+ * A measurement as printed: the slot unchanged, a number rounded; null when not a real value. 0 is
+ * not one either: a time of 0ms means "not measured" (responseEnd before the response), and a
+ * streak count of 0 never reaches here (fewer than MIN_COMMITS commits gives dataStreaks = null).
+ */
 function measured(value: BootValue | null, max = Number.POSITIVE_INFINITY): string | null {
   if (value === BOOT_SLOT) return value
   if (value === null || !Number.isFinite(value)) return null
