@@ -561,12 +561,14 @@ html[data-motion='paused'] .motion-toggle__box {
   margin-block: 8px;
 }
 .log__org,
-.log__outcome,
 .log__details {
   font-size: 16px;
   color: var(--platine);
 }
+/* Spec §2.5: the outcome, once Matthieu provides one, reads above the details. */
 .log__outcome {
+  max-width: 62ch;
+  font: 600 17px / 1.5 var(--font-text);
   color: var(--os);
 }
 .career__side {

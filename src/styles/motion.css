@@ -129,7 +129,7 @@
       animation: scan 9s linear infinite;
       will-change: transform;
     }
-    /* Off-screen blocks stop (data-inview is set by the runtime's IntersectionObserver) */
+    /* Off-screen blocks stop (data-inview is set by observeInView, which each block registers) */
     & .streaks[data-inview='false'] :is(.streaks__feed, .streaks__scan) {
       animation-play-state: paused;
       will-change: auto;
