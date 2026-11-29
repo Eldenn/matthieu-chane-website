@@ -29,27 +29,28 @@ export function BootLog() {
     fontsLoaded: BOOT_SLOT,
     interfaceReady: BOOT_SLOT,
   })
+  const item = (line: BootLine) => (
+    <li key={line.id} className="boot__line" data-boot-line={line.id} data-source={line.source}>
+      <LineText line={line} />
+    </li>
+  )
+  // `hidden` keeps it out of a page read without CSS; the motion gate's display wins over it.
   return (
-    <div className="boot" aria-hidden="true" inert data-boot-log="">
-      <div className="boot__window">
-        <ol className="boot__lines" role="list">
-          {lines.map((line) => (
-            <li
-              key={line.id}
-              className="boot__line"
-              data-boot-line={line.id}
-              data-source={line.source}
-            >
-              <LineText line={line} />
-            </li>
-          ))}
-        </ol>
-      </div>
-      <p className="boot__skip">{boot.skip}</p>
-      <div className="boot__bar" data-progress="">
+    <div className="boot" hidden aria-hidden="true" inert data-boot-log="">
+      <div className="boot__bar">
         {BOOT_STEPS.map((step) => (
           <span key={step} className="boot__step" data-step={step} />
         ))}
+      </div>
+      <p className="boot__skip">{boot.skip}</p>
+      {/* The build lines, always shown; under them, the measured lines in timeline order. */}
+      <div className="boot__window">
+        <ol className="boot__lines" role="list">
+          {lines.filter((line) => !VALUE_KEYS[line.id]).map(item)}
+        </ol>
+        <ol className="boot__lines boot__lines--measured" role="list">
+          {lines.filter((line) => VALUE_KEYS[line.id]).map(item)}
+        </ol>
       </div>
     </div>
   )
