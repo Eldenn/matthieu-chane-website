@@ -16,7 +16,15 @@ export interface Phrase {
  */
 export const TO_COMPLETE = '[à compléter]'
 
+/** The lane of an entry in the career tracks (spec §2.5). */
+export type CareerTrack = 'employee' | 'freelance' | 'mentor'
+
 export interface CareerEntry {
+  /** Suffix of the entry's element id (`parcours-{id}`), the target of its band. */
+  id: string
+  track: CareerTrack
+  /** The label printed in the entry's band. */
+  short: string
   /** Displayed dates, e.g. "Avr. 2024 — aujourd'hui". */
   start: { label: string; datetime: string }
   end: { label: string; datetime?: string }
@@ -147,6 +155,8 @@ export interface SiteContent {
     title: string
     intro: string
     entries: CareerEntry[]
+    /** The chart above the entries: its accessible name and its lane labels. */
+    tracks: { label: string; lanes: Record<CareerTrack, string> }
     way: { title: string; items: string[] }
     facts: { term: string; values: string[]; mono?: boolean }[]
   }

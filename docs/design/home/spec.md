@@ -141,7 +141,13 @@ Type: JetBrains Mono 700, 12px / 18px (14px / 22px in the windows from 900px), `
 Background `--petrole`.
 
 - Head: `h2` "Parcours" (`--signal`), then the intro paragraph (`--platine`). No eyebrow.
-- Layout ≥ 960px: two columns `grid-template-columns: 7fr 5fr; gap: 48px`. Left (heavier): the log of positions. Right: "Ma façon de travailler", then a description list (base, languages, training, stack).
+- **The tracks** come first, full width: a chart of three lanes (employee, freelance, mentor) with one band per entry. Design and reasons: `docs/design/home/career-tracks.md`.
+  - A `<nav>` named "Frise du parcours" (`copy.md` P-T-LABEL). Each band is a link to its entry in the log (`#parcours-{id}`); its visible text is the short label, and its accessible name is that label followed by the entry's title, organisation and dates (WCAG 2.5.3) (`copy.md` P-T-n).
+  - Every position is computed: `trackLayout()` (`src/lib/career-tracks.ts`) turns the entries' `datetime` values and the build date into month lines, passed to CSS as `--s`, `--e`, `--lane` and `--months`. The axis runs from the earliest start to the build month.
+  - ≥ 960px: time runs left to right, one grid column per month, year ticks above (the first year at the first month, then one per January; a year with fewer than four months on the axis has no tick), lane labels on the left. Under 960px the same grid turns: time runs up, the latest month on top, lanes are three columns, years on the left.
+  - A closed band: 1px `--acier` border, `--os` label, JetBrains Mono 12px (11px under 960px). A band with no end date is filled `--signal` with a `--nuit` label and has no edge on the side of today. Labels and ticks are not `.hud`. No brand motif is used (§2.1).
+  - The two Neat Protect entries are two adjacent bands: the joint is the change of title.
+- Layout ≥ 960px, under the tracks: two columns `grid-template-columns: 7fr 5fr; gap: 48px`. Left (heavier): the log of positions. Right: "Ma façon de travailler", then a description list (base, languages, training, stack).
 - Under 960px: one column, the log first.
 - **The log**: an ordered list (`<ol>`), reverse chronological. Each entry, in this order:
   - date range in JetBrains Mono 13px uppercase, `--platine`, tabular figures, `<time datetime="2024-04">`; 13px and not 12px because dates carry information (§12: 11 to 12px HUD never carries essential information alone). It is **not** `.hud` (class `log__dates`).
@@ -152,7 +158,7 @@ Background `--petrole`.
     2. otherwise the **details** sentence if the entry has one: `<p class="log__details">`, Chakra Petch 400, 16px, `--platine`;
     3. otherwise nothing: no element is rendered (no empty `<p>`, no dash, no "[à compléter]").
   - The Lead Tech duties are no longer a list: they are the details sentence of P-1 (`copy.md`). The `responsibilities` field and the `log__duties` list disappear.
-- A 1px vertical line in `--petrole-trait` runs on the left of the log, each entry has an 8 × 8px square marker on it (outlined `--acier` 1px). The line and markers are decorative (`aria-hidden="true"`). Motion: `motion.md` S3.
+- The log has no line and no markers. Each entry has the `id` its band points to; the targeted entry (`:target`) carries a 2px `--signal` mark on its left. From 700px the dates sit in a 12rem left column. Motion: `motion.md` S3 (on the tracks).
 - "Ma façon de travailler": `h3` + an unordered list of the four principles, each in Chakra Petch 600, 17px, `--os`. Unchanged: they are Matthieu's own words (BRAND §1 l.40).
 - Facts list: `<dl>`, `dt` in **text style**, Chakra Petch 600, 15px, `--acier`, sentence case (`Base`, `Langues`, `Formation`, `Stack`), not HUD; `dd` in Chakra Petch 16px `--os`. Stack values in JetBrains Mono 13px `--platine`, separated by `/`.
 
@@ -801,7 +807,7 @@ Rules:
 - Landmarks: header/nav, main, footer; one `h1` (the logo), one `h2` per section (Parcours, Coreloom UML, Contact, Colophon), `h3` inside (career titles, "Ma façon de travailler", the demo's principle). No section depends on an eyebrow to be named.
 - Skip link to `#contenu`. Every nav `href="#…"` resolves to an existing `id`; there is no `#piliers` any more.
 - All text pairs from §3. Body text ≥ 15px. HUD labels never carry essential information alone: the status is in the contact text, dates in the career are 13px body mono (not `.hud`), build info is supplementary.
-- Streaks (with or without data), scan lines, rule, career line and markers, caret, the demo sketch, the colour swatches: `aria-hidden="true"`. The meaning of the data streaks is said in text in the colophon (K-STREAKS).
+- Streaks (with or without data), scan lines, rule, the career tracks' year ticks, caret, the demo sketch, the colour swatches: `aria-hidden="true"`. The meaning of the data streaks is said in text in the colophon (K-STREAKS).
 - English fragments marked `lang="en"` (role line, hero tagline, footer tagline, slogan, job titles in English).
 - Focus visible everywhere (cyan in Night, nuit on yellow), never clipped by a cut corner.
 - Information never by colour alone: the demo's proposed lines have a `+` sign and a hidden label; the colour names and hex codes are text next to the swatches.

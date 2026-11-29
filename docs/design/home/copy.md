@@ -114,6 +114,23 @@ Voice (BRAND §2): French, plain words for what was measured, no game slang, no 
 
 No eyebrow (v1 P-EYEBROW `01 // DEPUIS 2019` is removed; the earliest date is in the log, P-6).
 
+### Tracks (the chart above the log)
+
+| ID        | Text                | Use                                     |
+| --------- | ------------------- | --------------------------------------- |
+| P-T-LABEL | `Frise du parcours` | Accessible name of the chart            |
+| P-T-L1    | `Salarié`           | Lane label                              |
+| P-T-L2    | `Freelance`         | Lane label                              |
+| P-T-L3    | `Mentor`            | Lane label                              |
+| P-T-1     | `NEAT · LEAD TECH`  | Band label of P-1 (id `neat-lead`)      |
+| P-T-2     | `NEAT · DEV`        | Band label of P-2 (id `neat-dev`)       |
+| P-T-3     | `OPENCLASSROOMS`    | Band label of P-3 (id `openclassrooms`) |
+| P-T-4     | `DOTMIND`           | Band label of P-4 (id `dotmind`)        |
+| P-T-5     | `CLIENTS DIRECTS`   | Band label of P-5 (id `freelance`)      |
+| P-T-6     | `CRITT`             | Band label of P-6 (id `critt`)          |
+
+Band labels are short names of the organisation line, not new facts. A band's link reads its label, then the entry's title, organisation and dates, to a screen reader. Year ticks are computed, not copy.
+
 ### Log (ordered list, most recent start first)
 
 | ID  | Dates (displayed / `datetime`)                  | Title (`h3`)                         | Organisation line                    | Details (fallback line)                                                                                                                                                                                                   | Source  |
@@ -288,22 +305,22 @@ The colophon makes no claim about Matthieu beyond K-INTRO (BRAND §1 l.57). Ever
 
 ## 10. Accessible names and hidden texts (summary)
 
-| Element                                                                                       | French text                                                                     |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Skip link                                                                                     | `Aller au contenu`                                                              |
-| `<nav>`                                                                                       | `aria-label="Navigation principale"`                                            |
-| Monogram link                                                                                 | `aria-label="Matthieu Chane, haut de page"`                                     |
-| Hero `h1` image                                                                               | `alt="Matthieu Chane"`                                                          |
-| Project button                                                                                | `aria-label="Voir le dépôt Coreloom UML sur GitHub"`                            |
-| Demo group                                                                                    | `role="group"`, `aria-labelledby` → J-PRINCIPLE-H3                              |
-| Demo status                                                                                   | `role="status"`, holds J-DEMO-S-\* (visible), prerendered with J-DEMO-S-PENDING |
-| Demo proposed lines                                                                           | visually hidden J-DEMO-ADDED-SR before them; the `+` signs are `aria-hidden`    |
-| Demo buttons                                                                                  | their visible text (J-DEMO-B-\*), no `aria-label`                               |
-| Contact list                                                                                  | `aria-label="Réseaux"`                                                          |
-| Footer logo                                                                                   | `alt="Matthieu Chane"`                                                          |
-| Sections                                                                                      | `aria-labelledby` → their `h2` (no extra label)                                 |
-| Streaks, scan gap, rule, career line and markers, caret, arrows, demo sketch, colour swatches | `aria-hidden="true"`, no text                                                   |
-| Boot screen B1 (§3.1)                                                                         | `aria-hidden="true"` and `inert`; no live region, no announcement, no button    |
+| Element                                                                                 | French text                                                                     |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Skip link                                                                               | `Aller au contenu`                                                              |
+| `<nav>`                                                                                 | `aria-label="Navigation principale"`                                            |
+| Monogram link                                                                           | `aria-label="Matthieu Chane, haut de page"`                                     |
+| Hero `h1` image                                                                         | `alt="Matthieu Chane"`                                                          |
+| Project button                                                                          | `aria-label="Voir le dépôt Coreloom UML sur GitHub"`                            |
+| Demo group                                                                              | `role="group"`, `aria-labelledby` → J-PRINCIPLE-H3                              |
+| Demo status                                                                             | `role="status"`, holds J-DEMO-S-\* (visible), prerendered with J-DEMO-S-PENDING |
+| Demo proposed lines                                                                     | visually hidden J-DEMO-ADDED-SR before them; the `+` signs are `aria-hidden`    |
+| Demo buttons                                                                            | their visible text (J-DEMO-B-\*), no `aria-label`                               |
+| Contact list                                                                            | `aria-label="Réseaux"`                                                          |
+| Footer logo                                                                             | `alt="Matthieu Chane"`                                                          |
+| Sections                                                                                | `aria-labelledby` → their `h2` (no extra label)                                 |
+| Streaks, scan gap, rule, career year ticks, caret, arrows, demo sketch, colour swatches | `aria-hidden="true"`, no text                                                   |
+| Boot screen B1 (§3.1)                                                                   | `aria-hidden="true"` and `inert`; no live region, no announcement, no button    |
 
 ---
 

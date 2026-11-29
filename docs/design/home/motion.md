@@ -72,7 +72,7 @@ Rules that every animation below follows:
 | C5  | Bordeaux clock       | Hero live HUD                                                             | Continuous (text, once a minute)  | text content                                       | every minute                                             | Static label                            |
 | S1  | Retract              | Hero streak block                                                         | Scroll (hero exit)                | transform                                          | scroll-linked                                            | None                                    |
 | S2  | Write head           | Night `h2` titles                                                         | Scroll (entry)                    | clip-path, transform, opacity (the head only)      | scroll-linked, once per pass                             | None                                    |
-| S3  | Playhead             | Career line and markers                                                   | Scroll (log in view)              | transform; background-color on markers             | scroll-linked                                            | None, markers outlined                  |
+| S3  | Print                | Career tracks (≥ 960px)                                                   | Scroll (tracks entering)          | clip-path                                          | scroll-linked                                            | None, tracks whole                      |
 | S4  | Corner cut           | Project panel                                                             | Scroll (entry)                    | clip-path, transform                               | scroll-linked                                            | None, cut at rest                       |
 | S6  | Rule draw            | Magenta rule                                                              | Scroll (entry)                    | transform                                          | scroll-linked                                            | None, drawn                             |
 | S7  | Streak return        | Contact streak block                                                      | Scroll (entry)                    | transform                                          | scroll-linked                                            | None                                    |
@@ -313,11 +313,12 @@ All scroll-driven animations are scroll-linked (they follow the scroll position,
 - Why `clip-path` is acceptable: one heading at a time, a box of at most 1080 × 140px, painted only while the user scrolls through a short range, never looping.
 - Headings are only revealed; they never glitch, shake or scramble. With the eyebrows gone, S2 is how every Night section opens.
 
-### S3 Playhead (career)
+### S3 Print (career tracks)
 
-- The log's left line: a `--signal` 1px line over the `--petrole-trait` line, `transform: scaleY(0) → scaleY(1)`, `transform-origin: top`. Timeline: `view-timeline: --log block` on the `<ol>`, range `cover 20% cover 80%`.
-- Each entry's 8px marker: `background-color: transparent → var(--signal)`, `border-color: var(--acier) → var(--signal)`, on the entry's own `view()`, range `entry 100% cover 50%`, keyframes stepped at the end (`0%, 95% { … } 100% { … }`) so the marker fills when the playhead passes it, not gradually.
-- `background-color` on an 8px square is a negligible paint. Decorative (`aria-hidden`), the dates carry the information.
+- The tracks (`.tracks`, `spec.md` §2.5), at 960px and above, where time runs left to right: `clip-path: inset(0 100% 0 0) → inset(0)` on the chart's own `view()`, range `entry 0% entry 100%`: like S2, it is complete once the chart is wholly on screen. The insets are `-8px` on the three sides that stay, so a band's focus ring is never cut. The chart is printed from its first month to today, so the order is chronological by construction.
+- Under 960px time runs up; a wipe would run against the scroll, so the chart takes S8 like any block.
+- Why `clip-path` is acceptable: one box of at most 1080 × 140px, painted only while the user scrolls through a short range, never looping (the terms of S2).
+- The log below has no animation of its own beyond S8. The line, the markers and the playhead of v2 are removed.
 
 ### S4 Corner cut (project panel)
 
@@ -486,8 +487,8 @@ Sum ≈ 84,850 px², an upper bound that counts whole boxes although only glyphs
 ## 9. Performance
 
 - **Compositor-only by default:** `transform` and `opacity`. Exceptions, each bounded:
-  - `clip-path`: L2 (one line, once), S2 (one heading at a time, scroll-linked), S4 (one panel, scroll-linked), H2 (one button, 160ms), G2 (set while invisible, not animated), B1 (window, line, exit jolt: one element each, once per first visit).
-  - `background-color`: S3 markers (8px), hovers.
+  - `clip-path`: L2 (one line, once), S2 (one heading at a time, scroll-linked), S3 (the career tracks, scroll-linked), S4 (one panel, scroll-linked), H2 (one button, 160ms), G2 (set while invisible, not animated), B1 (window, line, exit jolt: one element each, once per first visit).
+  - `background-color`: hovers.
   - `color` and SVG `stroke`: H6 (a few lines and one box, 200ms, on the visitor's action).
   - `background-position` is **not** used: the streak drift moves oversized layers with `transform`, because animating `background-position` repaints the whole block every frame. This holds for the data tile: the layer is `W + block width + W` wide (at most 1536 + 360 + 1536 = 3432px) and moves by `transform` only.
 - **`will-change: transform`** only on the moving streak wrappers (`__feed`, `__scan`, at most 4 elements) and only while they run: the rule lives in the same selector as the running animation, so reduced motion or off-screen blocks drop it. Nowhere else. No `will-change` on text.

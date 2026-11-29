@@ -56,6 +56,13 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
   // colophon has no link; the footer has the source link).
   expect(labels.slice(6)).toEqual([
     'a:Voir le projet',
+    // The career tracks: one link per entry, in the entries' order.
+    expect.stringMatching(/Lead Tech/),
+    expect.stringMatching(/Fullstack Developer/),
+    expect.stringMatching(/Mentor/),
+    expect.stringMatching(/Full Stack Developer/),
+    expect.stringMatching(/freelance/),
+    expect.stringMatching(/Analyste programmeur/),
     expect.stringMatching(/^a:Voir le dépôt/),
     'button:Accepter',
     'button:Refuser',

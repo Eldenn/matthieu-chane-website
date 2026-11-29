@@ -238,12 +238,6 @@
     .contact {
       view-timeline: --contact block;
     }
-    .log {
-      view-timeline: --log block;
-    }
-    .log__entry {
-      view-timeline: --entry block;
-    }
     .section-title {
       view-timeline: --title block;
     }
@@ -287,19 +281,6 @@
         animation-range: entry 0% entry 100%;
       }
 
-      /* S3 Playhead: a yellow line runs down the log; each marker fills as it passes
-         (background-color on an 8px square) */
-      & .log::after {
-        animation: playhead linear both;
-        animation-timeline: --log;
-        animation-range: cover 20% cover 80%;
-      }
-      & .log__entry::before {
-        animation: mark linear both;
-        animation-timeline: --entry;
-        animation-range: entry 100% cover 50%;
-      }
-
       /* S4 Corner cut: the project panel lifts, then its corner is cut (clip-path on one card,
          scroll-linked). It is finished once it is wholly on screen. */
       & .card {
@@ -327,6 +308,19 @@
         animation: lift linear both;
         animation-timeline: view();
         animation-range: entry 0% entry 100%;
+      }
+
+      /* S3 Print: the career tracks are printed from their first month to today as they enter
+         (clip-path on one box, scroll-linked, never looping, like S2). Complete once the chart is
+         wholly on screen, so a reader who stops scrolling, or a focused band, never meets a cut
+         chart. Only where time runs left to right; under 960px the chart takes S8. After S8,
+         which it replaces here. */
+      @media (width >= 960px) {
+        & .tracks {
+          animation: print-tracks linear both;
+          animation-timeline: view();
+          animation-range: entry 0% entry 100%;
+        }
       }
     }
   }
@@ -497,23 +491,13 @@
     transform: translateX(0);
   }
 }
-@keyframes playhead {
+/* 8px of room on every side that stays: a band's focus ring (2px at 3px) is never cut. */
+@keyframes print-tracks {
   from {
-    transform: scaleY(0);
+    clip-path: inset(-8px 100% -8px -8px);
   }
   to {
-    transform: scaleY(1);
-  }
-}
-@keyframes mark {
-  0%,
-  95% {
-    background-color: var(--petrole);
-    border-color: var(--acier);
-  }
-  100% {
-    background-color: var(--signal);
-    border-color: var(--signal);
+    clip-path: inset(-8px);
   }
 }
 /* Transform only: a scroll-linked fade would leave text faint (below WCAG contrast) wherever the

@@ -612,41 +612,127 @@
     grid-template-columns: 7fr 5fr;
   }
 }
-.log {
+/* The tracks: a grid of month lines; a band's lines (--s, --e) and lane (--lane) come from its
+   entry's dates (src/lib/career-tracks.ts). Under 960px time runs up, the latest month on top. */
+.tracks {
+  display: grid;
+  grid-template-columns: max-content repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto repeat(var(--months), 4px);
+  column-gap: 4px;
+  margin-bottom: 48px;
+}
+.tracks__year,
+.tracks__lane {
+  font: 400 var(--type-code) / 1.6 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--platine);
+}
+.tracks__year {
+  grid-column: 1;
+  /* The year sits above the line of its first month. */
+  grid-row: span 4 / calc(var(--months) + 3 - var(--s));
+  align-self: end;
+  padding-right: 4px;
+  border-bottom: 1px solid var(--petrole-trait);
+  font-size: 11px;
+  line-height: 1.2;
+}
+.tracks__lane {
+  grid-row: 1;
+  grid-column: calc(var(--lane) + 1);
+  padding-bottom: 4px;
+}
+.tracks__band {
+  grid-column: calc(var(--lane) + 1);
+  grid-row: calc(var(--months) + 3 - var(--e)) / calc(var(--months) + 3 - var(--s));
+  overflow: hidden;
+  /* A label never leaves its band: on a narrower screen it breaks instead. */
+  overflow-wrap: anywhere;
+  margin-block: 1px;
+  padding: 3px;
+  border: 1px solid var(--acier);
+  font: 400 11px / 1.3 var(--font-mono);
+  color: var(--os);
+  text-decoration: none;
+}
+.tracks__band:hover {
+  text-decoration: underline;
+}
+/* The focus ring (2px at 3px) reaches past the gap between lanes: the focused band goes on top. */
+.tracks__band:focus-visible {
   position: relative;
+  z-index: 1;
+}
+/* Still open: filled, and no edge on the side of today. */
+.tracks__band[data-open='true'] {
+  border-color: var(--signal);
+  border-top: 0;
+  background: var(--signal);
+  font-weight: 700;
+  color: var(--nuit);
+}
+@media (width >= 960px) {
+  .tracks {
+    grid-template-columns: max-content repeat(var(--months), minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 4px 0;
+  }
+  .tracks__year {
+    grid-row: 1;
+    grid-column: calc(var(--s) + 1) / calc(var(--e) + 1);
+    align-self: auto;
+    padding: 0 0 0 4px;
+    border-bottom: 0;
+    font-size: var(--type-code);
+    border-left: 1px solid var(--petrole-trait);
+  }
+  .tracks__lane {
+    grid-column: 1;
+    grid-row: calc(var(--lane) + 1);
+    align-self: center;
+    padding: 0 16px 0 0;
+  }
+  .tracks__band {
+    grid-column: calc(var(--s) + 1) / calc(var(--e) + 1);
+    grid-row: calc(var(--lane) + 1);
+    margin: 0 1px;
+    /* Known limit: a 12-month band holds NEAT · DEV at 960px until the axis reaches about 110 months
+       (mid-2028); then start the axis later or shorten the label. The overflow test will say so. */
+    padding: 7px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .tracks__band[data-open='true'] {
+    border-top: 1px solid var(--signal);
+    border-right: 0;
+    margin-right: 0;
+  }
+}
+.log {
   display: grid;
   gap: 32px;
-  padding: 0 0 0 32px;
   list-style: none;
 }
-.log::before,
-.log::after {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  left: 4px;
-  width: 1px;
-  background: var(--petrole-trait);
-}
-/* The playhead (S3): hidden at rest, drawn by motion.css. */
-.log::after {
-  background: var(--signal);
-  transform: scaleY(0);
-  transform-origin: top;
-}
+/* Room for the mark of the entry a band points to. */
 .log__entry {
-  position: relative;
+  padding-left: 16px;
+  scroll-margin-top: 24px;
 }
-.log__entry::before {
-  content: '';
-  position: absolute;
-  top: 5px;
-  left: -32px;
-  z-index: 1;
-  width: 8px;
-  height: 8px;
-  border: 1px solid var(--acier);
-  background: var(--petrole);
+.log__entry:target {
+  box-shadow: -2px 0 0 var(--signal);
+}
+@media (width >= 700px) {
+  .log__entry > div {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    column-gap: 16px;
+  }
+  .log__entry > div > :not(.log__dates) {
+    grid-column: 2;
+  }
+  .log__entry > div > .log__dates {
+    grid-row: 1 / span 3;
+  }
 }
 .log__dates {
   font: 400 var(--type-code) / 1.6 var(--font-mono);
@@ -656,7 +742,7 @@
   color: var(--platine);
 }
 .log__entry h3 {
-  margin-block: 8px;
+  margin-block: 0 8px;
 }
 .log__org,
 .log__details {
