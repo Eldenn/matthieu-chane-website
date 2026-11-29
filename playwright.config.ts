@@ -59,6 +59,12 @@ export default defineConfig({
     trace: 'retain-on-failure',
     locale: 'fr-FR',
     timezoneId: 'Europe/Paris',
+    // Every test is a returning visitor by default: the first-visit boot log (motion.md §3.1,
+    // ticket #6) never plays. Only the boot tests start from an empty state (support/boot.ts).
+    storageState: {
+      cookies: [],
+      origins: [{ origin: baseURL, localStorage: [{ name: 'mc-boot', value: 'seen' }] }],
+    },
   },
   projects,
   webServer: {

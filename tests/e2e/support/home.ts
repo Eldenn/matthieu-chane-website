@@ -26,7 +26,6 @@ export const DECORATIVE_SELECTORS = [
   '.rule',
   '.caret',
   '.out-link__arrow',
-  '.motion-toggle__box',
   '.demo__sketch',
   '.demo__sign',
   '.swatch',
@@ -51,11 +50,9 @@ export async function openHome(page: Page, path = '/') {
   await expect(page.locator('html')).toHaveAttribute('data-intro', 'done', { timeout: 10_000 })
 }
 
-/** Pauses through the nav control, waits for the shared state and the toggle's own transitions. */
+/** The still image of the page: asks for reduced motion, then waits for the transitions to end. */
 export async function pauseMotion(page: Page) {
-  await page.locator('.motion-toggle--nav').click()
-  await expect(page.locator('html')).toHaveAttribute('data-motion', 'paused')
-  // H5: the toggle's 160 ms colour feedback is user-driven and allowed; let it end.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForFunction(
     () =>
       !document

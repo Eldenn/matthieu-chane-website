@@ -2,10 +2,12 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
 import * as React from 'react'
 
+import { BootLog } from '@/components/site/boot-log'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
+import { BOOT_SCRIPT_ID, bootHeadScript, bootScriptConfig } from '@/lib/boot'
 import { ContentProvider, getContent, useContent } from '@/lib/i18n'
-import { motionHeadScript, startMotionRuntime } from '@/lib/motion'
+import { startMotionRuntime } from '@/lib/motion'
 import { seo } from '@/lib/seo'
 import bigShoulders900 from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2?url'
 import appCss from '@/styles/globals.css?url'
@@ -16,6 +18,14 @@ import appCss from '@/styles/globals.css?url'
 // <ContentProvider locale={locale}>. The components already read everything through useContent().
 const content = getContent()
 const head = seo(content)
+/**
+ * The first-visit boot log's head script (src/lib/boot.ts), built on the server from this build's
+ * values. The client does not ship its source: it reads the prerendered text back, so <head>
+ * hydrates unchanged and the router sees the script already in place (it is not run again).
+ */
+const bootScript = import.meta.env.SSR
+  ? bootHeadScript(bootScriptConfig(content.boot))
+  : (document.getElementById(BOOT_SCRIPT_ID)?.textContent ?? '')
 
 export const Route = createRootRoute({
   head: () => ({
@@ -41,7 +51,8 @@ export const Route = createRootRoute({
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ...head.links,
     ],
-    scripts: [{ children: motionHeadScript }],
+    // The boot screen's decision, before the first paint.
+    scripts: [{ id: BOOT_SCRIPT_ID, children: bootScript }],
   }),
   shellComponent: RootDocument,
   component: Layout,
@@ -49,7 +60,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    // The head script sets data-motion for a stored pause before React hydrates.
+    // The boot head script sets data-boot on <html> before React hydrates.
     <html lang={content.lang} data-theme="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
@@ -72,6 +83,7 @@ function Layout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <BootLog />
     </ContentProvider>
   )
 }

@@ -62,12 +62,6 @@ test.describe('axe (wcag2a, wcag2aa, wcag21aa, wcag22aa)', () => {
     await expectNoAxeViolations(page)
   })
 
-  test('paused', async ({ page }) => {
-    await openHome(page)
-    await pauseMotion(page)
-    await expectNoAxeViolations(page)
-  })
-
   test('each of the four demo states', async ({ page }) => {
     await openDemo(page)
     await inEveryDemoState(page, async () => expectNoAxeViolations(page))
@@ -157,7 +151,7 @@ const ALLOWED_PAIRS = new Set<string>([
 ])
 
 test('every text uses a colour pair allowed by BRAND §3', async ({ page }) => {
-  // Paused: the still image of the page.
+  // The still image of the page.
   await openHome(page)
   await pauseMotion(page)
   const pairs = await colourPairs(page)

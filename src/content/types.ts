@@ -1,6 +1,7 @@
 // The shape of every visible text of the site. One file per language implements it (fr.ts today);
 // components only read it through useContent() (src/lib/i18n.tsx), so adding a language never
 // touches a component.
+import type { BootLabels, BootStep } from '@/lib/boot-log'
 
 /** A text that may be in another language than the page (it is then marked with `lang`). */
 export interface Phrase {
@@ -110,12 +111,6 @@ export interface SiteContent {
     homeLabel: string
     links: { label: string; href: string }[]
   }
-  motionToggle: {
-    /** Always visible. */
-    short: string
-    /** Visible from 600px, always part of the accessible name. */
-    more: string
-  }
   hud: {
     version: string
     commit: string
@@ -137,6 +132,16 @@ export interface SiteContent {
     positioning: string
     cta: { label: string; href: string }
     status: string
+  }
+  /**
+   * The first-visit boot screen B1 (motion.md §3.1): line templates, `{name}` marking a value
+   * (src/lib/boot-log.ts), the line that says how to skip it, and the labels of its screen.
+   */
+  boot: BootLabels & {
+    skip: string
+    title: string
+    terms: Record<'build' | 'net' | 'assets' | 'ui', string>
+    steps: Record<BootStep, string>
   }
   career: {
     title: string

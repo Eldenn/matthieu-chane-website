@@ -1,6 +1,5 @@
 import { ExternalLink } from '@/components/site/external-link'
 import { HudSegments } from '@/components/site/hud-segments'
-import { MotionToggle } from '@/components/site/motion-toggle'
 import { buildInfo, buildSegments } from '@/lib/build-info'
 import { isProvided, useContent } from '@/lib/i18n'
 
@@ -33,7 +32,6 @@ export function SiteFooter() {
           </p>
           {isProvided(footer.legal) && <p className="site-footer__source">{footer.legal}</p>}
         </div>
-        <MotionToggle placement="footer" />
       </div>
     </footer>
   )

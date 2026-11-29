@@ -82,63 +82,8 @@
   color: var(--signal);
 }
 
-/* Pause control (motion.md §6). Its space is always reserved, so its arrival does not move the
-   nav links (no layout shift). It stays invisible, hence neither focusable nor in the
-   accessibility tree, until the motion runtime has hydrated (data-motion-ready): before that it
-   could not work. Never shown under reduced motion (nothing moves). */
-.motion-toggle {
-  display: inline-flex;
-  visibility: hidden;
-}
-html[data-motion-ready] .motion-toggle {
-  visibility: visible;
-}
-.motion-toggle {
-  align-items: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--os);
-  font: 400 var(--type-hud) / 1 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.motion-toggle__box {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid var(--acier);
-  background: transparent;
-}
-/* The pressed look follows html[data-motion='paused'], which the head script sets before the
-   first paint for a stored pause: hydration then only syncs aria-pressed, and nothing changes on
-   screen (no transition plays although the visitor did nothing). */
-html[data-motion='paused'] .motion-toggle {
-  color: var(--signal);
-}
-html[data-motion='paused'] .motion-toggle__box {
-  border-color: var(--signal);
-  background: var(--signal);
-}
-.motion-toggle--nav {
-  /* 44px hit area inside the 64px band: it reaches into the band's padding */
-  margin-block: -6px;
-  padding-inline-start: 16px;
-  border-inline-start: 1px solid var(--petrole-trait);
-}
-@media (prefers-reduced-motion: reduce) {
-  .motion-toggle {
-    display: none;
-  }
-}
-
 @media (width < 600px) {
-  /* Row 1: monogram and pause control; row 2: the four links. The nav spans both columns and
-     the toggle sits over its first row, so the links get the full width. */
+  /* Row 1: the monogram; row 2: the four links. */
   .site-nav {
     grid-column: 1 / -1;
     grid-row: 1;
@@ -158,23 +103,6 @@ html[data-motion='paused'] .motion-toggle__box {
     width: 44px;
     height: 44px;
     margin: -6px;
-  }
-  .site-header__inner > .motion-toggle {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: start;
-    margin-block: -6px 0;
-    padding-inline-start: 0;
-    border-inline-start: 0;
-  }
-  .motion-toggle__more {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 
@@ -351,19 +279,26 @@ html[data-motion='paused'] .motion-toggle__box {
   height: auto;
 }
 .hero__body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 24px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'tagline' 'positioning' 'cta' 'hud';
+  justify-items: start;
+  row-gap: 24px;
   max-width: 100%;
 }
 .hero__tagline {
+  grid-area: tagline;
   font: 600 var(--type-lead) / 1.3 var(--font-text);
 }
 .hero__positioning {
+  grid-area: positioning;
   max-width: 46ch;
   font-size: 18px;
   line-height: 1.55;
+}
+.hero__cta {
+  grid-area: cta;
 }
 .hero .hud {
   font-weight: 700;
@@ -371,9 +306,172 @@ html[data-motion='paused'] .motion-toggle__box {
   letter-spacing: 0.14em;
 }
 .hero__hud {
+  grid-area: hud;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+/* B1, the first-visit boot screen (motion.md §3.1, spec.md §2.4.1): the whole viewport in --nuit,
+   over the page. Top to bottom: the title and the skip line, the terminal windows (one per real
+   source, opened when its first value is shown), the percentage and the step bar. The --nuit
+   ground is eight bands, so the screen can tear off band by band when it leaves. No radius, no
+   blur: the windows' shadow is the hard cyan offset of the logotype.
+   Hidden here: only html[data-boot="playing"], in the motion gate, shows it. */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  overflow: clip;
+  color: var(--os);
+  font: 700 var(--type-hud) / 18px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.boot__bands {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+.boot__bands span {
+  /* 1px over the next band: no hairline of the page between two bands */
+  margin-block-end: -1px;
+  background: var(--nuit);
+}
+.boot__bands span:nth-child(odd) {
+  --boot-dir: -1;
+}
+.boot__screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  height: 100%;
+  max-width: var(--column);
+  margin-inline: auto;
+  padding: 24px var(--gutter) max(24px, env(safe-area-inset-bottom, 0px));
+}
+.boot__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--signal);
+  white-space: nowrap;
+}
+.boot__skip {
+  color: var(--acier);
+}
+/* The windows cascade down the column, each 6px over the one before; their place is reserved
+   from the first frame (visibility, not display), so one opening never moves another. */
+.boot__desk {
+  --term-w: min(340px, 100%);
+  --term-free: calc(100% - var(--term-w));
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.boot__term {
+  position: relative;
+  visibility: hidden;
+  box-sizing: border-box;
+  width: var(--term-w);
+  /* The panel, and under it the same box 6px down and right in --cyan: the logotype's hard
+     shadow, drawn as two flat layers (the brand has no box-shadow). */
+  padding: 0 6px 6px 0;
+  background:
+    linear-gradient(var(--petrole), var(--petrole)) 0 0 / calc(100% - 6px) calc(100% - 6px)
+      no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) 6px 6px / calc(100% - 6px) calc(100% - 6px) no-repeat;
+}
+.boot__term + .boot__term {
+  margin-block-start: -6px;
+}
+.boot__term:nth-child(2) {
+  margin-inline-start: calc(var(--term-free) * 0.6);
+}
+.boot__term:nth-child(3) {
+  margin-inline-start: calc(var(--term-free) * 0.22);
+}
+.boot__term:nth-child(4) {
+  margin-inline-start: calc(var(--term-free) * 0.86);
+}
+/* The magenta pass of a window that opens (motion.css, boot-slip): a frame, never a fill */
+.boot__term::after {
+  content: '';
+  position: absolute;
+  inset: 0 6px 6px 0;
+  border: 1px solid var(--magenta);
+  opacity: 0;
+}
+@media (width >= 900px) {
+  .boot__desk {
+    --term-w: 440px;
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
+.boot__term-title {
+  display: inline-block;
+  padding: 3px 24px 3px 12px;
+  background: var(--signal);
+  color: var(--nuit);
+  clip-path: var(--cut-sm);
+}
+.boot__lines {
+  margin: 0;
+  padding: 8px 12px 12px;
+  list-style: none;
+}
+.boot__line {
+  visibility: hidden;
+  white-space: nowrap;
+}
+.boot__value {
+  color: var(--signal);
+}
+.boot__load {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.boot__pct {
+  color: var(--signal);
+  font: 900 clamp(64px, 13vw, 144px) / 0.85 var(--font-display);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+/* The step bar (D5): one segment per real step, its name under it; done = filled, to do = a 1px
+   --acier border around a hollow (shape, not only colour). */
+.boot__bar {
+  display: flex;
+  gap: 6px;
+}
+.boot__step {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding-block-start: 26px;
+  overflow: clip;
+  color: var(--acier);
+  white-space: nowrap;
+}
+.boot__step::before,
+.boot__step::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 18px;
+  box-sizing: border-box;
+}
+.boot__step::before {
+  border: 1px solid var(--acier);
+}
+.boot__step::after {
+  transform-origin: left;
 }
 .caret {
   display: inline-block;

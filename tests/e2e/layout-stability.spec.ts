@@ -1,5 +1,5 @@
 // Layout stability at hydration: the header must not move when the motion runtime reveals the
-// pause control (data-motion-ready, QA-HOME-02), and nothing in the project section may move when
+// continuous effects (data-motion-ready, QA-HOME-02), and nothing in the project section may move when
 // the demo's buttons become visible (data-demo-ready, spec.md §2.7.1).
 import { expect, test, type Page } from '@playwright/test'
 

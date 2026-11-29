@@ -1,6 +1,6 @@
 # Homepage design spec
 
-Status: design spec v2 (anti-slop, wave 1), to implement. Companion files: `motion.md` (every animation), `copy.md` (every visible text, with sources), `../motion-rules-proposal.md` (proposed brand rule for animation).
+Status: design spec v2 (anti-slop, wave 1) plus the v4 full-screen boot B1 (ticket #6, §2.4.1; no pause control), to implement. Companion files: `motion.md` (every animation), `copy.md` (every visible text, with sources), `../motion-rules-proposal.md` (proposed brand rule for animation).
 
 Brand reference: `BRAND.md` v1.7 (sections quoted as §N). When this spec and BRAND disagree, BRAND wins, except on animation, where the decision to animate heavily is taken and `motion.md` applies. Open interpretations are listed at the end of this file.
 
@@ -37,7 +37,7 @@ Direction brief:
 - Three adjectives: **sharp, registered, alive.**
 - Anti-adjective: **decorative** (nothing moves or glows without a reason it can state).
 - References outside web SaaS: screen-print registration marks and press proofs, a book's colophon, site hazard tape (yellow and dark bands), oscilloscope traces, a code review on paper with additions marked in the margin.
-- What it is not: synthwave (no perspective grid, no sunset, no neon city), no game citation, no RGB-split text, no fake terminal noise, no fake AI typing.
+- What it is not: synthwave (no perspective grid, no sunset, no neon city), no game citation, no RGB-split text, no fake terminal noise, no fake AI typing. The one boot log of the page, B1 (§2.4.1, `motion.md` §3.1), is not noise: on a first visit it lists only true data (build values, steps measured in the visitor's browser), each line whole, and leaves out what is unknown.
 
 The squint test: a yellow block top left with a huge dark name, dark bands on the right edge, then a long column alternating petrol and night with yellow titles on the left. If the logo is removed, the yellow block, the right-edge streaks and the 45° cut still say "Matthieu Chane".
 
@@ -88,12 +88,11 @@ The magenta rule appears **once on the page**, in Contact. No other glow anywher
 
 ### 2.3 Nav
 
-- Band: `background: var(--nuit); border-bottom: 1px solid var(--petrole-trait)` (§8). Not sticky (the page is short, a sticky bar would cost 64 to 104px of a 400px wide phone screen; the pause control is repeated in the footer, see `motion.md` §6).
+- Band: `background: var(--nuit); border-bottom: 1px solid var(--petrole-trait)` (§8). Not sticky (the page is short, a sticky bar would cost 64 to 104px of a 400px wide phone screen).
 - Left: link to `#top` wrapping `monogramme-signal.svg` at **32 × 32px**. The link carries `aria-label="Matthieu Chane, haut de page"`; the `<img>` has `alt=""`.
 - Right: list of in-page links, JetBrains Mono 12px, uppercase, `letter-spacing: .14em`, colour `--os`, hover and focus colour `--signal`, no underline (§8). Links, in this order: **Parcours, Projet, Contact, Colophon** (`copy.md` N-\*). Every `href="#…"` targets an existing `id`. These are interface labels (BRAND §8 navigation), not HUD.
-- Far right, after a 1px `--petrole-trait` vertical divider: the **pause control** (spec in `motion.md` §6).
 - Vertical padding: 16px, so the band is 64px high. This is the monogram's protection zone: the M of the monogram is about 52% of its height (264 / 512 units of the viewBox), so about 17px at 32px; 16px of padding plus the band's edge is the closest the scale allows. Horizontally keep at least 24px between the monogram and the first link.
-- Under 600px: row 1 = monogram (left) and pause control (right); row 2 = the four links, `flex-wrap: wrap`, gap 8px 16px. No horizontal scroll.
+- Under 600px: row 1 = the monogram; row 2 = the four links, `flex-wrap: wrap`, gap 8px 16px. No horizontal scroll.
 
 ### 2.4 Hero (Signal mode)
 
@@ -113,6 +112,29 @@ The streaks are the commits of this repository when the build has the history, t
 Dosage check (§3): yellow is about 65% of the hero, nuit (logo, text, streak bars) about 25%, cyan and magenta (streak bars, logo shadow) about 10%. With data the spacing is 40 to 64px instead of 44px, so the dark share of the streak block is at most the recipe's (9/40 of a group instead of 9/44): the dosage holds.
 
 Logo size and protection zone, which drive the hero's left padding and the streak gap, are in §3.3.
+
+#### 2.4.1 Boot screen (B1, first visit only)
+
+Behaviour and timing: `motion.md` §3.1. Texts: `copy.md` §3.1. As built: `src/components/site/boot-log.tsx` (rendered by the root layout, after the footer), `.boot` in `site.css`, its states and animations in `motion.css`.
+
+**Box.** `position: fixed; inset: 0; z-index: 100`: exactly the viewport, over the whole page (it is outside the hero, whose container query would otherwise be its containing block). `display: none` unless `html[data-boot="playing"]`, inside the motion gate. `aria-hidden="true"`, `inert`, `hidden`.
+
+**Ground.** Eight `--nuit` bands, one eighth of the height each, 1px over the next (no hairline of the page between two). They are what tears off at the exit; each has its rank in the tear (`--boot-i`: 3, 0, 5, 1, 7, 2, 6, 4 from the top).
+
+**Content** (`.boot__screen`, the page column: `max-width: var(--column)`, padding 24px and the gutter), top to bottom:
+
+1. First line: the title B-TITLE in `--signal` (left), B-SKIP in `--acier` (right).
+2. The windows (`.boot__desk`, centred in the free height): four `.boot__term`, 340px wide (440px from 900px, the whole column under 356px), in a cascade: each 6px over the one before, shifted by 0, 60%, 22% and 86% of the free width. Their place is reserved from the first frame (`visibility`), so one opening never moves another.
+   - A window: `--petrole` panel, no border, no radius; a title tab `0n NAME` in `--nuit` on `--signal` with the small cut corner (`--cut-sm`); its lines in `--os`, the measured values in `--signal`.
+   - Its shadow: the same box 6px down and right, flat `--cyan`: the hard shadow of the logotype. It is a second background layer, not a `box-shadow` (the brand has none).
+3. The percentage: Big Shoulders Display 900, `clamp(64px, 13vw, 144px)`, `--signal`, tabular digits, three digits and the sign in one text run (`017%`), so it never shifts.
+4. The step bar: six segments of equal width, 18px high, 6px apart, each with its name under it (B-STEP-\*). To do: a 1px `--acier` outline, name in `--acier`. Done: filled `--signal`, name in `--signal` (shape and colour).
+
+Type: JetBrains Mono 700, 12px / 18px (14px / 22px in the windows from 900px), `letter-spacing: 0.14em`, capitals.
+
+**Colours.** `--nuit`, `--petrole`, `--signal`, `--os`, `--acier`, `--cyan`, and `--magenta` for the frame that slips when a window opens. Pairs: nuit on signal; os, signal and acier on nuit or petrole (§4.1).
+
+**Small screens.** At 400px the windows take 340px and overlap in a tighter cascade; the six step names fit (5 characters at most). The screen clips what does not fit a very short viewport (`overflow: clip`): the bar and the percentage, at the bottom, always stay.
 
 ### 2.5 Career (`#parcours`, Night)
 
@@ -232,7 +254,7 @@ Transitions: `accept` (pending → accepted), `reject` (pending → rejected), `
 - `demo__actions`: `display: flex; flex-wrap: wrap; gap: 12px`, `min-block-size: 44px`. `.btn-ghost` (platine text, 1px acier inset border, no cut corner, §8), min 44 × 44px. The two pending buttons fit on one row down to a 360px viewport.
 - All texts on `--petrole-clair` or `--nuit` use the §3 pairs (os, platine, acier, cyan). Nothing on yellow.
 
-**Motion:** `motion.md` H6 (user-triggered, 200ms at most, `ease-out`, instant under reduced motion, not stopped by the pause control) and S4 (corner cut of the panel on entry). Nothing in the demo moves on its own.
+**Motion:** `motion.md` H6 (user-triggered, 200ms at most, `ease-out`, instant under reduced motion) and S4 (corner cut of the panel on entry). Nothing in the demo moves on its own.
 
 ### 2.8 Contact (`#contact`, Night)
 
@@ -305,7 +327,6 @@ Background `--petrole`, `border-top: 1px solid var(--petrole-trait)`, `padding-b
 - Left: `logotype-horizontal-petrole.svg` at 24px high (about 167px wide, above the 120px threshold), `alt="Matthieu Chane"` (it is not a heading). Then `© <build year> Matthieu Chane`, Chakra Petch 15px `--platine`.
 - Then the tagline as **text**: `Software with taste.` (`lang="en"`, with its full stop, §1 l.72: a full stop in a text), Chakra Petch 600, 15px, `--platine`. Not HUD.
 - Then the HUD build line (`--acier`, 12px): `VERSION x.y.z // COMMIT abc1234 // BUILD AAAA-MM-JJ` (on petrol the separator is `//`).
-- Right (left on mobile, wraps under): the second pause control (same state as the nav one).
 - Source code link: see `copy.md` F-SRC (the repository is public).
 
 ---
@@ -746,12 +767,13 @@ BRAND §2 l.95: a HUD label must say something true (a date, a version, a real s
 | Pillar card labels and `PREUVE // CE SITE`                  | **Removed** with the section.                                                                         |
 | Footer tagline `SOFTWARE WITH TASTE`                        | **Convert** to the text `Software with taste.` (§2.10).                                               |
 | Footer build line                                           | **Keep** `.hud`: true values.                                                                         |
+| Boot log B1 (v3, first visit only, §2.4.1)                  | **Keep** `.hud`: each line is a build value or a browser measurement; unknown = line absent.          |
 
-Not HUD and unchanged: nav links, buttons, the pause control's label, the contact network names, the career dates (13px, `log__dates`). They use mono capitals as BRAND §8 interface styles, not as HUD labels.
+Not HUD and unchanged: nav links, buttons, the contact network names, the career dates (13px, `log__dates`). They use mono capitals as BRAND §8 interface styles, not as HUD labels.
 
 How a section opens without an eyebrow: the `h2` comes first, printed by the write head (`motion.md` S2), followed by the intro paragraph when there is one. Contact already worked that way in v1.
 
-Oracle: no text on the page matches `/\b\d{2} \/\//` and every `.hud` element is one of the four kept uses above.
+Oracle: no text on the page matches `/\b\d{2} \/\//` and every `.hud` element is one of the five kept uses above (four, plus B1 on a first visit).
 
 ---
 
@@ -762,14 +784,14 @@ Oracle: no text on the page matches `/\b\d{2} \/\//` and every `.hud` element is
 | ≥ 960px           | Career 7fr/5fr, project 6fr/5fr (demo panel on the right).                                                                                                                                                                                                                                                                                                                                                          |
 | 700 to 959px      | Career and project one column (project: text, then the panel). Streaks `min(30%, 360px)` in hero, `min(24%, 280px)` in contact. Colophon rows `10rem 1fr`.                                                                                                                                                                                                                                                          |
 | < 700px           | Streaks 14% wide (§9), hero `--logo-w: 58cqi`, contact padding-right `calc(14% + 16px)`, contact links one per row, colophon `dt` above `dd`.                                                                                                                                                                                                                                                                       |
-| < 600px           | Nav on two rows (monogram + pause / links).                                                                                                                                                                                                                                                                                                                                                                         |
+| < 600px           | Nav on two rows (monogram / links).                                                                                                                                                                                                                                                                                                                                                                                 |
 | 400px (reference) | No horizontal scroll. Hero logo 232px wide, zone 46px. Every heading fits: the longest single word in an `h2` ("PARCOURS", "CORELOOM", "COLOPHON") is under 300px at 38px Big Shoulders. Contact addresses wrap with `overflow-wrap: anywhere`. HUD build line wraps on `·` and `//`. The demo's two pending buttons sit on one row; its longest code line (≈ 195px) fits the code block (≈ 288px inside at 400px). |
 
 Rules:
 
 - No `100vw` widths anywhere (scrollbar overflow on desktop). Use `%`, `cqi`, or the column.
 - `overflow: clip` (not `hidden`, so no scroll container is created) on the hero and the contact section, because of the moving streak layers. Never on `html` or `body`: hiding overflow there would hide bugs.
-- Touch targets at least 44 × 44px for the pause control, buttons (the demo's included) and contact links; nav links at least 24 × 24px with 8px spacing (WCAG 2.5.8).
+- Touch targets at least 44 × 44px for buttons (the demo's included) and contact links; nav links at least 24 × 24px with 8px spacing (WCAG 2.5.8).
 - Test at 400 × 800, 360 × 740, 768 × 1024, 1280 × 800, 1440 × 900, and at 200% zoom on 1280 (equivalent to 640px).
 
 ---
@@ -782,10 +804,11 @@ Rules:
 - Streaks (with or without data), scan lines, rule, career line and markers, caret, the demo sketch, the colour swatches: `aria-hidden="true"`. The meaning of the data streaks is said in text in the colophon (K-STREAKS).
 - English fragments marked `lang="en"` (role line, hero tagline, footer tagline, slogan, job titles in English).
 - Focus visible everywhere (cyan in Night, nuit on yellow), never clipped by a cut corner.
-- Information never by colour alone: the pause control state uses shape and `aria-pressed`; the demo's proposed lines have a `+` sign and a hidden label; the colour names and hex codes are text next to the swatches.
+- Information never by colour alone: the demo's proposed lines have a `+` sign and a hidden label; the colour names and hex codes are text next to the swatches.
 - **Demo**: native buttons in a named group; focus moved to the first button of the new set, never on `body` (§2.7.1); one `role="status"` region, prerendered with the pending sentence, replaced once per action; no automatic decision ever; without JS, no visible dead button and no layout shift at hydration; transitions instant under reduced motion; no area larger than 87,296 px² changes luminance on a state change (`motion.md` §8).
 - **Career**: no element renders "[à compléter]" or `TO_COMPLETE`, no empty `p`/`li`, no line ending with "—" or ":".
-- Motion: `motion.md` §6 to §8 (pause control, reduced motion, flash budget).
+- Motion: `motion.md` §7 and §8 (reduced motion, flash budget); there is no pause control since v4 (`motion.md` §6).
+- **Boot log B1** (first visit only): `aria-hidden="true"` and `inert`, nothing focusable inside, no live region, no announcement; any key or pointer ends it without `preventDefault`, so the Tab order and the focus are never held or covered; never shown under reduced motion or without JavaScript; it leaves once, each pixel changing once, so it is never a flash (`motion.md` §3.1, §8).
 - No `target="_blank"`. No tracker, no third-party request.
 - axe (WCAG 2.2 A and AA tags) passes on the page and on each of the four demo states.
 
@@ -798,10 +821,12 @@ Rules:
 3. **Monogram protection zone in the nav.** A strict M-height zone around a 32px monogram is about 17px; the nav gives 16px vertically (spacing scale) and 24px horizontally. To validate, or the nav grows to 72px (padding 20px is off-scale).
 4. **Logotype as `h1`.** The hero name is the supplied SVG, not live text in Big Shoulders. The BRAND hero size `clamp(64px, 17vw, 208px)` becomes a width rule for the image (§3.3).
 5. **Spacing scale vs explicit values.** BRAND §9 forbids other values but BRAND §8/§9 themselves use 13/22px, 18px, 10 to 11px, and `clamp(56px, 9vw, 104px)`. I keep the explicit component values and use the scale everywhere else.
-6. **Nav not sticky.** Chosen for small screens; the pause control is therefore duplicated in the footer.
+6. **Nav not sticky.** Chosen for small screens.
 7. **"Annuler" means undoing an accepted diff.** BRAND §1 l.45 lists "accepter, refuser ou annuler" without saying what "annuler" does; the Coreloom UML README (l.63-64, "accept, reject or undo") says undo. The demo therefore offers "Annuler" only after "Accepter". To confirm with Matthieu (non-blocking).
 8. **Ten colours, not eleven.** BRAND §3 l.108 says "Onze couleurs" and lists ten. The colophon states the count it shows ("Dix couleurs"). To correct in BRAND, or Matthieu names the eleventh colour.
 9. **Data streaks are still the §7.2 recipe.** Colours, stripe widths (9/4/2px), positions inside a group (0, 13, 31px), mask, fade, right edge and width are unchanged; only the trailing gap of each group varies (40 to 64px groups instead of 44px). Read as "même recette, autre rythme". To validate.
 10. **Outcome replaces details.** When an outcome is provided it is the entry's one line, and the details sentence is no longer shown (§2.5). For Lead Tech this hides the duties sentence: if Matthieu wants both, the outcome goes first and details second, still without labels.
 11. **Colophon sentence on art direction.** K-INTRO switches BRAND §1 l.57 to the first person ("ce n'est pas un métier séparé : c'est ma manière de faire le reste"), as the v1 pillar card did. To validate with Matthieu, with K-MOTION.
 12. **Tables in HUD style.** BRAND §8 l.319 sets table headers in HUD style. The colophon uses lists instead of a table, so HUD stays reserved for data (§4.7).
+13. **Boot log and BRAND §13.7.** BRAND §13.7 forbids "faux texte technique". B1 (§2.4.1) shows only true values, so it does not break the letter of that rule, but it is a terminal-like log the brand never described. An amendment is proposed in `../motion-rules-proposal.md`. To validate with Matthieu.
+14. **Duration origin of B1.** It is counted from the first paint, not from the navigation start: 1.5s at most, 1.42s in theory since the exit cap is 1000ms (`motion.md` §3.1). On a slow phone the first paint comes ≈ 0.9s after the navigation start, so the log ends ≈ 2.3s after the navigation start. This is the CTO's decision, raised with the user, and reversible.

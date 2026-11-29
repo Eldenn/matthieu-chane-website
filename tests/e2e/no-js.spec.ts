@@ -6,9 +6,7 @@ import { SECTION_IDS } from './support/home'
 
 test.use({ javaScriptEnabled: false })
 
-test('without JavaScript: every section visible, no loop, no pause control, static clock', async ({
-  page,
-}) => {
+test('without JavaScript: every section visible, no loop, static clock', async ({ page }) => {
   await page.goto('/')
   await page.waitForTimeout(1_500) // past the CSS load sequence (≤ 1.1 s)
   for (const id of SECTION_IDS) {
@@ -16,8 +14,6 @@ test('without JavaScript: every section visible, no loop, no pause control, stat
     await section.scrollIntoViewIfNeeded()
     await expect(section.locator('h2')).toBeVisible()
   }
-  await expect(page.locator('.motion-toggle--nav')).toBeHidden()
-  await expect(page.locator('.motion-toggle--footer')).toBeHidden()
   await expect(page.locator('.hud-clock')).toHaveText('BORDEAUX · EUROPE/PARIS')
   const loops = await page.evaluate(
     () =>
@@ -41,4 +37,41 @@ test('without JavaScript: the demo shows its complete pending state and no dead 
 }) => {
   await page.goto('/')
   await expectStaticPendingDemo(page)
+})
+
+test.describe('first visit', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test('without JavaScript: no boot log, no data-boot, the hero complete (ticket #6, D6)', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await page.waitForTimeout(1_500) // past the CSS load sequence and the boot log's 1.5 s
+    expect(await page.locator('html').getAttribute('data-boot')).toBeNull()
+    // Review 6: the prerendered container is `hidden`, so even without CSS (text browser, reader
+    // view) no line shows without its value; the motion gate's CSS is what shows it.
+    await expect(page.locator('[data-boot-log]')).toHaveAttribute('hidden', '')
+    expect(await page.locator('html').getAttribute('data-boot-progress')).toBeNull()
+    // Positive control: the prerendered lines and step segments exist, so the loop below is
+    // not run over an empty set.
+    const parts = page.locator('[data-boot-log] [data-boot-line], [data-boot-log] [data-step]')
+    expect(await page.locator('[data-boot-log] [data-step]').count()).toBe(6)
+    expect(await page.locator('[data-boot-log] [data-boot-line]').count()).toBeGreaterThan(0)
+    for (const part of await parts.all()) {
+      await expect(part).toBeHidden()
+    }
+    for (const selector of [
+      'h1 img',
+      '.hero__tagline',
+      '.hero__positioning',
+      '.hero__cta',
+      '.hero__hud',
+    ]) {
+      await expect(page.locator(selector)).toBeVisible()
+      expect(
+        await page.locator(selector).evaluate((el) => Number(getComputedStyle(el).opacity)),
+        selector,
+      ).toBe(1)
+    }
+  })
 })
