@@ -438,6 +438,8 @@ html[data-motion='paused'] .motion-toggle__box {
   /* Packed at the top (main-end of a column-reverse), right under the build lines */
   justify-content: flex-end;
   align-content: flex-start;
+  /* = the cartouche's padding: a wrapped column starts at the cartouche's outer edge, wholly out */
+  column-gap: 12px;
   overflow: clip;
 }
 .boot__line {
