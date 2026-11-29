@@ -135,6 +135,22 @@ for (const input of ['Enter', 'Space', 'click'] as const satisfies readonly Inpu
   })
 }
 
+test('a held key takes one decision, and a hidden button decides nothing', async ({ page }) => {
+  await openDemo(page)
+  await button(page, 'accept').focus()
+  // Playwright sends keydown with repeat: true while the key is already down (auto-repeat).
+  for (let i = 0; i < 6; i++) await page.keyboard.down('Enter')
+  await page.keyboard.up('Enter')
+  await expect(demo(page)).toHaveAttribute('data-state', 'accepted')
+  expectState(await readDemo(page), 'accepted')
+  expect((await readDemo(page)).focused).toBe('undo')
+  // The transition table holds by construction: a click on a hidden button is ignored.
+  for (const decision of ['accept', 'reject', 'reset'] as const) {
+    await button(page, decision).evaluate((el) => (el as HTMLButtonElement).click())
+    await expect(demo(page)).toHaveAttribute('data-state', 'accepted')
+  }
+})
+
 test('focus never falls on body during a decision', async ({ page }) => {
   await openDemo(page)
   // Every focus change in the document, recorded synchronously.
