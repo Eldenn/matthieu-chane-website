@@ -178,13 +178,15 @@ test.describe('generator (pure, no page)', () => {
 })
 
 /**
- * The activity the build should have drawn: BUILD_ACTIVITY when the build had it (the web server
- * builds with this same environment), otherwise git at the commit shown in the HUD, or at HEAD
- * when the build left the commit out (dirty tree: HEAD is the build's history in CI and in a
- * normal run, which builds right before testing).
+ * The activity the build should have drawn, by the build's own rule (vite.config.ts):
+ * BUILD_ACTIVITY when it is set and not blank (the web server builds with this same environment;
+ * malformed gives null), otherwise git at the commit shown in the HUD, or at HEAD when the build
+ * left the commit out (dirty tree: HEAD is the build's history in CI and in a normal run, which
+ * builds right before testing). Blank or absent BUILD_ACTIVITY both mean "ask git".
  */
 function expectedActivity(commit: string | undefined): number[] | null {
-  if (process.env.BUILD_ACTIVITY !== undefined) return parseActivity(process.env.BUILD_ACTIVITY)
+  const fromEnv = process.env.BUILD_ACTIVITY?.trim()
+  if (fromEnv) return parseActivity(fromEnv)
   const run = git(process.cwd())
   return readGitActivity((args) =>
     run(args[0] === 'log' && commit ? [...GIT_LOG_ARGS.slice(0, -1), commit] : args),

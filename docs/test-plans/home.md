@@ -15,7 +15,7 @@ E2E_SKIP_BUILD=1 E2E_MEASURE=1 E2E_MEASURE_OUT=/path/smoothness.json pnpm test:e
 - The web server is `node .output/server/index.mjs` on a free port chosen by `playwright.config.ts`.
 - CI: job `e2e` in `.github/workflows/ci.yml`, on every pull request, with the whole git history (`fetch-depth: 0`, D9). It installs Chromium with `pnpm exec playwright install --with-deps chromium` and uploads the HTML report and traces.
 - Browsers: `@playwright/test` 1.63.0 (Chromium build 1243, Firefox build 1543), `@axe-core/playwright` 4.13.0.
-- The data streaks tests are valid with and without a history: with one, the hero must draw the commits of the build and the colophon must say how many; without one (shallow clone, no `.git`, `BUILD_ACTIVITY=""`), the hero must draw the BRAND recipe and the colophon has no Stries row. Both cases were run on c2898a9 (full clone: 24 commits; `git clone --depth 1`: recipe), 79 passed each.
+- The data streaks tests are valid with and without a history: with one, the hero must draw the commits of the build and the colophon must say how many; without one (shallow clone, no `.git`, or a malformed `BUILD_ACTIVITY`; a blank `BUILD_ACTIVITY` counts as absent and git is asked), the hero must draw the BRAND recipe and the colophon has no Stries row. Both cases were run on c2898a9 (full clone: 24 commits; `git clone --depth 1`: recipe), 79 passed each.
 
 ## Oracles
 
@@ -24,7 +24,7 @@ E2E_SKIP_BUILD=1 E2E_MEASURE=1 E2E_MEASURE_OUT=/path/smoothness.json pnpm test:e
 - **Demo:** `data-state` on `.demo`, the `<code>` text of the view lines, the visible buttons, `document.activeElement`, a MutationObserver on the `role="status"` region (from `DOMContentLoaded`), and the decision contract of `tests/e2e/support/demo.ts` (texts of copy.md J-DEMO-\*, the state machine of spec §2.7.1).
 - **Flash area:** real pixels. Two screenshots (motion paused, same scroll position, transitions done) decoded with `node:zlib` (`tests/e2e/support/flash.ts`); a pixel counts when its relative luminance changes by 0.1 or more and the darker state is below 0.80 (WCAG 2.2 definition); the count must stay under 341 × 256 = 87,296 px².
 - **Hydration:** React DOM marks every node it hydrates or creates with an own `__reactFiber$…` key; a MutationObserver checks that key on each `data-inview` write.
-- **Data streaks:** the generator's own functions (`src/lib/git-activity.ts`), git at the commit shown in the HUD (or HEAD when the build left it out), or `BUILD_ACTIVITY` when the build had it.
+- **Data streaks:** the generator's own functions (`src/lib/git-activity.ts`), git at the commit shown in the HUD (or HEAD when the build left it out), or `BUILD_ACTIVITY` when the build had a non-blank one.
 - **Brand guards:** computed styles of every element and of its `::before` and `::after`.
 - **Network:** every request seen by the page, compared with the origin of the test server.
 
