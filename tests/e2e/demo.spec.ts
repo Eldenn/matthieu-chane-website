@@ -314,8 +314,11 @@ test('decision feedback: transitions of 200 ms at most, on the demo only, none l
       expect(a.iterations, `${a.name} on ${a.target}`).toBe(1)
       expect(a.total, `${a.name} on ${a.target}`).toBeLessThanOrEqual(200)
     }
-    await page.waitForTimeout(300)
-    expect(await demoAnimations(page), `after ${step.decision}`).toEqual([])
+    // None left running: wait actively (a loaded machine delays the frames, not the rule); a
+    // stuck or infinite animation still fails at the timeout.
+    await expect
+      .poll(() => demoAnimations(page), { message: `after ${step.decision}`, timeout: 3_000 })
+      .toEqual([])
   }
   // The text of the view is fully opaque once the feedback is over.
   const faint = await demo(page)
@@ -392,6 +395,9 @@ async function still(page: Page, scrollY: number) {
 
 for (const width of [1280, 400]) {
   test(`no state change lights up more than the flash area, at ${width} px`, async ({ page }) => {
+    // 1100 px high: the demo is about 725 px tall at 1280 and at 400 px (measured on 64f0d5c),
+    // and once centred it must stay entirely in the viewport after the focus moves (which may
+    // scroll a little) and on every screenshot (positive control in still()).
     await page.setViewportSize({ width, height: 1100 })
     await openDemo(page)
     await pauseMotion(page)
@@ -442,7 +448,8 @@ test('no background changes and nothing below the panel moves between states', a
   await button(page, 'accept').focus()
   for (const step of TOUR) {
     await decide(page, step.decision, 'Enter')
-    await page.waitForTimeout(250)
+    // Read the settled state, once the decision feedback is over (active wait, load-proof).
+    await expect.poll(() => demoAnimations(page), { timeout: 3_000 }).toEqual([])
     const now = await read()
     expect(now.signal, step.to).toEqual([])
     // The same set of backgrounds and fills in every state: none switches on or off.
