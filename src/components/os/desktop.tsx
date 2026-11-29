@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import * as React from 'react'
 
 import { APP_BODIES } from '@/components/os/apps'
+import { Circuit } from '@/components/os/circuit'
 import { OsIcon } from '@/components/os/icons'
 import { OsWindow } from '@/components/os/os-window'
 import { Taskbar } from '@/components/os/taskbar'
@@ -95,7 +96,8 @@ export function Desktop() {
   return (
     <main id="contenu" className="os" data-os data-os-ready={ready ? '' : undefined} ref={root}>
       <h1 className="sr-only">{os.meta.title}</h1>
-      <div className="os-desk" ref={desk}>
+      <div className="os-desk" ref={desk} data-covered={iconsCovered ? '' : undefined}>
+        <Circuit />
         <nav className="os-icons" aria-label={os.iconsLabel} inert={iconsCovered}>
           <ul role="list">
             {apps.map((app) => (

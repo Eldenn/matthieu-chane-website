@@ -17,6 +17,59 @@
   isolation: isolate;
 }
 
+/* ---- Wallpaper (motion.md O3) -------------------------------------------------------------------- */
+/* A printed circuit behind everything: dim tracks at 45° and 90°, the angle of the brand's cut
+   corner, and one pulse travelling along each. It keeps its left edge, clear of the icon column,
+   and is cropped on the right and at the bottom. */
+.os-circuit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  pointer-events: none;
+}
+.os-circuit__track {
+  stroke: var(--petrole-trait);
+  stroke-width: 1.5;
+}
+.os-circuit__pad {
+  fill: var(--petrole-trait);
+}
+/* The pulse is its track drawn again as one short dash; it only exists while it travels. */
+.os-circuit__pulse {
+  display: none;
+  stroke: var(--cyan);
+  stroke-width: 2;
+  stroke-dasharray: 5 95;
+}
+.os-circuit__pulse[data-colour='magenta'] {
+  stroke: var(--magenta);
+}
+.os-circuit__pulse[data-colour='signal'] {
+  stroke: var(--signal);
+}
+/* Continuous, so it waits for the motion runtime as the home page's continuous effects do (not
+   with the bundle blocked), never runs under reduced motion, and rests while a window covers the
+   desk. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion-ready] .os-circuit__pulse {
+    display: inline;
+    animation: circuit-pulse var(--pulse-duration) linear var(--pulse-delay) infinite;
+  }
+  html[data-motion-ready] .os-desk[data-covered] .os-circuit__pulse {
+    animation-play-state: paused;
+  }
+}
+@keyframes circuit-pulse {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* ---- Icons ------------------------------------------------------------------------------------- */
 /* A desk too short for the column wraps the icons into more columns, and scrolls to them. */
 .os-icons {

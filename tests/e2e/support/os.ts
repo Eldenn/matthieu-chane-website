@@ -17,5 +17,8 @@ export async function openDesktop(page: Page, path = '/os') {
 /** Opens an app from its icon, and waits for its window to be in place (the 200ms entrance). */
 export async function openApp(page: Page, id: string) {
   await osIcon(page, id).click()
-  await page.waitForFunction(() => document.getAnimations().length === 0)
+  // The wallpaper's pulses never end: only the animations that do are waited for.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.effect?.getComputedTiming().iterations === Infinity),
+  )
 }
