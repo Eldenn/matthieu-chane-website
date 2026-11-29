@@ -1,5 +1,5 @@
 // Progressive enhancement: JavaScript on, but the bundle never arrives (blocked, offline, CDN
-// failure). Nothing may loop and the controls that need the runtime (the pause control, the demo's
+// failure). Nothing may loop and the controls that need the runtime (the demo's
 // buttons) must stay hidden. The inline <head> script still runs here, which is why the demo's
 // ready flag must come from React and not from it (spec.md §2.7.1, D5).
 import { expect, test, type Page } from '@playwright/test'
@@ -25,9 +25,7 @@ async function blockBundle(page: Page) {
   return blocked
 }
 
-test('JS bundle blocked: no infinite animation, pause control hidden, content visible', async ({
-  page,
-}) => {
+test('JS bundle blocked: no infinite animation, content visible', async ({ page }) => {
   const blocked = await blockBundle(page)
   await page.goto('/')
   await page.waitForTimeout(2_000) // past the CSS load sequence and the first glitch slot window
@@ -44,8 +42,6 @@ test('JS bundle blocked: no infinite animation, pause control hidden, content vi
   expect(loops).toEqual([])
   // The gate of the continuous effects is opened by the hydrated runtime only.
   expect(await page.locator('html').getAttribute('data-motion-ready')).toBeNull()
-  await expect(page.locator('.motion-toggle--nav')).toBeHidden()
-  await expect(page.locator('.motion-toggle--footer')).toBeHidden()
   await expect(page.locator('.hud-clock')).toHaveText('BORDEAUX · EUROPE/PARIS')
   for (const id of SECTION_IDS) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded()
@@ -72,7 +68,7 @@ test.describe('first visit', () => {
     const blocked = await blockBundle(page)
     await recordBoot(page)
     await page.goto('/')
-    await page.waitForTimeout(2_500)
+    await page.waitForTimeout(5_000)
     expect(blocked.length).toBeGreaterThan(0)
     const rec = await readBoot(page)
     const t0 = await firstPaint(page)

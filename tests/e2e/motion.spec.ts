@@ -1,11 +1,9 @@
-// Motion: reduced motion, the pause control (WCAG 2.2.2), the glitch scheduler and the flash
+// Motion: reduced motion, the glitch scheduler and the flash
 // budget (WCAG 2.3.1). Oracle: document.getAnimations() and the recorded Element.animate calls.
 import { expect, test } from '@playwright/test'
 
 import {
-  listAnimations,
   openHome,
-  pauseMotion,
   readGlitchMarks,
   readGlitches,
   recordGlitches,
@@ -50,101 +48,26 @@ test.describe('reduced motion', () => {
     expect(hidden).toEqual([])
     await expect(page.locator('.hud-clock')).toHaveText(STATIC_CLOCK)
   })
-
-  test('the pause control is hidden in both places', async ({ page }) => {
-    await openHome(page)
-    await expect(page.locator('.motion-toggle--nav')).toBeHidden()
-    await expect(page.locator('.motion-toggle--footer')).toBeHidden()
-  })
-})
-
-test.describe('pause control', () => {
-  test('stops every continuous animation, announces the state on both instances, persists', async ({
-    page,
-  }) => {
-    await recordGlitches(page)
-    await openHome(page)
-    // Precondition: continuous animations run by default.
-    const infiniteBefore = (await runningAnimations(page)).filter((a) => a.iterations === -1)
-    expect(infiniteBefore.length).toBeGreaterThan(0)
-    await expect(page.locator('.hud-clock')).toHaveText(/^BORDEAUX\s\d{2}:\d{2}$/)
-
-    await pauseMotion(page)
-    for (const toggle of await page.locator('.motion-toggle').all()) {
-      await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    }
-    expect(await page.evaluate(() => localStorage.getItem('mc-motion'))).toBe('paused')
-    expect((await listAnimations(page)).filter((a) => a.iterations === -1)).toEqual([])
-    expect(await runningAnimations(page)).toEqual([])
-    await expect(page.locator('.hud-clock')).toHaveText(STATIC_CLOCK)
-
-    // Reload: still paused, before and after hydration, and no glitch over the first slot.
-    // (Colour transitions of the toggle at hydration are covered by their own test below.)
-    await page.reload()
-    expect(await page.locator('html').getAttribute('data-motion')).toBe('paused')
-    expect(await runningAnimations(page, { transitions: false })).toEqual([])
-    await expect(page.locator('html')).toHaveAttribute('data-intro', 'done', { timeout: 10_000 })
-    for (const toggle of await page.locator('.motion-toggle').all()) {
-      await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    }
-    await page.waitForTimeout(4_500)
-    await scrollThrough(page)
-    expect(await runningAnimations(page)).toEqual([])
-    expect(await readGlitches(page)).toEqual([])
-  })
-
-  test('a stored pause means no animation at first paint', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('mc-motion', 'paused'))
-    await page.goto('/', { waitUntil: 'commit' })
-    await page.waitForFunction(() => document.body !== null)
-    expect(await page.locator('html').getAttribute('data-motion')).toBe('paused')
-    await page.waitForLoadState('load')
-    expect(await runningAnimations(page, { transitions: false })).toEqual([])
-  })
-
-  test('a stored pause shows the pressed control without a transition at hydration', async ({
-    page,
-  }) => {
-    // Regression QA-HOME-01: the pressed look comes from the state set before first paint, so
-    // hydration only changes aria-pressed and no colour transition plays.
-    await page.addInitScript(() => localStorage.setItem('mc-motion', 'paused'))
-    await page.goto('/')
-    await expect(page.locator('.motion-toggle--nav')).toHaveAttribute('aria-pressed', 'true')
-    expect(await runningAnimations(page)).toEqual([])
-  })
-
-  test('the footer instance resumes motion for both', async ({ page }) => {
-    await openHome(page)
-    await pauseMotion(page)
-    await page.locator('.motion-toggle--footer').click()
-    await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'paused')
-    for (const toggle of await page.locator('.motion-toggle').all()) {
-      await expect(toggle).toHaveAttribute('aria-pressed', 'false')
-    }
-    expect(await page.evaluate(() => localStorage.getItem('mc-motion'))).toBe('running')
-    const infinite = (await runningAnimations(page)).filter((a) => a.iterations === -1)
-    expect(infinite.length).toBeGreaterThan(0)
-  })
 })
 
 test.describe('glitches and flashes', () => {
-  test('glitch events over 20 s: at least 3 s apart, on streaks only, one flash at most each', async ({
+  test('glitch events over 20 s: at least 1.5 s apart, on streaks only, 140 ms at most each', async ({
     page,
   }) => {
     test.setTimeout(60_000)
     await recordGlitches(page)
     await openHome(page)
     await page.waitForTimeout(20_000)
-    // Read between two events (they are at least 3 s apart), never in the middle of one.
+    // Read between two events (they are at least 1.5 s apart), never in the middle of one.
     await expect(page.locator('[data-glitch]')).toHaveCount(0)
     const events = await readGlitches(page)
     const marks = await readGlitchMarks(page)
 
-    // The first slot is 3.6 s, then 5 to 11 s after each event: at least 2 in 20 s.
-    expect(events.length, JSON.stringify(events)).toBeGreaterThanOrEqual(2)
+    // The first slot is 3.6 s, then 1.8 to 4.5 s after each event in the hero: at least 4 in 20 s.
+    expect(events.length, JSON.stringify(events)).toBeGreaterThanOrEqual(4)
     expect(events[0]!.at).toBeGreaterThanOrEqual(3_500)
     for (let i = 1; i < events.length; i++) {
-      expect(events[i]!.at - events[i - 1]!.at).toBeGreaterThanOrEqual(3_000)
+      expect(events[i]!.at - events[i - 1]!.at).toBeGreaterThanOrEqual(1_500)
     }
     for (const event of events) {
       expect(event.kind).toMatch(/^(slip|tear)$/)
@@ -152,7 +75,7 @@ test.describe('glitches and flashes', () => {
         event.kind === 'tear' ? /\bstreaks__tear\b/ : /\bstreaks__slip--(cyan|magenta)\b/,
       )
       expect(event.block).toMatch(/\bstreaks\b/)
-      expect(event.duration).toBeLessThanOrEqual(110)
+      expect(event.duration).toBeLessThanOrEqual(140)
     }
 
     // data-glitch: set once per event on a streak block, removed within the event's duration
@@ -166,7 +89,7 @@ test.describe('glitches and flashes', () => {
         open = mark
       } else {
         expect(open).toBeDefined()
-        expect(mark.at - open!.at).toBeLessThanOrEqual(110 + 100)
+        expect(mark.at - open!.at).toBeLessThanOrEqual(140 + 100)
         open = undefined
       }
     }

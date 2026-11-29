@@ -11,7 +11,6 @@ import {
   BOOT_CAP_MS,
   BOOT_FLOOR_MS,
   BOOT_SOURCES,
-  CARTOUCHE_MAX,
   FIRST_VISIT,
   L5_SELECTORS,
   cartoucheBox,
@@ -19,7 +18,6 @@ import {
   endFrame,
   firstPaint,
   lineHistory,
-  orderViolations,
   readBoot,
   readSegmentsAtEnd,
   recordBoot,
@@ -39,8 +37,7 @@ import {
 } from './support/home'
 
 /**
- * Margin on the 1500 ms cap, desktop profile, no throttling: the cap leaves no slack by design
- * (E ≤ 1080 ms, exit 180 ms, L5 240 ms: 1500 ms exactly), and what the test sees is late by a
+ * Margin on the cap, desktop profile, no throttling: what the test sees is late by a
  * timer's lateness on a loaded CI runner (two workers) plus one or two frames before the recorder
  * samples the change (16.7 ms each). 100 ms is six frames: a real overrun of the design (a
  * missing cap, a minimum shown time added at the end) is larger.
@@ -53,8 +50,8 @@ const CAP_MARGIN_MS = 100
  * 1589 ms with four workers, 1801 ms once with the whole suite on eight.
  */
 const CAP_MARGIN_SLOW_MS = 350
-/** The cartouche's own end (cap E + exit) leaves room for L5: 1500 − 240 ms (D3). */
-const CARTOUCHE_END_MS = BOOT_CAP_MS - 240
+/** The screen's own end: cap E (3200 ms) + the tear (620 ms). */
+const CARTOUCHE_END_MS = 3820
 /** A skip is instant (D7): the cartouche gone and L5 at rest within three frames of the input. */
 const SKIP_MS = 50
 
@@ -270,7 +267,7 @@ test.describe('first visit', () => {
     )
   })
 
-  test('ends by the first paint + 1500 ms, after the 800 ms reading floor (D2, D3)', async ({
+  test('ends by the first paint + 4400 ms, after the 2200 ms reading floor (D2, D3)', async ({
     page,
   }) => {
     await recordBoot(page)
@@ -303,7 +300,7 @@ test.describe('first visit', () => {
     )
   })
 
-  test('slowed down (CPU ×4, bundle held 1.5 s): the cap ends it and L5 still ends (D3, D6)', async ({
+  test('slowed down (CPU ×4, bundle held 4 s): the cap ends it and L5 still ends (D3, D6)', async ({
     page,
   }) => {
     test.setTimeout(60_000)
@@ -312,13 +309,13 @@ test.describe('first visit', () => {
     let held = 0
     await page.route(/\/assets\/(index|routes)-[^/]*\.js$/, async (route) => {
       held++
-      await new Promise((resolve) => setTimeout(resolve, 1_500))
+      await new Promise((resolve) => setTimeout(resolve, 4_000))
       await route.continue()
     })
     await recordBoot(page)
     await page.goto('/')
     await expect(page.locator('html')).toHaveAttribute('data-boot', /^(done|skipped)$/, {
-      timeout: 10_000,
+      timeout: 20_000,
     })
     await expect(page.locator('html')).toHaveAttribute('data-motion-ready', '', { timeout: 20_000 })
     await page.waitForTimeout(500)
@@ -568,54 +565,7 @@ test.describe('first visit', () => {
       expect(endEvents(await readBoot(page))[0]?.reason).toBe('key')
     })
 
-    test('Pause during the boot log, without an input event, jumps to its end (motion.md §3.1)', async ({
-      page,
-    }) => {
-      await recordBoot(page)
-      await page.goto('/')
-      await waitBootPlaying(page)
-      await expect(page.locator('html')).toHaveAttribute('data-motion-ready', '')
-      expect(await page.locator('html').getAttribute('data-boot')).toBe('playing')
-      // A click event only: no keydown nor pointerdown, so the skip listeners stay out of it.
-      // This is the pause that does not come from an input in the page (motion.md §3.1).
-      await page.locator('.motion-toggle--nav').dispatchEvent('click')
-      await expect(page.locator('html')).toHaveAttribute('data-motion', 'paused')
-      await expect(page.locator('html')).toHaveAttribute('data-boot', 'done')
-      await page.waitForTimeout(300)
-      const rec = await readBoot(page)
-      const end = endEvents(rec)
-      expect(end).toHaveLength(1)
-      expect(end[0]!.reason).toBe('pause')
-      const after = rec.frames.find((f) => f.at >= end[0]!.at && !f.visible && f.l5Final)
-      expect(after).toBeDefined()
-      expect(after!.at - end[0]!.at).toBeLessThanOrEqual(SKIP_MS)
-      expect(await runningAnimations(page, { transitions: false })).toEqual([])
-      expect(await page.evaluate(() => localStorage.getItem('mc-motion'))).toBe('paused')
-    })
-
-    test('a real click on Pause during the boot log: it ends (reason click) and the pause holds', async ({
-      page,
-    }) => {
-      await recordBoot(page)
-      await page.goto('/')
-      await waitBootPlaying(page)
-      await expect(page.locator('html')).toHaveAttribute('data-motion-ready', '')
-      // The toggle is in the header, never under the cartouche: a real pointer click reaches it.
-      await page.locator('.motion-toggle--nav').click()
-      await expect(page.locator('html')).toHaveAttribute('data-motion', 'paused')
-      await expect(page.locator('html')).toHaveAttribute('data-boot', 'skipped')
-      await page.waitForTimeout(300)
-      const rec = await readBoot(page)
-      const end = endEvents(rec)
-      expect(end).toHaveLength(1)
-      // motion.md §3.1: the pointerdown ends B1 first, through the skip listeners.
-      expect(end[0]!.reason).toBe('click')
-      expect(rec.frames.at(-1)).toMatchObject({ visible: false, l5Final: true })
-      expect(await runningAnimations(page, { transitions: false })).toEqual([])
-      expect(await page.evaluate(() => localStorage.getItem('mc-motion'))).toBe('paused')
-    })
-
-    test('switching to reduced motion during the boot log ends it (reason pause, motion.md §7)', async ({
+    test('switching to reduced motion during the boot log ends it (reason reduce, motion.md §7)', async ({
       page,
     }) => {
       await recordBoot(page)
@@ -627,7 +577,7 @@ test.describe('first visit', () => {
       const rec = await readBoot(page)
       const ends = endEvents(rec)
       expect(ends).toHaveLength(1)
-      expect(ends[0]!.reason).toBe('pause')
+      expect(ends[0]!.reason).toBe('reduce')
       expect(
         rec.inputs.filter((i) => i.at > rec.firstFrame!.at),
         'no input',
@@ -819,7 +769,7 @@ test.describe('first visit', () => {
       let held = 0
       await page.route(/\.(woff2?|ttf|otf)$/, async (route) => {
         held++
-        await new Promise((resolve) => setTimeout(resolve, 3_000))
+        await new Promise((resolve) => setTimeout(resolve, 5_000))
         await route.continue()
       })
       await recordBoot(page)
@@ -861,7 +811,7 @@ test.describe('first visit', () => {
     { width: 1280, height: 800 },
     { width: 360, height: 740 },
   ]) {
-    test(`lines by the time they show, build lines on top, whole lines only (${viewport.width}×${viewport.height})`, async ({
+    test(`whole lines only, each in its window, build lines always shown (${viewport.width}×${viewport.height})`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport)
@@ -874,9 +824,6 @@ test.describe('first visit', () => {
       await page.goto('/')
       await waitBootEnd(page)
       const rec = await readBoot(page)
-      const firstValueAt = (id: string) =>
-        rec.events.find((e) => e.phase === 'line' && e.id === id && e.value !== undefined)?.at ??
-        Number.POSITIVE_INFINITY
       const framesWithLines = rec.frames.filter((f) => f.visible && f.lines && f.lines.length)
       expect(framesWithLines.length, 'frames that changed the lines').toBeGreaterThan(1)
       // Positive control: at least three lines on screen together once, measured ones included.
@@ -885,10 +832,6 @@ test.describe('first visit', () => {
           (f) => f.lines!.length >= 3 && f.lines!.some((l) => !/^B-[12]$/.test(l.id)),
         ),
       ).toBe(true)
-      const violations = framesWithLines.flatMap((f) =>
-        orderViolations(f.lines!, firstValueAt).map((v) => `${Math.round(f.at)} ms: ${v}`),
-      )
-      expect(violations).toEqual([])
       const cut = framesWithLines.flatMap((f) =>
         f.lines!.filter((l) => l.cut).map((l) => `${Math.round(f.at)} ms: ${l.id}`),
       )
@@ -966,7 +909,7 @@ test.describe('first visit', () => {
   })
 
   for (const width of [1280, 400]) {
-    test(`held still (${width} px): axe passes, brand colours, no radius nor glow, bounded and clear of logo and streaks`, async ({
+    test(`held still (${width} px): axe passes, brand colours, no radius nor blur, the whole viewport`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 })
@@ -1042,10 +985,6 @@ test.describe('first visit', () => {
           const r = el.getBoundingClientRect()
           return { x: r.x, y: r.y, width: r.width, height: r.height }
         }
-        const overlap = (a: DOMRect, b: DOMRect) =>
-          Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
-          Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
-        const box = c.getBoundingClientRect()
         const colours: string[] = []
         const radius: string[] = []
         const glow: string[] = []
@@ -1068,27 +1007,28 @@ test.describe('first visit', () => {
           ] as const) {
             if (s[corner] !== '0px') radius.push(`${name}: ${s[corner]}`)
           }
-          for (const p of ['boxShadow', 'textShadow', 'filter', 'backdropFilter'] as const) {
+          // A hard offset shadow (no blur, no spread) is the logotype's own; its colour counts.
+          const shadow = s.boxShadow.match(/^(rgba?\([^)]*\)) \S+ \S+ 0px 0px$/)
+          if (shadow) colours.push(shadow[1]!)
+          else if (s.boxShadow !== 'none') glow.push(`${name}: boxShadow ${s.boxShadow}`)
+          for (const p of ['textShadow', 'filter', 'backdropFilter'] as const) {
             if (s[p] !== 'none') glow.push(`${name}: ${p} ${s[p]}`)
           }
         }
-        const hero = document.querySelector('.hero')!.getBoundingClientRect()
         return {
           rect: rect(c),
-          background: getComputedStyle(c).backgroundColor,
+          viewport: { x: 0, y: 0, width: innerWidth, height: innerHeight },
+          // The ground is the bands: each one --nuit, opaque.
+          background: [
+            ...new Set(
+              [...c.querySelectorAll('.boot__bands span')].map(
+                (el) => getComputedStyle(el).backgroundColor,
+              ),
+            ),
+          ],
           colours,
           radius,
           glow,
-          logoOverlap: overlap(box, document.querySelector('h1 img')!.getBoundingClientRect()),
-          streaksOverlap: [...document.querySelectorAll('.hero .streaks')].reduce(
-            (sum, el) => sum + overlap(box, el.getBoundingClientRect()),
-            0,
-          ),
-          insideHero:
-            box.left >= hero.left - 0.5 &&
-            box.right <= hero.right + 0.5 &&
-            box.top >= hero.top - 0.5 &&
-            box.bottom <= hero.bottom + 0.5,
         }
       })
       const brand = new Set<string>(Object.values(BRAND_COLOURS))
@@ -1098,15 +1038,10 @@ test.describe('first visit', () => {
         .filter((m) => Number(m[4] ?? 1) < 1 || !brand.has(`${m[1]},${m[2]},${m[3]}`))
         .map((m) => m[0])
       expect(off, 'colours outside BRAND §3 (or translucent)').toEqual([])
-      expect(audit.background).toBe(`rgb(${BRAND_COLOURS.nuit.replace(/,/g, ', ')})`)
+      expect(audit.background).toEqual([`rgb(${BRAND_COLOURS.nuit.replace(/,/g, ', ')})`])
       expect(audit.radius).toEqual([])
       expect(audit.glow).toEqual([])
-      expect(audit.rect.width).toBeLessThanOrEqual(CARTOUCHE_MAX.width + 0.5)
-      expect(audit.rect.height).toBeLessThanOrEqual(CARTOUCHE_MAX.height + 0.5)
-      expect(audit.rect.width * audit.rect.height).toBeLessThanOrEqual(CARTOUCHE_MAX.area)
-      expect(audit.logoOverlap, 'never over the logo').toBe(0)
-      expect(audit.streaksOverlap, 'never over the streaks').toBe(0)
-      expect(audit.insideHero).toBe(true)
+      expect(audit.rect).toEqual(audit.viewport)
       annotate('cartouche (px)', audit.rect)
 
       await page.clock.resume()
@@ -1272,18 +1207,6 @@ test.describe('no boot log', () => {
         expect(rec.firstFrame!.notAtRest).toEqual([])
         expect(await storedBoot(page)).toBeNull()
       })
-    })
-
-    test('a stored pause: nothing plays, the hero is final from the first frame, nothing stored', async ({
-      page,
-    }) => {
-      await page.addInitScript(() => localStorage.setItem('mc-motion', 'paused'))
-      await recordBoot(page)
-      await openHome(page)
-      const rec = await readBoot(page)
-      expectNeverPlayed(rec)
-      expect(rec.firstFrame!.notAtRest).toEqual([])
-      expect(await storedBoot(page)).toBeNull()
     })
 
     test('a URL with an anchor: nothing plays, nothing stored', async ({ page }) => {

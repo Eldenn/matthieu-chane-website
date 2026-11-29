@@ -327,16 +327,6 @@ test('decision feedback: transitions of 200 ms at most, on the demo only, none l
   expect(faint).toBe(0)
 })
 
-test('paused: the demo stays fully usable', async ({ page }) => {
-  await openDemo(page)
-  await pauseMotion(page)
-  await button(page, 'accept').focus()
-  for (const step of TOUR) {
-    await decide(page, step.decision, 'Enter')
-    expectState(await readDemo(page), step.to)
-  }
-})
-
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 

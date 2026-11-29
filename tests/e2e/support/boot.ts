@@ -11,12 +11,10 @@ import { BRAND_FONTS } from './home'
 /** The empty state of a first visit: no `mc-boot`, no `mc-motion` (playwright.config.ts sets `seen`). */
 export const FIRST_VISIT = { cookies: [], origins: [] }
 
-/** D2: everything (cartouche gone, L5 ended) by the first paint + 1500 ms. */
-export const BOOT_CAP_MS = 1500
-/** D3: the exit starts no earlier than 800 ms after the first paint (reading floor). */
-export const BOOT_FLOOR_MS = 800
-/** D1: the cartouche is at most 360 × 220 px. */
-export const CARTOUCHE_MAX = { width: 360, height: 220, area: 79_200 }
+/** Everything (screen gone, L1 to L5 ended) by the first paint + 4400 ms: cap 3200 + intro 1200. */
+export const BOOT_CAP_MS = 4400
+/** The exit starts no earlier than 2200 ms after the first paint (reading floor). */
+export const BOOT_FLOOR_MS = 2200
 /** The sources of D8. */
 export const BOOT_SOURCES = [
   'build.date',
@@ -55,7 +53,7 @@ export interface BootLine {
   id: string
   source: string
   text: string
-  /** Viewport top of the line, px: the visual order (CSS `order` differs from the DOM order). */
+  /** Viewport top of the line, px. */
   top: number
   /** Only partly inside the box that clips the lines (lines outside it are not listed). */
   cut: boolean
@@ -417,7 +415,7 @@ export function cartoucheBox(page: Page) {
 
 export interface SegmentState {
   step: string
-  /** Filled: background --signal (motion.md §3.1, "done"). */
+  /** Filled: the --signal fill at full width (motion.md §3.1, "done"). */
   filled: boolean
   /** Outlined and empty: a border or outline, no --signal fill ("to do"). */
   outlined: boolean
@@ -435,12 +433,10 @@ export async function recordSegmentsAtEnd(page: Page) {
       (event) => {
         if ((event as CustomEvent).detail?.phase !== 'end') return
         w.__segments = [...document.querySelectorAll('[data-step]')].map((el) => {
-          const s = getComputedStyle(el)
-          const signal = 'rgb(247, 230, 0)'
-          const filled = s.backgroundColor === signal
-          const edge =
-            (parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none') ||
-            (parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== 'none')
+          // The fill is ::after (--signal once the step is done), the outline is ::before.
+          const s = getComputedStyle(el, '::before')
+          const filled = getComputedStyle(el, '::after').backgroundColor === 'rgb(247, 230, 0)'
+          const edge = parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none'
           return { step: el.getAttribute('data-step') ?? '', filled, outlined: edge && !filled }
         })
       },
@@ -451,34 +447,4 @@ export async function recordSegmentsAtEnd(page: Page) {
 
 export function readSegmentsAtEnd(page: Page): Promise<SegmentState[] | undefined> {
   return page.evaluate(() => (window as unknown as { __segments?: SegmentState[] }).__segments)
-}
-
-/**
- * The visual order rule of the lines (motion.md §3.1, designer decision 1): B-1 then B-2 on top,
- * then the measured lines by the time they show, the oldest on top; B-5 (no time) ranks at its
- * first value. `firstValueAt` gives that instant for a line without a time in its text.
- * Returns the violations found on one frame (empty when the order holds).
- */
-export function orderViolations(lines: BootLine[], firstValueAt: (id: string) => number): string[] {
-  const visual = [...lines].sort((a, b) => a.top - b.top)
-  const ids = visual.map((l) => l.id)
-  const out: string[] = []
-  const head = ids.filter((id) => id === 'B-1' || id === 'B-2')
-  if (ids.slice(0, head.length).join(' ') !== head.join(' ') || head[0] === 'B-2') {
-    out.push(`build lines not on top: ${ids.join(' ')}`)
-  }
-  const measured = visual.filter((l) => l.id !== 'B-1' && l.id !== 'B-2')
-  const key = (l: BootLine) => {
-    const time = l.text.match(/(\d+)\s*ms\b/)
-    return time ? Number(time[1]) : firstValueAt(l.id)
-  }
-  for (let i = 1; i < measured.length; i++) {
-    // 2 ms: a time is rounded to the ms, the recorder's instant of B-5 is not.
-    if (key(measured[i - 1]!) > key(measured[i]!) + 2) {
-      out.push(
-        `${measured[i - 1]!.id} (${key(measured[i - 1]!)}) above ${measured[i]!.id} (${key(measured[i]!)})`,
-      )
-    }
-  }
-  return out
 }

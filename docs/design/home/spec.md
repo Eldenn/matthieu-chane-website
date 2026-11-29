@@ -1,6 +1,6 @@
 # Homepage design spec
 
-Status: design spec v2 (anti-slop, wave 1) plus the v3 boot log B1 (ticket #6, §2.4.1), to implement. Companion files: `motion.md` (every animation), `copy.md` (every visible text, with sources), `../motion-rules-proposal.md` (proposed brand rule for animation).
+Status: design spec v2 (anti-slop, wave 1) plus the v4 full-screen boot B1 (ticket #6, §2.4.1; no pause control), to implement. Companion files: `motion.md` (every animation), `copy.md` (every visible text, with sources), `../motion-rules-proposal.md` (proposed brand rule for animation).
 
 Brand reference: `BRAND.md` v1.7 (sections quoted as §N). When this spec and BRAND disagree, BRAND wins, except on animation, where the decision to animate heavily is taken and `motion.md` applies. Open interpretations are listed at the end of this file.
 
@@ -88,12 +88,11 @@ The magenta rule appears **once on the page**, in Contact. No other glow anywher
 
 ### 2.3 Nav
 
-- Band: `background: var(--nuit); border-bottom: 1px solid var(--petrole-trait)` (§8). Not sticky (the page is short, a sticky bar would cost 64 to 104px of a 400px wide phone screen; the pause control is repeated in the footer, see `motion.md` §6).
+- Band: `background: var(--nuit); border-bottom: 1px solid var(--petrole-trait)` (§8). Not sticky (the page is short, a sticky bar would cost 64 to 104px of a 400px wide phone screen).
 - Left: link to `#top` wrapping `monogramme-signal.svg` at **32 × 32px**. The link carries `aria-label="Matthieu Chane, haut de page"`; the `<img>` has `alt=""`.
 - Right: list of in-page links, JetBrains Mono 12px, uppercase, `letter-spacing: .14em`, colour `--os`, hover and focus colour `--signal`, no underline (§8). Links, in this order: **Parcours, Projet, Contact, Colophon** (`copy.md` N-\*). Every `href="#…"` targets an existing `id`. These are interface labels (BRAND §8 navigation), not HUD.
-- Far right, after a 1px `--petrole-trait` vertical divider: the **pause control** (spec in `motion.md` §6).
 - Vertical padding: 16px, so the band is 64px high. This is the monogram's protection zone: the M of the monogram is about 52% of its height (264 / 512 units of the viewBox), so about 17px at 32px; 16px of padding plus the band's edge is the closest the scale allows. Horizontally keep at least 24px between the monogram and the first link.
-- Under 600px: row 1 = monogram (left) and pause control (right); row 2 = the four links, `flex-wrap: wrap`, gap 8px 16px. No horizontal scroll.
+- Under 600px: row 1 = the monogram; row 2 = the four links, `flex-wrap: wrap`, gap 8px 16px. No horizontal scroll.
 
 ### 2.4 Hero (Signal mode)
 
@@ -114,75 +113,28 @@ Dosage check (§3): yellow is about 65% of the hero, nuit (logo, text, streak ba
 
 Logo size and protection zone, which drive the hero's left padding and the streak gap, are in §3.3.
 
-#### 2.4.1 Boot log cartouche (B1, first visit only)
+#### 2.4.1 Boot screen (B1, first visit only)
 
-Behaviour, timeline and conditions: `motion.md` §3.1. Texts: `copy.md` §3.1. This section is the layout.
+Behaviour and timing: `motion.md` §3.1. Texts: `copy.md` §3.1. As built: `src/components/site/boot-log.tsx` (rendered by the root layout, after the footer), `.boot` in `site.css`, its states and animations in `motion.css`.
 
-**Place.** Absolutely positioned in the hero, over the box of the L5 elements (CTA and live HUD block), which are in their hidden from-state while it is shown; it extends down into the empty yellow under the HUD. It never covers the role line, the logo, the tagline, the positioning sentence or the streak block, and is never shown outside the hero.
+**Box.** `position: fixed; inset: 0; z-index: 100`: exactly the viewport, over the whole page (it is outside the hero, whose container query would otherwise be its containing block). `display: none` unless `html[data-boot="playing"]`, inside the motion gate. `aria-hidden="true"`, `inert`, `hidden`.
 
-- Top and left: the CTA's top and left.
-- Width: `min(360px, <space up to 8px before the streak block>)`. The hero column already ends 24px before the streak block (`padding-inline-end`, `src/styles/site.css:339`), so this is `min(360px, calc(<column width> + 16px))`. The extra 16px is needed: at 360px the column is 244px wide, and a 26-character line plus the padding needs 255px.
-- Height: `min(220px, <L5 box height> + <hero bottom padding> − 16px)`: at most 220px, and the box ends at least 16px above the hero's bottom edge. The hero bottom padding is `min(var(--section-pad), 7svh)` (`site.css:336`).
-- The box rules are CSS only, with no layout read in script (`motion.md` §9). As built: `.hero__body` is a one-column grid, and the cartouche covers grid rows 3 and 4 (CTA, HUD) (`site.css:355`, `.boot`).
+**Ground.** Eight `--nuit` bands, one eighth of the height each, 1px over the next (no hairline of the page between two). They are what tears off at the exit; each has its rank in the tear (`--boot-i`: 3, 0, 5, 1, 7, 2, 6, 4 from the top).
 
-**Measured box** (v2 layout, base build, CSS px; top is from the hero's top):
+**Content** (`.boot__screen`, the page column: `max-width: var(--column)`, padding 24px and the gutter), top to bottom:
 
-| Viewport | Left | Top | Width | Height | Area       | L5 box (CTA top → HUD bottom) |
-| -------- | ---- | --- | ----- | ------ | ---------- | ----------------------------- |
-| 360      | 42   | 501 | 260   | 201    | 52,122 px² | 501 → 674                     |
-| 400      | 46   | 491 | 290   | 213    | 61,623 px² | 491 → 664                     |
-| 768      | 72   | 582 | 360   | 192    | 69,227 px² | 582 → 721                     |
-| 1280     | 109  | 597 | 360   | 146    | 52,414 px² | 597 → 703                     |
-| 1440     | 189  | 649 | 360   | 153    | 54,934 px² | 649 → 755                     |
+1. First line: the title B-TITLE in `--signal` (left), B-SKIP in `--acier` (right).
+2. The windows (`.boot__desk`, centred in the free height): four `.boot__term`, 340px wide (440px from 900px, the whole column under 356px), in a cascade: each 6px over the one before, shifted by 0, 60%, 22% and 86% of the free width. Their place is reserved from the first frame (`visibility`), so one opening never moves another.
+   - A window: `--petrole` panel, no border, no radius; a title tab `0n NAME` in `--nuit` on `--signal` with the small cut corner (`--cut-sm`); its lines in `--os`, the measured values in `--signal`.
+   - Its shadow: the same box 6px down and right, flat `--cyan`: the hard shadow of the logotype. It is a second background layer, not a `box-shadow` (the brand has none).
+3. The percentage: Big Shoulders Display 900, `clamp(64px, 13vw, 144px)`, `--signal`, tabular digits, three digits and the sign in one text run (`017%`), so it never shifts.
+4. The step bar: six segments of equal width, 18px high, 6px apart, each with its name under it (B-STEP-\*). To do: a 1px `--acier` outline, name in `--acier`. Done: filled `--signal`, name in `--signal` (shape and colour).
 
-At 768px the HUD block (431px) is wider than the cartouche: its uncovered part is in its from-state (opacity 0), so nothing visible is uncovered or covered. Every area is under the general-flash area (87,296 px², `motion.md` §8); the hard cap is 360 × 220 = 79,200 px².
+Type: JetBrains Mono 700, 12px / 18px (14px / 22px in the windows from 900px), `letter-spacing: 0.14em`, capitals.
 
-**Measured on the first B1 build** (design QA, viewport top, CSS px). It has no overlap with the positioning sentence, the logo or the streaks, and no horizontal scroll. Its width is still 16px short at 360 and 400 (see the width rule above).
+**Colours.** `--nuit`, `--petrole`, `--signal`, `--os`, `--acier`, `--cyan`, and `--magenta` for the frame that slips when a window opens. Pairs: nuit on signal; os, signal and acier on nuit or petrole (§4.1).
 
-| Viewport   | Box (x, y, w × h)   | Line area height, new anatomy | Whole lines that fit | Box bottom vs first screen |
-| ---------- | ------------------- | ----------------------------- | -------------------- | -------------------------- |
-| 360 × 740  | 42, 610, 244 × 192  | 128                           | 7                    | 802: under the fold        |
-| 400 × 800  | 46, 608, 274 × 196  | 132                           | 7                    | 804: under the fold        |
-| 768 × 1024 | 74, 653, 360 × 176  | 112                           | 6                    | 829: inside                |
-| 1280 × 800 | 116, 662, 360 × 146 | 82                            | 4                    | 808: under the fold        |
-| 1280 × 720 | 116, 621, 360 × 140 | 76                            | 4                    | 761: under the fold        |
-| 1440 × 900 | 196, 714, 360 × 153 | 89                            | 4                    | 867: inside                |
-
-The bottom of the cartouche is often under the first screen, because the hero is taller than short screens. That is why the bar and B-SKIP are at the top, and why the lines keep the build lines first.
-
-**Anatomy** (top to bottom):
-
-1. The step bar: six segments, each with `data-step`. Progress is on `html[data-boot-progress]`.
-2. The skip line, B-SKIP.
-3. The line area, with two parts:
-   - the build lines, B-1 and B-2, always shown;
-   - the measured lines, B-3 to B-6: one `<li>` per line, with `data-boot-line` and `data-source`, in timeline order (`motion.md` §3.1).
-
-The whole cartouche is `aria-hidden="true"` and `inert`.
-
-**Tokens.**
-
-- Background `--nuit`. No border, no radius (`border-radius: 0`), no shadow, no glow, no cut corner (the hero is already at two motifs, §2.1: the cartouche is the HUD motif in a solid cartouche, BRAND §7 l.268 "une étiquette sur un cartouche plein", not a third motif).
-- Padding 12px on every side (`padding: 12px`).
-- Text, all rows: the hero HUD's type on night. JetBrains Mono **700**, `--type-hud` (12px), uppercase, `letter-spacing: .14em`, `line-height: 18px`, no gap between lines, `--signal`. One line never wraps (`white-space: nowrap`). Every text is ≤ 26 characters, ≈ 225px at 12px with .14em (7.2px advance + 1.68px), inside the 236px of the narrowest box (360px viewport, 260px wide minus 24px of padding).
-- Step bar: first row, six segments, `flex: 1`, gap 4px, **height 6px**. Done: background `--signal`. To do: a 1px `--acier` stroke drawn inside the segment (`box-shadow: inset 0 0 0 1px var(--acier)` or `border` with `box-sizing: border-box`), no fill, leaving a 4px hollow so outline and fill are told apart at a glance.
-- Skip line: 8px under the bar, same type, `--acier`.
-- Line area: 8px under the skip line, down to the bottom padding.
-- Allowed pairs (§4.1): signal and acier on nuit (nuit is within 1% of petrol's luminance: ≈ 13.7 and ≈ 5.7, both pass 4.5:1). No other colour, no text on yellow inside the cartouche.
-
-**Overflow: whole lines only.**
-
-- No line is ever cut by the edge of the line area.
-- The build lines are always shown. Under them, the measured lines are the newest that fit, in timeline order.
-- The height left by the anatomy is 12 + 6 + 8 + 18 + 8 + 12 = 64px. The number of lines that fit, build lines included, is therefore floor((box height − 64) / 18): 4 at 1280 and 1440 (B-1, B-2 and the two newest measured lines), 6 at 768 (all of them), 7 at 360 and 400.
-- The measured lines follow the build lines directly, with no gap in between.
-- The whole-line selection is built in CSS. One way:
-  - the measured lines go in a list with `flex-flow: column-reverse wrap`, `order` = minus their time, a `max-height` equal to the space that is left, and `overflow: clip`;
-  - the lines that do not fit wrap into a second column, which is clipped by the width.
-- The frontend chooses the method. QA checks the behaviour (`motion.md` §10).
-- No transform scroll, no layout read.
-
-**Exit.** `clip-path: inset(0) → inset(0 100% 0 0)`, `steps(12, end)`, 180ms (`motion.md` §3.1). Skipped: removed at once.
+**Small screens.** At 400px the windows take 340px and overlap in a tighter cascade; the six step names fit (5 characters at most). The screen clips what does not fit a very short viewport (`overflow: clip`): the bar and the percentage, at the bottom, always stay.
 
 ### 2.5 Career (`#parcours`, Night)
 
@@ -302,7 +254,7 @@ Transitions: `accept` (pending → accepted), `reject` (pending → rejected), `
 - `demo__actions`: `display: flex; flex-wrap: wrap; gap: 12px`, `min-block-size: 44px`. `.btn-ghost` (platine text, 1px acier inset border, no cut corner, §8), min 44 × 44px. The two pending buttons fit on one row down to a 360px viewport.
 - All texts on `--petrole-clair` or `--nuit` use the §3 pairs (os, platine, acier, cyan). Nothing on yellow.
 
-**Motion:** `motion.md` H6 (user-triggered, 200ms at most, `ease-out`, instant under reduced motion, not stopped by the pause control) and S4 (corner cut of the panel on entry). Nothing in the demo moves on its own.
+**Motion:** `motion.md` H6 (user-triggered, 200ms at most, `ease-out`, instant under reduced motion) and S4 (corner cut of the panel on entry). Nothing in the demo moves on its own.
 
 ### 2.8 Contact (`#contact`, Night)
 
@@ -375,7 +327,6 @@ Background `--petrole`, `border-top: 1px solid var(--petrole-trait)`, `padding-b
 - Left: `logotype-horizontal-petrole.svg` at 24px high (about 167px wide, above the 120px threshold), `alt="Matthieu Chane"` (it is not a heading). Then `© <build year> Matthieu Chane`, Chakra Petch 15px `--platine`.
 - Then the tagline as **text**: `Software with taste.` (`lang="en"`, with its full stop, §1 l.72: a full stop in a text), Chakra Petch 600, 15px, `--platine`. Not HUD.
 - Then the HUD build line (`--acier`, 12px): `VERSION x.y.z // COMMIT abc1234 // BUILD AAAA-MM-JJ` (on petrol the separator is `//`).
-- Right (left on mobile, wraps under): the second pause control (same state as the nav one).
 - Source code link: see `copy.md` F-SRC (the repository is public).
 
 ---
@@ -818,7 +769,7 @@ BRAND §2 l.95: a HUD label must say something true (a date, a version, a real s
 | Footer build line                                           | **Keep** `.hud`: true values.                                                                         |
 | Boot log B1 (v3, first visit only, §2.4.1)                  | **Keep** `.hud`: each line is a build value or a browser measurement; unknown = line absent.          |
 
-Not HUD and unchanged: nav links, buttons, the pause control's label, the contact network names, the career dates (13px, `log__dates`). They use mono capitals as BRAND §8 interface styles, not as HUD labels.
+Not HUD and unchanged: nav links, buttons, the contact network names, the career dates (13px, `log__dates`). They use mono capitals as BRAND §8 interface styles, not as HUD labels.
 
 How a section opens without an eyebrow: the `h2` comes first, printed by the write head (`motion.md` S2), followed by the intro paragraph when there is one. Contact already worked that way in v1.
 
@@ -833,14 +784,14 @@ Oracle: no text on the page matches `/\b\d{2} \/\//` and every `.hud` element is
 | ≥ 960px           | Career 7fr/5fr, project 6fr/5fr (demo panel on the right).                                                                                                                                                                                                                                                                                                                                                          |
 | 700 to 959px      | Career and project one column (project: text, then the panel). Streaks `min(30%, 360px)` in hero, `min(24%, 280px)` in contact. Colophon rows `10rem 1fr`.                                                                                                                                                                                                                                                          |
 | < 700px           | Streaks 14% wide (§9), hero `--logo-w: 58cqi`, contact padding-right `calc(14% + 16px)`, contact links one per row, colophon `dt` above `dd`.                                                                                                                                                                                                                                                                       |
-| < 600px           | Nav on two rows (monogram + pause / links).                                                                                                                                                                                                                                                                                                                                                                         |
+| < 600px           | Nav on two rows (monogram / links).                                                                                                                                                                                                                                                                                                                                                                                 |
 | 400px (reference) | No horizontal scroll. Hero logo 232px wide, zone 46px. Every heading fits: the longest single word in an `h2` ("PARCOURS", "CORELOOM", "COLOPHON") is under 300px at 38px Big Shoulders. Contact addresses wrap with `overflow-wrap: anywhere`. HUD build line wraps on `·` and `//`. The demo's two pending buttons sit on one row; its longest code line (≈ 195px) fits the code block (≈ 288px inside at 400px). |
 
 Rules:
 
 - No `100vw` widths anywhere (scrollbar overflow on desktop). Use `%`, `cqi`, or the column.
 - `overflow: clip` (not `hidden`, so no scroll container is created) on the hero and the contact section, because of the moving streak layers. Never on `html` or `body`: hiding overflow there would hide bugs.
-- Touch targets at least 44 × 44px for the pause control, buttons (the demo's included) and contact links; nav links at least 24 × 24px with 8px spacing (WCAG 2.5.8).
+- Touch targets at least 44 × 44px for buttons (the demo's included) and contact links; nav links at least 24 × 24px with 8px spacing (WCAG 2.5.8).
 - Test at 400 × 800, 360 × 740, 768 × 1024, 1280 × 800, 1440 × 900, and at 200% zoom on 1280 (equivalent to 640px).
 
 ---
@@ -853,11 +804,11 @@ Rules:
 - Streaks (with or without data), scan lines, rule, career line and markers, caret, the demo sketch, the colour swatches: `aria-hidden="true"`. The meaning of the data streaks is said in text in the colophon (K-STREAKS).
 - English fragments marked `lang="en"` (role line, hero tagline, footer tagline, slogan, job titles in English).
 - Focus visible everywhere (cyan in Night, nuit on yellow), never clipped by a cut corner.
-- Information never by colour alone: the pause control state uses shape and `aria-pressed`; the demo's proposed lines have a `+` sign and a hidden label; the colour names and hex codes are text next to the swatches.
+- Information never by colour alone: the demo's proposed lines have a `+` sign and a hidden label; the colour names and hex codes are text next to the swatches.
 - **Demo**: native buttons in a named group; focus moved to the first button of the new set, never on `body` (§2.7.1); one `role="status"` region, prerendered with the pending sentence, replaced once per action; no automatic decision ever; without JS, no visible dead button and no layout shift at hydration; transitions instant under reduced motion; no area larger than 87,296 px² changes luminance on a state change (`motion.md` §8).
 - **Career**: no element renders "[à compléter]" or `TO_COMPLETE`, no empty `p`/`li`, no line ending with "—" or ":".
-- Motion: `motion.md` §6 to §8 (pause control, reduced motion, flash budget).
-- **Boot log B1** (first visit only): `aria-hidden="true"` and `inert`, nothing focusable inside, no live region, no announcement; any key or pointer ends it without `preventDefault`, so the Tab order and the focus are never held or covered; never shown under reduced motion, a stored pause or without JavaScript; one dark box ≤ 79,200 px², under the general-flash area (`motion.md` §3.1, §8).
+- Motion: `motion.md` §7 and §8 (reduced motion, flash budget); there is no pause control since v4 (`motion.md` §6).
+- **Boot log B1** (first visit only): `aria-hidden="true"` and `inert`, nothing focusable inside, no live region, no announcement; any key or pointer ends it without `preventDefault`, so the Tab order and the focus are never held or covered; never shown under reduced motion or without JavaScript; it leaves once, each pixel changing once, so it is never a flash (`motion.md` §3.1, §8).
 - No `target="_blank"`. No tracker, no third-party request.
 - axe (WCAG 2.2 A and AA tags) passes on the page and on each of the four demo states.
 
@@ -870,7 +821,7 @@ Rules:
 3. **Monogram protection zone in the nav.** A strict M-height zone around a 32px monogram is about 17px; the nav gives 16px vertically (spacing scale) and 24px horizontally. To validate, or the nav grows to 72px (padding 20px is off-scale).
 4. **Logotype as `h1`.** The hero name is the supplied SVG, not live text in Big Shoulders. The BRAND hero size `clamp(64px, 17vw, 208px)` becomes a width rule for the image (§3.3).
 5. **Spacing scale vs explicit values.** BRAND §9 forbids other values but BRAND §8/§9 themselves use 13/22px, 18px, 10 to 11px, and `clamp(56px, 9vw, 104px)`. I keep the explicit component values and use the scale everywhere else.
-6. **Nav not sticky.** Chosen for small screens; the pause control is therefore duplicated in the footer.
+6. **Nav not sticky.** Chosen for small screens.
 7. **"Annuler" means undoing an accepted diff.** BRAND §1 l.45 lists "accepter, refuser ou annuler" without saying what "annuler" does; the Coreloom UML README (l.63-64, "accept, reject or undo") says undo. The demo therefore offers "Annuler" only after "Accepter". To confirm with Matthieu (non-blocking).
 8. **Ten colours, not eleven.** BRAND §3 l.108 says "Onze couleurs" and lists ten. The colophon states the count it shows ("Dix couleurs"). To correct in BRAND, or Matthieu names the eleventh colour.
 9. **Data streaks are still the §7.2 recipe.** Colours, stripe widths (9/4/2px), positions inside a group (0, 13, 31px), mask, fade, right edge and width are unchanged; only the trailing gap of each group varies (40 to 64px groups instead of 44px). Read as "même recette, autre rythme". To validate.

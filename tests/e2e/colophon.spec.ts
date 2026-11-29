@@ -29,7 +29,7 @@ test('the colophon section: heading, lead, intro and its rows in order', async (
     "La direction artistique n'est pas un métier séparé : c'est ma manière de faire le reste.",
     'Trois polices libres, aucune autre.',
     'Dix couleurs, pas une de plus.',
-    "Le mouvement rejoue la fabrication de la marque : les stries se calent, le coin se coupe, les titres s'impriment. Tout s'arrête avec le bouton Pause, ou si votre système demande moins d'animations. Aucun effet ne clignote plus de trois fois par seconde.",
+    "Le mouvement rejoue la fabrication de la marque : les stries se calent, le coin se coupe, les titres s'impriment. Tout s'arrête si votre système demande moins d'animations. Aucun effet ne clignote plus de trois fois par seconde.",
     'Deux motifs au plus par section, en plus du logo :',
   ]) {
     expect(text, sentence).toContain(sentence)

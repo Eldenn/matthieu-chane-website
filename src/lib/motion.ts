@@ -1,57 +1,13 @@
 // The page's motion runtime, dependency-free (docs/design/home/motion.md §6 to §9):
-// - the pause state (data-motion="paused" on <html>, remembered in localStorage) shared by both
-//   pause controls,
 // - in-view flags that stop off-screen streaks and the magenta rule, registered by each observed
 //   element once React owns it (observeInView),
-// - the glitch scheduler (one event at a time, at least 3 s apart),
+// - the glitch scheduler (one event at a time, at least 1.5 s apart),
 // - the end of the load sequence.
 // Everything that moves is CSS; this file only flips attributes and runs two WAAPI glitches.
 // The page is complete without it.
 import * as React from 'react'
 
-const STORAGE_KEY = 'mc-motion'
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
-
-/**
- * Runs in <head> before the first paint: restores a stored pause, so a paused visitor never sees
- * one frame of motion. It does not open the motion gate: that is data-motion-ready, set by the
- * hydrated runtime (startMotionRuntime), so a page whose bundle never runs has no loop and no
- * dead pause control. Keep in sync with STORAGE_KEY. A Content Security Policy would need this
- * script's hash.
- */
-export const motionHeadScript = `(function(){try{if(localStorage.getItem('${STORAGE_KEY}')==='paused')document.documentElement.setAttribute('data-motion','paused')}catch(e){}})()`
-
-// --- Pause state -------------------------------------------------------------------------------
-
-const listeners = new Set<() => void>()
-
-function readPaused(): boolean {
-  return document.documentElement.dataset.motion === 'paused'
-}
-
-export function setMotionPaused(paused: boolean) {
-  const root = document.documentElement
-  if (paused) root.dataset.motion = 'paused'
-  else delete root.dataset.motion
-  try {
-    localStorage.setItem(STORAGE_KEY, paused ? 'paused' : 'running')
-  } catch {
-    // Storage disabled (private mode, policy): the choice lasts for this visit only.
-  }
-  listeners.forEach((listener) => listener())
-}
-
-function subscribePaused(listener: () => void) {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
-
-/** Whether animations are paused. The prerendered HTML and hydration see `false`. */
-export function useMotionPaused(): boolean {
-  return React.useSyncExternalStore(subscribePaused, readPaused, () => false)
-}
 
 /** One MediaQueryList for the whole page (null on the server, where there is no window). */
 const reducedQuery = typeof window === 'undefined' ? null : window.matchMedia(REDUCED_QUERY)
@@ -70,15 +26,14 @@ export function useReducedMotion(): boolean {
   )
 }
 
-/** True while continuous motion may run: scripts loaded, not paused, no reduced-motion request. */
+/** True while continuous motion may run: scripts loaded, no reduced-motion request. */
 export function useMotionRunning(): boolean {
-  const paused = useMotionPaused()
   const reduced = useReducedMotion()
   const [hydrated, setHydrated] = React.useState(false)
   React.useEffect(() => {
     setHydrated(true)
   }, [])
-  return hydrated && !paused && !reduced
+  return hydrated && !reduced
 }
 
 // --- In-view flags -----------------------------------------------------------------------------
@@ -187,10 +142,12 @@ const INTRO_END_MS = 1100
 const INTRO_MARGIN_MS = 100
 /** The first glitch comes at least this long after the real end of the load sequence. */
 const FIRST_GLITCH_AFTER_MS = 2500
-const GLITCH_FLOOR_MS = 3000
+const GLITCH_FLOOR_MS = 1500
 const CYAN_SLIPS = [-12, -8, -6, 6, 8, 12] as const
 const MAGENTA_SLIPS = [-6, -4, 4, 6] as const
 const TEAR_SHIFTS = [-10, 10] as const
+/** In the hero a glitch stutters: a second, opposite offset before it snaps back (motion.md §8). */
+const HERO_TEAR_SHIFTS = [-18, -12, 12, 18] as const
 /** Flash budget (motion.md §8): above this height a magenta slip would change too much area. */
 const MAGENTA_MAX_BLOCK_HEIGHT = 1090
 /** Flash budget (motion.md §8): the tear band never exceeds this height, px. */
@@ -206,7 +163,7 @@ const between = (min: number, max: number) => min + Math.random() * (max - min)
 
 /**
  * Starts the glitch scheduler and the end of the load sequence, and opens the gate of the
- * continuous effects and of the pause controls (data-motion-ready on <html>). The in-view flags it
+ * continuous effects (data-motion-ready on <html>). The in-view flags it
  * relies on are registered by each element (observeInView).
  * Call once on the client, after hydration; returns the cleanup, which closes the gate again.
  */
@@ -220,7 +177,7 @@ export function startMotionRuntime(): () => void {
     delete root.dataset.motionReady
   })
 
-  // The load sequence plays once: after it, pausing and resuming must not replay it. Its CSS
+  // The load sequence plays once. Its CSS
   // animations start with the first paint, not with navigation (on a slow phone the first paint
   // comes about 0.9 s in), so its end is counted from there. When the boot log B1 plays, its head
   // script ends the sequence itself (src/lib/boot.ts), bundle or not.
@@ -240,14 +197,14 @@ export function startMotionRuntime(): () => void {
     })
   }
 
-  // Glitch scheduler: one event at a time, page-wide, never while paused, reduced or hidden.
+  // Glitch scheduler: one event at a time, page-wide, never while reduced or hidden.
   let timer: number | undefined
   let running: Animation | undefined
   let lastStart = Number.NEGATIVE_INFINITY
   /** When the first glitch may come; unknown until the load sequence has ended. */
   let firstGlitchAt: number | undefined
 
-  const allowed = () => !readPaused() && !reduced.matches && !document.hidden
+  const allowed = () => !reduced.matches && !document.hidden
 
   const stop = () => {
     window.clearTimeout(timer)
@@ -255,6 +212,12 @@ export function startMotionRuntime(): () => void {
     running?.cancel()
     running = undefined
   }
+
+  /** The wait after an event: shorter while the hero's streaks are in view (motion.md §8). */
+  const nextDelay = () =>
+    [...visibleStreaks].some((block) => block.closest('.hero'))
+      ? between(1800, 4500)
+      : between(5000, 11000)
 
   const schedule = (delay: number) => {
     window.clearTimeout(timer)
@@ -280,14 +243,23 @@ export function startMotionRuntime(): () => void {
     // its share goes to the tear (motion.md §8).
     const cyan = roll < 0.35
     const magenta = !cyan && roll < 0.6 && blockHeight <= MAGENTA_MAX_BLOCK_HEIGHT
+    const hero = block.closest('.hero') !== null
     let target: HTMLElement | null
     let keyframe: Keyframe
+    /** The hero's second offset: the other way, from the same list (same area bound). */
+    let stutter: Keyframe | undefined
     let duration: number
     if (cyan || magenta) {
       target = block.querySelector<HTMLElement>(
         cyan ? '.streaks__slip--cyan' : '.streaks__slip--magenta',
       )
-      keyframe = { transform: `translateX(${pick(cyan ? CYAN_SLIPS : MAGENTA_SLIPS)}px)` }
+      const slips = cyan ? CYAN_SLIPS : MAGENTA_SLIPS
+      const slip = pick(slips)
+      keyframe = { transform: `translateX(${slip}px)` }
+      if (hero) {
+        const back = pick(slips.filter((other) => Math.sign(other) !== Math.sign(slip))) ?? -slip
+        stutter = { transform: `translateX(${back}px)` }
+      }
       duration = 90
     } else {
       target = block.querySelector<HTMLElement>('.streaks__tear')
@@ -299,9 +271,12 @@ export function startMotionRuntime(): () => void {
         const top = between(10, 85 - height)
         target.style.clipPath = `inset(${top.toFixed(1)}% 0 ${(100 - top - height).toFixed(1)}% 0)`
       }
-      keyframe = { opacity: 1, transform: `translateX(${pick(TEAR_SHIFTS)}px)` }
+      const shift = pick(hero ? HERO_TEAR_SHIFTS : TEAR_SHIFTS)
+      keyframe = { opacity: 1, transform: `translateX(${shift}px)` }
+      if (hero) stutter = { opacity: 1, transform: `translateX(${-Math.sign(shift) * 6}px)` }
       duration = 110
     }
+    if (stutter) duration = 140
     if (!target) {
       schedule(between(5000, 11000))
       return
@@ -316,9 +291,12 @@ export function startMotionRuntime(): () => void {
         detail: { kind, target: target.className, duration, keyframe },
       }),
     )
-    // Two identical keyframes and no fill: the offset appears at once, holds, and is removed at
-    // once (a stepped change, one flash at most).
-    const animation = target.animate([keyframe, keyframe], { duration })
+    // Stepped keyframes and no fill: the offset appears at once, holds (in the hero it jumps
+    // once to the opposite offset at 55%), and is removed at once.
+    const animation = target.animate(
+      [keyframe, { ...(stutter ?? keyframe), offset: 0.55 }, stutter ?? keyframe],
+      { duration, easing: 'step-end' },
+    )
     running = animation
     animation.oncancel = () => {
       delete block.dataset.glitch
@@ -326,7 +304,7 @@ export function startMotionRuntime(): () => void {
     animation.onfinish = () => {
       delete block.dataset.glitch
       running = undefined
-      schedule(between(5000, 11000))
+      schedule(nextDelay())
     }
   }
 
@@ -338,7 +316,7 @@ export function startMotionRuntime(): () => void {
     // Before the load sequence has ended there is no first slot yet: introEnded() resumes.
     if (timer === undefined && !running && firstGlitchAt !== undefined) {
       const now = performance.now()
-      schedule(now < firstGlitchAt ? firstGlitchAt - now : between(5000, 11000))
+      schedule(now < firstGlitchAt ? firstGlitchAt - now : nextDelay())
     }
   }
 
@@ -355,7 +333,6 @@ export function startMotionRuntime(): () => void {
   introEnded()
 
   resume()
-  cleanups.push(subscribePaused(resume))
   reduced.addEventListener('change', resume)
   cleanups.push(() => reduced.removeEventListener('change', resume))
   document.addEventListener('visibilitychange', resume)

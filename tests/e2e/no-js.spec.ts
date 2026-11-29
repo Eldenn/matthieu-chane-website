@@ -6,9 +6,7 @@ import { SECTION_IDS } from './support/home'
 
 test.use({ javaScriptEnabled: false })
 
-test('without JavaScript: every section visible, no loop, no pause control, static clock', async ({
-  page,
-}) => {
+test('without JavaScript: every section visible, no loop, static clock', async ({ page }) => {
   await page.goto('/')
   await page.waitForTimeout(1_500) // past the CSS load sequence (≤ 1.1 s)
   for (const id of SECTION_IDS) {
@@ -16,8 +14,6 @@ test('without JavaScript: every section visible, no loop, no pause control, stat
     await section.scrollIntoViewIfNeeded()
     await expect(section.locator('h2')).toBeVisible()
   }
-  await expect(page.locator('.motion-toggle--nav')).toBeHidden()
-  await expect(page.locator('.motion-toggle--footer')).toBeHidden()
   await expect(page.locator('.hud-clock')).toHaveText('BORDEAUX · EUROPE/PARIS')
   const loops = await page.evaluate(
     () =>

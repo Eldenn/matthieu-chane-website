@@ -1,4 +1,3 @@
-import { BootLog } from '@/components/site/boot-log'
 import { HudClock } from '@/components/site/hud-clock'
 import { HudSegments } from '@/components/site/hud-segments'
 import { Streaks } from '@/components/site/streaks'
@@ -44,7 +43,6 @@ export function Hero() {
               />
             </p>
           </div>
-          <BootLog />
         </div>
       </div>
       <Streaks tone="signal" pattern={dataStreaks} />

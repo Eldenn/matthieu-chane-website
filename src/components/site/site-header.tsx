@@ -1,4 +1,3 @@
-import { MotionToggle } from '@/components/site/motion-toggle'
 import { useContent } from '@/lib/i18n'
 
 export function SiteHeader() {
@@ -20,7 +19,6 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <MotionToggle placement="nav" />
       </div>
     </header>
   )

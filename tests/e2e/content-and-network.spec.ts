@@ -27,8 +27,6 @@ test('no request leaves the site origin, and none fails', async ({ page, baseURL
 
   await openHome(page)
   await scrollThrough(page)
-  await page.locator('.motion-toggle--nav').click()
-  await page.locator('.motion-toggle--nav').click()
   await page.waitForTimeout(2_000)
   expect(foreign).toEqual([])
   expect(failed).toEqual([])

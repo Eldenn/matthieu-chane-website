@@ -32,7 +32,6 @@ export const fr = frenchSpacing<SiteContent>({
       { label: 'Colophon', href: '#colophon' },
     ],
   },
-  motionToggle: { short: 'Pause', more: ' des animations' },
   hud: {
     version: 'VERSION',
     commit: 'COMMIT',
@@ -63,6 +62,18 @@ export const fr = frenchSpacing<SiteContent>({
     fonts: 'Polices : {k}/{n} chargées', // B-5
     ui: 'Interface prête à {t} ms', // B-6
     skip: 'Passer : touche ou clic', // B-SKIP
+    title: 'Démarrage', // B-TITLE
+    // B-TERM-*: the title of each terminal window
+    terms: { build: 'Build', net: 'Réseau', assets: 'Ressources', ui: 'Interface' },
+    // B-STEP-*: under each segment of the bar, 5 characters at most (six fit in 400px)
+    steps: {
+      nav: 'Page',
+      logo: 'Logo',
+      'font-display': 'Titre',
+      'font-text': 'Texte',
+      'font-mono': 'Mono',
+      ui: 'UI',
+    },
   },
   career: {
     title: 'Parcours',
@@ -252,7 +263,7 @@ export const fr = frenchSpacing<SiteContent>({
     motion: {
       term: 'Mouvement', // K-T-MOTION
       // K-MOTION
-      text: "Le mouvement rejoue la fabrication de la marque : les stries se calent, le coin se coupe, les titres s'impriment. Tout s'arrête avec le bouton Pause, ou si votre système demande moins d'animations. Aucun effet ne clignote plus de trois fois par seconde.",
+      text: "Le mouvement rejoue la fabrication de la marque : les stries se calent, le coin se coupe, les titres s'impriment. Tout s'arrête si votre système demande moins d'animations. Aucun effet ne clignote plus de trois fois par seconde.",
     },
     motifs: {
       term: 'Motifs', // K-T-MOTIFS

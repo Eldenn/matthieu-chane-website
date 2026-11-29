@@ -3,10 +3,8 @@
      "reduce" nothing here exists, so the page is the still image of site.css (and Coreloom's
      reduced-motion rule, which shortens animations to 1ms, has nothing to shorten).
    - Hidden "from" states only exist inside these gates: without support, the content is in place.
-   - html[data-motion='paused'] (the pause control) removes every continuous, load and
-     scroll-driven animation: elements return to their resting state, not frozen mid-frame.
    - Continuous effects also need html[data-motion-ready], set by the hydrated motion runtime:
-     until it runs there is no working pause control, so nothing loops.
+     until it runs nothing loops.
    - transform and opacity first; the bounded exceptions are named next to their rule. */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -14,16 +12,10 @@
     scroll-behavior: smooth;
   }
 
-  /* ---- Interactions: BRAND timing, 160ms ease-out (H1 to H5). Not stopped by the pause control. */
+  /* ---- Interactions: BRAND timing, 160ms ease-out (H1 to H5). */
   .nav-link,
-  .out-link__name,
-  .motion-toggle {
+  .out-link__name {
     transition: color var(--dur-hover) var(--ease-out);
-  }
-  .motion-toggle__box {
-    transition:
-      background-color var(--dur-hover) var(--ease-out),
-      border-color var(--dur-hover) var(--ease-out);
   }
   .text-link {
     transition: text-decoration-thickness var(--dur-hover) var(--ease-out);
@@ -52,7 +44,7 @@
   }
 
   /* ---- H6 Decision (the project demo): only on the visitor's action, 200ms at most, once per
-     action. Not stopped by the pause control (direct feedback, no loop); instant under reduced
+     action (direct feedback, no loop); instant under reduced
      motion, since none of this exists there. --------------------------------------------- */
   .btn-ghost {
     transition:
@@ -73,9 +65,9 @@
     animation: demo-return var(--dur-demo) var(--ease-out);
   }
 
-  /* ---- Load sequence, hero, ≤ 1.1s, once (L1 to L5). Skipped when the stored state is paused;
-     data-intro="done" (set by the runtime after it) keeps a resume from replaying it. ------ */
-  html:not([data-motion='paused']):not([data-intro='done']) {
+  /* ---- Load sequence, hero, ≤ 1.1s, once (L1 to L5). data-intro="done"
+     (set by the runtime after it) removes it. ------ */
+  html:not([data-intro='done']) {
     /* L1 Registration: the coloured passes land on the dark bars */
     & .hero .streaks__bars {
       animation: fade-in 160ms linear both;
@@ -113,64 +105,71 @@
     }
   }
 
-  /* ---- B1 Boot log, first visit only (motion.md §3.1). data-boot and the values are set by the
-     head script (src/lib/boot.ts); nothing here exists without it, nor under reduced motion. */
-  /* The prerendered cartouche carries `hidden` (out of a page read without CSS). Tailwind's
+  /* ---- B1 Boot screen, first visit only (motion.md §3.1). data-boot and the values are set by
+     the head script (src/lib/boot.ts); nothing here exists without it, nor under reduced motion. */
+  /* The prerendered screen carries `hidden` (out of a page read without CSS). Tailwind's
      preflight hides [hidden] with !important in @layer base, which only an important declaration
      of the same layer and a higher specificity overrides: this one, and only while it plays. */
   @layer base {
-    html[data-boot='playing']:not([data-motion='paused']) .boot {
-      display: flex !important;
+    html[data-boot='playing'] .boot {
+      display: block !important;
     }
   }
-  html[data-boot='playing']:not([data-motion='paused']) {
-    /* Exit: the print head of L2 passes back, 12 steps over 180ms, once */
-    &[data-boot-exit] .boot {
-      animation: boot-exit 180ms steps(12, end) both;
-    }
-    /* L5 waits under the cartouche in its from-state, held by its own animation paused at 0 (not
-       by static styles, which the button's transform transition would ease back on a skip), and
-       out of the pointer's way: a click on the cartouche only skips it, never reaches the CTA. */
-    &:not([data-intro='done']) .hero__cta {
-      animation: rise-8 200ms var(--ease-out) both paused;
+  html[data-boot='playing'] {
+    /* The screen is inert, so it is not hit-tested: without this a click meant to skip would
+       reach the link under it. The input still reaches the head script's window listeners. */
+    & body {
       pointer-events: none;
     }
-    &:not([data-intro='done']) .hero__hud {
-      animation: rise-8 200ms var(--ease-out) 40ms both paused;
-      pointer-events: none;
+    /* The hero waits under the screen, its load sequence held at its first frame, and starts
+       with the tear. After the L1 to L5 rules above: same specificity for the streak layers. */
+    &:not([data-boot-exit]) .hero * {
+      animation-play-state: paused;
+    }
+    /* A window opens when its first value is shown: three stepped jolts, the magenta frame slips
+       off, and the cyan shadow lands last (clip-path hides it until the last step). Once. */
+    & [data-boot-term='build'],
+    &[data-boot-lines~='B-3'] [data-boot-term='net'],
+    &:is([data-boot-lines~='B-4'], [data-boot-lines~='B-5']) [data-boot-term='assets'],
+    &[data-boot-lines~='B-6'] [data-boot-term='ui'] {
+      visibility: visible;
+      animation: boot-pop 300ms steps(1, end) both;
+      &::after {
+        animation: boot-slip 300ms steps(1, end) both;
+      }
+    }
+    /* A line is printed by L2's print head once the head script shows its value */
+    &[data-boot-lines~='B-1'] [data-boot-line='B-1'],
+    &[data-boot-lines~='B-2'] [data-boot-line='B-2'],
+    &[data-boot-lines~='B-3'] [data-boot-line='B-3'],
+    &[data-boot-lines~='B-4'] [data-boot-line='B-4'],
+    &[data-boot-lines~='B-5'] [data-boot-line='B-5'],
+    &[data-boot-lines~='B-6'] [data-boot-line='B-6'] {
+      visibility: visible;
+      animation: print 240ms steps(16, end) 120ms both;
+    }
+    /* Exit: the content jolts twice and goes, then the eight bands tear off, odd ones to the
+       left, even ones to the right, in the order of their --boot-i (boot-log.tsx). Once. */
+    &[data-boot-exit] .boot__screen {
+      animation: boot-jolt 120ms steps(1, end) both;
+    }
+    &[data-boot-exit] .boot__bands span {
+      animation: boot-tear 280ms steps(7, end) calc(120ms + var(--boot-i, 0) * 30ms) both;
     }
   }
-  /* L5 chained after the exit: the CTA, then the HUD, 240ms in all */
-  html[data-boot='done']:not([data-motion='paused']):not([data-intro='done']) {
-    & .hero__cta {
-      animation: rise-8 200ms var(--ease-out) both;
+  /* A segment fills in four steps at its step (not under data-boot="playing": the bar keeps its
+     state to the end event, where the tests read it) */
+  html[data-boot-steps~='nav'] [data-step='nav'],
+  html[data-boot-steps~='logo'] [data-step='logo'],
+  html[data-boot-steps~='font-display'] [data-step='font-display'],
+  html[data-boot-steps~='font-text'] [data-step='font-text'],
+  html[data-boot-steps~='font-mono'] [data-step='font-mono'],
+  html[data-boot-steps~='ui'] [data-step='ui'] {
+    color: var(--signal);
+    &::after {
+      background: var(--signal);
+      animation: boot-fill 160ms steps(4, end) both;
     }
-    & .hero__hud {
-      animation: rise-8 200ms var(--ease-out) 40ms both;
-    }
-  }
-  /* A line shows once the head script has measured it (data-boot-lines). The measured lines are
-     ordered by the time they state (--boot-order-* = minus that time), so the newest is the
-     first item of their column-reverse list: at its bottom, the oldest leaving first. */
-  html[data-boot-lines~='B-1'] [data-boot-line='B-1'],
-  html[data-boot-lines~='B-2'] [data-boot-line='B-2'],
-  html[data-boot-lines~='B-3'] [data-boot-line='B-3'],
-  html[data-boot-lines~='B-4'] [data-boot-line='B-4'],
-  html[data-boot-lines~='B-5'] [data-boot-line='B-5'],
-  html[data-boot-lines~='B-6'] [data-boot-line='B-6'] {
-    display: block;
-  }
-  [data-boot-line='B-3'] {
-    order: var(--boot-order-nav, 0);
-  }
-  [data-boot-line='B-4'] {
-    order: var(--boot-order-logo, 0);
-  }
-  [data-boot-line='B-5'] {
-    order: var(--boot-order-fonts, 0);
-  }
-  [data-boot-line='B-6'] {
-    order: var(--boot-order-ui, 0);
   }
   /* The measured value, printed from the custom property by a counter */
   .boot__value::before {
@@ -188,19 +187,16 @@
   .boot__value[data-boot-value='ui'] {
     counter-reset: boot-value var(--boot-ui, 0);
   }
-  /* A segment fills at once at its step */
-  html[data-boot-steps~='nav'] [data-step='nav'],
-  html[data-boot-steps~='logo'] [data-step='logo'],
-  html[data-boot-steps~='font-display'] [data-step='font-display'],
-  html[data-boot-steps~='font-text'] [data-step='font-text'],
-  html[data-boot-steps~='font-mono'] [data-step='font-mono'],
-  html[data-boot-steps~='ui'] [data-step='ui'] {
-    border-color: var(--signal);
-    background: var(--signal);
+  /* Three digits and the sign in one text run that starts at the same place: no layout shift */
+  .boot__value[data-boot-value='pct'] {
+    counter-reset: boot-value var(--boot-pct, 0);
+    &::before {
+      content: counter(boot-value, boot-pad) '%';
+    }
   }
 
   /* ---- Continuous effects (C1 to C4) ------------------------------------------------------ */
-  html[data-motion-ready]:not([data-motion='paused']) {
+  html[data-motion-ready] {
     /* C1 Paper feed: the three bar layers drift one period together, under the still mask (the
        hero's data streaks drift by their whole tile, over --feed-duration, at the same speed) */
     & .streaks__feed {
@@ -255,7 +251,7 @@
       view-timeline: --card block;
     }
 
-    html:not([data-motion='paused']) {
+    html {
       /* S1 Retract: the streaks withdraw into the right edge as the hero leaves */
       & .hero .streaks {
         transform-origin: right center;
@@ -379,13 +375,64 @@
     transform: translateY(8px);
   }
 }
-/* B1 exit: cut from the right, like L2's print head run backwards */
-@keyframes boot-exit {
-  from {
-    clip-path: inset(0);
+@counter-style boot-pad {
+  system: extends decimal;
+  pad: 3 '0';
+}
+/* B1: a window opens. Each keyframe holds, then jumps (steps(1, end) on the animation). */
+@keyframes boot-pop {
+  0% {
+    clip-path: inset(0 0 100% 0);
+    transform: translate(-16px, 4px);
   }
+  25% {
+    clip-path: inset(0 0 55% 0);
+    transform: translate(10px, -2px);
+  }
+  50% {
+    clip-path: inset(0);
+    transform: translate(-4px, 0);
+  }
+  75% {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+@keyframes boot-slip {
+  0% {
+    opacity: 1;
+    transform: translateX(-12px);
+  }
+  40% {
+    opacity: 1;
+    transform: translateX(8px);
+  }
+  75% {
+    opacity: 1;
+    transform: translateX(-3px);
+  }
+}
+@keyframes boot-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* B1 exit: the content tears sideways twice, then is gone; each band leaves by its own side */
+@keyframes boot-jolt {
+  0% {
+    transform: translateX(-10px);
+  }
+  50% {
+    clip-path: inset(30% 0 45% 0);
+    transform: translateX(14px);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes boot-tear {
   to {
-    clip-path: inset(0 100% 0 0);
+    transform: translateX(calc(var(--boot-dir, 1) * 101%));
   }
 }
 @keyframes feed {

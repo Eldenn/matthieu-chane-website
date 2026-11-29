@@ -1,4 +1,4 @@
-// Keyboard: tab order, visible focus, the pause control with Enter and Space.
+// Keyboard: tab order, visible focus.
 import { expect, test, type Page } from '@playwright/test'
 
 import { openHome } from './support/home'
@@ -19,7 +19,7 @@ async function focused(page: Page): Promise<Focused | null> {
     const s = getComputedStyle(el)
     const name = el.getAttribute('aria-label') ?? el.textContent?.replace(/\s+/g, ' ').trim() ?? ''
     return {
-      label: `${el.tagName.toLowerCase()}${el.classList.contains('motion-toggle--footer') ? '[footer]' : ''}:${name}`,
+      label: `${el.tagName.toLowerCase()}:${name}`,
       outlineStyle: s.outlineStyle,
       outlineWidth: s.outlineWidth,
       outlineColor: s.outlineColor,
@@ -29,7 +29,7 @@ async function focused(page: Page): Promise<Focused | null> {
   })
 }
 
-test('tab order reaches nav, pause, CTA, project, demo, contact and footer, focus always visible', async ({
+test('tab order reaches nav, CTA, project, demo, contact and footer, focus always visible', async ({
   page,
 }) => {
   await openHome(page)
@@ -42,20 +42,19 @@ test('tab order reaches nav, pause, CTA, project, demo, contact and footer, focu
   }
   const labels = stops.map((s) => s.label)
 
-  // The first stops, in order: skip link, monogram, the four nav links, the pause control.
-  expect(labels.slice(0, 7)).toEqual([
+  // The first stops, in order: skip link, monogram, the four nav links.
+  expect(labels.slice(0, 6)).toEqual([
     'a:Aller au contenu',
     'a:Matthieu Chane, haut de page',
     'a:Parcours',
     'a:Projet',
     'a:Contact',
     'a:Colophon',
-    'button:Pause des animations',
   ])
   // Then every other stop, in order (spec.md §2.7: the project text before the demo's buttons;
   // the demo shows Accepter and Refuser in its pending state, its other buttons are hidden; the
-  // colophon has no link; the footer has the source link, then its pause control).
-  expect(labels.slice(7)).toEqual([
+  // colophon has no link; the footer has the source link).
+  expect(labels.slice(6)).toEqual([
     'a:Voir le projet',
     expect.stringMatching(/^a:Voir le dépôt/),
     'button:Accepter',
@@ -65,7 +64,6 @@ test('tab order reaches nav, pause, CTA, project, demo, contact and footer, focu
     expect.stringMatching(/^a:X/),
     expect.stringMatching(/^a:Instagram/),
     'a:github.com/Eldenn/matthieu-chane-website',
-    'button[footer]:Pause des animations',
   ])
 
   // spec.md §4.5: outline 2px solid, offset 3px, on every stop; cyan in Night mode, nuit on the
@@ -78,19 +76,6 @@ test('tab order reaches nav, pause, CTA, project, demo, contact and footer, focu
       outlineOffset: '3px',
     })
   }
-})
-
-test('the pause control toggles with Space and Enter', async ({ page }) => {
-  await openHome(page)
-  const toggle = page.locator('.motion-toggle--nav')
-  await toggle.focus()
-  await page.keyboard.press('Space')
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('html')).toHaveAttribute('data-motion', 'paused')
-  await page.keyboard.press('Enter')
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
-  await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'paused')
-  await expect(toggle).toHaveAccessibleName('Pause des animations')
 })
 
 test('the skip link moves focus to the main content', async ({ page }) => {

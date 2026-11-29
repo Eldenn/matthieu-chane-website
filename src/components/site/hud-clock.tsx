@@ -36,7 +36,7 @@ function useZonedTime(running: boolean, timeZone: string, locale: string): strin
 }
 
 /**
- * "BORDEAUX 14:32" while motion runs; otherwise (prerendered HTML, no script, paused, reduced
+ * "BORDEAUX 14:32" while motion runs; otherwise (prerendered HTML, no script, reduced
  * motion) the static "BORDEAUX · EUROPE/PARIS": a frozen clock would be false. No aria-live:
  * a time read aloud every minute would be noise.
  */
