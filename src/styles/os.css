@@ -301,3 +301,25 @@
   margin: 0;
   margin-inline-start: auto;
 }
+/* Under 700px the band is for the launcher and the open windows: the build values, which the
+   home page also shows, give them the room. */
+@media (width < 700px) {
+  .os-taskbar__values {
+    display: none;
+  }
+}
+
+/* ---- Motion (design §6.7) ---------------------------------------------------------------------- */
+/* A window that comes on screen (opened, or back from the taskbar) fades and rises once. Dragging
+   and resizing follow the pointer with no easing; nothing here runs on its own. */
+@media (prefers-reduced-motion: no-preference) {
+  .os[data-os-ready] .os-window:not([hidden], [data-quiet]) {
+    animation: os-open 200ms var(--ease-out);
+  }
+}
+@keyframes os-open {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

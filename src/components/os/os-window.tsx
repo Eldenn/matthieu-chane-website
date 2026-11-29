@@ -66,6 +66,8 @@ export function OsWindow({
   rank,
   title,
   ready,
+  compact,
+  quiet,
   win,
   active,
   dispatch,
@@ -78,6 +80,10 @@ export function OsWindow({
   rank: number
   title: string
   ready: boolean
+  /** Under 700px: every window fills the desk, and none can be moved, resized or maximised. */
+  compact: boolean
+  /** No entrance animation: the window was on screen before the desktop was ready. */
+  quiet: boolean
   /** Undefined while the window is closed. */
   win: WindowState | undefined
   active: boolean
@@ -88,7 +94,8 @@ export function OsWindow({
 }) {
   const { os } = useContent()
   const titleId = `os-title-${id}`
-  const floating = Boolean(win && !win.maximized)
+  const maximized = compact || Boolean(win?.maximized)
+  const floating = Boolean(win) && !maximized
   // The rect the current gesture started from.
   const from = React.useRef<Rect | null>(null)
   const grab = () => {
@@ -127,7 +134,8 @@ export function OsWindow({
         role: 'dialog',
         hidden: !shown,
         'data-active': active,
-        'data-maximized': Boolean(win?.maximized),
+        'data-maximized': maximized,
+        'data-quiet': quiet ? '' : undefined,
         onPointerDown: focus,
         onFocus: focus,
         style: win && {
@@ -149,7 +157,7 @@ export function OsWindow({
           'aria-label': os.window.bar(title),
           onKeyDown: onBarKeyDown,
           onDoubleClick: (event: React.MouseEvent) => {
-            if (!(event.target as Element).closest('button')) {
+            if (!compact && !(event.target as Element).closest('button')) {
               dispatch({ type: 'toggleMaximize', id })
             }
           },
@@ -171,15 +179,17 @@ export function OsWindow({
               >
                 <OsIcon name="minimize" />
               </button>
-              <button
-                type="button"
-                className="os-window__control"
-                data-control="maximize"
-                aria-label={(win?.maximized ? os.window.restore : os.window.maximize)(title)}
-                onClick={() => dispatch({ type: 'toggleMaximize', id })}
-              >
-                <OsIcon name={win?.maximized ? 'restore' : 'maximize'} />
-              </button>
+              {!compact && (
+                <button
+                  type="button"
+                  className="os-window__control"
+                  data-control="maximize"
+                  aria-label={(maximized ? os.window.restore : os.window.maximize)(title)}
+                  onClick={() => dispatch({ type: 'toggleMaximize', id })}
+                >
+                  <OsIcon name={maximized ? 'restore' : 'maximize'} />
+                </button>
+              )}
               <button
                 type="button"
                 className="os-window__control"

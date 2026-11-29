@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import * as React from 'react'
 
 import { APP_BODIES } from '@/components/os/apps'
@@ -8,6 +9,8 @@ import { useContent } from '@/lib/i18n'
 import { activeId, desktopReducer, initialDesktop, type DesktopAction } from '@/lib/os-windows'
 
 const NO_DESK = { w: 0, h: 0 }
+/** Under this width there is no room for floating windows (docs/design/os/design.md §6.4). */
+const COMPACT = '(width < 700px)'
 
 /**
  * The desktop at /os: icons, one window per app, the taskbar (docs/design/os/design.md §6.3).
@@ -21,6 +24,9 @@ export function Desktop() {
     .map((app, index) => ({ ...app, rank: index + 1 }))
   const [state, dispatch] = React.useReducer(desktopReducer, NO_DESK, initialDesktop)
   const [ready, setReady] = React.useState(false)
+  const [compact, setCompact] = React.useState(false)
+  // The window the address opened: it was already on screen, so it gets no entrance.
+  const [quiet, setQuiet] = React.useState<string | null>(null)
   const root = React.useRef<HTMLElement>(null)
   const desk = React.useRef<HTMLDivElement>(null)
 
@@ -41,8 +47,10 @@ export function Desktop() {
   const taskOf = (id: string) => `.os-task[data-app="${id}"]`
 
   const openApp = (id: string) => act({ type: 'open', id }, () => barOf(id))
-  const closeApp = (id: string) =>
+  function closeApp(id: string) {
+    if (id === quiet) setQuiet(null)
     act({ type: 'close', id }, (active) => (active ? barOf(active) : iconOf(id)))
+  }
 
   // The address's window is opened once, even if the effect below runs again.
   const fromAddress = React.useRef(false)
@@ -59,13 +67,21 @@ export function Desktop() {
     const target = decodeURIComponent(window.location.hash.slice(1))
     if (!fromAddress.current && os.apps.some((app) => app.id === target && app.id in APP_BODIES)) {
       fromAddress.current = true
+      setQuiet(target)
       dispatch({ type: 'open', id: target })
       dispatch({ type: 'toggleMaximize', id: target })
     }
+    const narrow = window.matchMedia(COMPACT)
+    const onNarrow = () => setCompact(narrow.matches)
+    onNarrow()
+    narrow.addEventListener('change', onNarrow)
     setReady(true)
     const observer = new ResizeObserver(measure)
     observer.observe(element)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      narrow.removeEventListener('change', onNarrow)
+    }
   }, [os.apps])
 
   const active = activeId(state)
@@ -92,10 +108,10 @@ export function Desktop() {
               </li>
             ))}
             <li>
-              <a className="os-icon" href="/" data-app="site">
+              <Link className="os-icon" to="/" viewTransition data-app="site">
                 <OsIcon name="site" />
                 <span>{os.site}</span>
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>
@@ -108,6 +124,8 @@ export function Desktop() {
               rank={app.rank}
               title={app.title}
               ready={ready}
+              compact={compact}
+              quiet={quiet === app.id}
               win={state.windows.find((w) => w.id === app.id)}
               active={active === app.id}
               dispatch={dispatch}
