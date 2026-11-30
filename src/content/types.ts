@@ -82,6 +82,18 @@ export interface ProjectContent {
   monorepo?: string
   meta: string
   cta: { label: string; hiddenLabel: string; href: string }
+  /** Pictures of the project, each linking to what it shows; the first is drawn the largest. */
+  captures?: { label: string; items: ProjectCapture[] }
+}
+
+/** A picture served by the site itself (public/), with its intrinsic size. */
+export interface ProjectCapture {
+  name: Phrase
+  alt: string
+  src: string
+  width: number
+  height: number
+  href: string
 }
 
 /** One colophon row: a term and its description. */

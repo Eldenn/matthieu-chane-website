@@ -26,6 +26,8 @@ Without mise: `pnpm install`, `pnpm dev`, `pnpm format:check`, `pnpm typecheck`,
 
 Coreloom components are copied into the repository and owned by it. To update them from a local clone of coreloom-ui: `mise run coreloom:sync ../coreloom-ui`, then review the diff.
 
+The Coreloom UI pictures of the Projects section come from its public Storybook: `node scripts/capture-coreloom-ui.mjs` takes them again into `public/projects/coreloom-ui/`.
+
 ## Releases
 
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org) and PRs are squash-merged. On every push to `main`, the Release workflow (`.github/workflows/release.yml`) turns the `feat`, `fix` and `perf` commits since the last release into [Changesets](https://github.com/changesets/changesets) and keeps a `chore(release): vX.Y.Z` pull request up to date on the `chore/release` branch (version bump and `CHANGELOG.md`). Merging that pull request tags `vX.Y.Z` and publishes the GitHub release. Nothing is deployed.

@@ -229,6 +229,36 @@ export const fr = frenchSpacing<SiteContent>({
           hiddenLabel: ' Coreloom UI sur GitHub',
           href: 'https://github.com/Eldenn/coreloom-ui',
         },
+        // Taken from the project's public Storybook by scripts/capture-coreloom-ui.mjs.
+        captures: {
+          label: 'Captures du Storybook de Coreloom UI', // U-CAP-LABEL
+          items: [
+            {
+              name: { text: 'Dashboard', lang: 'en' },
+              alt: "Bloc tableau de bord : quatre indicateurs, la courbe des déploiements par jour et l'activité récente.",
+              src: '/projects/coreloom-ui/dashboard.png',
+              width: 1280,
+              height: 800,
+              href: 'https://eldenn.github.io/coreloom-ui/storybook/?path=/story/blocks-dashboard--overview',
+            },
+            {
+              name: { text: 'Chat', lang: 'en' },
+              alt: "Bloc de conversation avec une IA : un appel d'outil attend l'accord de l'utilisateur, au-dessus de la saisie du prompt.",
+              src: '/projects/coreloom-ui/chat.png',
+              width: 800,
+              height: 500,
+              href: 'https://eldenn.github.io/coreloom-ui/storybook/?path=/story/blocks-ai-chat--conversation-story',
+            },
+            {
+              name: { text: 'Diagram editor', lang: 'en' },
+              alt: 'Éditeur de diagrammes : le code Mermaid à gauche, le diagramme de classes à droite.',
+              src: '/projects/coreloom-ui/diagram-editor.png',
+              width: 1280,
+              height: 800,
+              href: 'https://eldenn.github.io/coreloom-ui/storybook/?path=/story/blocks-diagrams-diagram-editor--default',
+            },
+          ],
+        },
       },
     ],
     demo: {
