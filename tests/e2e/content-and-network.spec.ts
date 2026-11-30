@@ -180,6 +180,49 @@ test('no e-mail, phone, or invented number in the page', async ({ page }) => {
   expect(text).not.toMatch(/\b(stars?|étoiles|utilisateurs actifs|téléchargements)\b/i)
 })
 
+test('the Coreloom UI captures are served by the site and link to their stories', async ({
+  page,
+}) => {
+  await openHome(page)
+  const list = page.getByRole('list', { name: 'Captures du Storybook de Coreloom UI' })
+  await list.scrollIntoViewIfNeeded()
+  const captures = await list.locator('a').evaluateAll(async (links) =>
+    Promise.all(
+      links.map(async (a) => {
+        const img = a.querySelector('img')!
+        await img.decode()
+        return {
+          name: a.textContent,
+          href: a.getAttribute('href'),
+          target: a.getAttribute('target'),
+          src: img.getAttribute('src'),
+          alt: (img.getAttribute('alt') ?? '').length > 20,
+          // The attributes are the file's real size, so the reserved box has the picture's ratio.
+          sized:
+            img.naturalWidth === Number(img.getAttribute('width')) &&
+            img.naturalHeight === Number(img.getAttribute('height')),
+        }
+      }),
+    ),
+  )
+  const story = 'https://eldenn.github.io/coreloom-ui/storybook/?path=/story/'
+  const expected = [
+    ['Dashboard', 'blocks-dashboard--overview', 'dashboard'],
+    ['Chat', 'blocks-ai-chat--conversation-story', 'chat'],
+    ['Diagram editor', 'blocks-diagrams-diagram-editor--default', 'diagram-editor'],
+  ]
+  expect(captures).toEqual(
+    expected.map(([name, id, file]) => ({
+      name,
+      href: story + id,
+      target: null,
+      src: `/projects/coreloom-ui/${file}.png`,
+      alt: true,
+      sized: true,
+    })),
+  )
+})
+
 test('the build values of the HUD are true', async ({ page }) => {
   await openHome(page)
   const version = JSON.parse(readFileSync('package.json', 'utf8')).version as string

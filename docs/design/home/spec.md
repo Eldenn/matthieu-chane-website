@@ -172,7 +172,7 @@ The pillars section (`#piliers`, three cards "Le croisement") is removed with it
 Background `--nuit`, `border-block: 1px solid var(--petrole-trait)` (the "alt" band of the layout model).
 
 - Head: `h2` "Projets". No eyebrow.
-- The section lists several projects, one `<article class="project">` each, in the order of `projects.items` (Coreloom UML, then Coreloom UI). Each starts with an `h3`, its name. Between two projects: 64px, a 1px `--petrole-trait` line, 64px. Only the first project has a demo panel; the others are text alone, in the same left column. What follows describes one project.
+- The section lists several projects, one `<article class="project">` each, in the order of `projects.items` (Coreloom UML, then Coreloom UI). Each starts with an `h3`, its name. Between two projects: 64px, a 1px `--petrole-trait` line, 64px. Only the first project has a demo panel; a project with captures (Coreloom UI) shows them in the right column instead (§2.7.2); one with neither is text alone, in the left column. What follows describes one project.
 - Layout ≥ 960px: `grid-template-columns: 6fr 5fr; gap: 48px; align-items: start`. Left: text. Right: the demo panel. DOM order: text, then panel (so the tab order reaches "Voir le dépôt" before the demo's buttons).
 - Left column, in order: name (`h3`), slogan (English, `lang="en"`, Chakra Petch 600, 20px, `--os`, in a `<p>`), description paragraphs J-WHAT, J-AGENT, J-AGENT-2 (`--platine`), status paragraph J-STATUS when the project has one (explicitly "en cours", feature flags off by default), stack line (JetBrains Mono 13px, `--platine`), monorepo sentence when there is one, the meta sentence `Open source, licence MIT.` (Chakra Petch 16px `--platine`, **not** HUD), primary button "Voir le dépôt" to the project's repository (`.btn-primary`, one per project).
 - The principle (`h4` "L'IA propose, l'humain valide." and its sentence) moves from the left column into the panel, where it is applied.
@@ -263,6 +263,16 @@ Transitions: `accept` (pending → accepted), `reject` (pending → rejected), `
 - All texts on `--petrole-clair` or `--nuit` use the §3 pairs (os, platine, acier, cyan). Nothing on yellow.
 
 **Motion:** `motion.md` H6 (user-triggered, 200ms at most, `ease-out`, instant under reduced motion) and S4 (corner cut of the panel on entry). Nothing in the demo moves on its own.
+
+#### 2.7.2 The captures
+
+A project can show pictures of itself (`captures`, `copy.md` U-CAP-\*). Coreloom UI shows three screens of its public Storybook, in its dark theme: the Dashboard block, the Chat block and the Diagram editor block.
+
+- A list (`<ul class="captures">`, named by U-CAP-LABEL) in the right column, two columns with a 16px gap; the first picture spans both. Under 960px it follows the text, same grid.
+- Each item is one link (`.capture`) to the story it shows, in the same tab: the picture, then its name in English (`lang="en"`, JetBrains Mono 13px uppercase, `letter-spacing: .14em`, `--os`). Hover and focus: the name and the picture's 1px border turn `--signal`.
+- The picture has a French `alt` that says what the screen shows, and the `width` and `height` of its file, so its box is reserved before it loads (`loading="lazy"`). No border-radius on it; the rounded corners inside are the product's.
+- The files are in `public/projects/coreloom-ui/` and are served by the site: nothing is loaded from the Storybook (AGENTS: no third-party asset). `node scripts/capture-coreloom-ui.mjs` takes them again.
+- They are pictures of the real product, not a simulation, and carry no number of their own as a claim: the figures in them are the stories' sample data.
 
 ### 2.8 Contact (`#contact`, Night)
 
