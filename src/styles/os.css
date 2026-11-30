@@ -448,6 +448,54 @@
     animation: os-open 200ms var(--ease-out);
   }
 }
+/* O2: on a first visit the boot screen tears off a desk where the site is still a window, set
+   back from the edges with the icons beside it, and the window then opens out to fill the desk.
+   The window is clipped, not scaled: its content never moves, so no pixel changes twice (flash
+   budget, home motion.md §8); only its bar rides the clip's top edge, over the top of the hero.
+   The selector holds from the start of the tear to the end of the hero's load sequence, so it
+   plays once and is never cut; a skipped boot (data-boot="skipped") shows none. */
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-boot-exit], [data-boot='done']):not([data-intro]) .os-window[data-app='site'] {
+    animation: os-reveal 1100ms var(--ease-out);
+    & .os-window__bar {
+      background: var(--petrole);
+      animation: os-reveal-bar 1100ms var(--ease-out);
+    }
+    & .os-window__title {
+      animation: os-reveal-title 1100ms var(--ease-out);
+    }
+    & .os-window__controls {
+      animation: os-reveal-controls 1100ms var(--ease-out);
+    }
+  }
+}
+@keyframes os-reveal {
+  from,
+  45% {
+    clip-path: inset(64px 4vw 7% 10vw);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes os-reveal-bar {
+  from,
+  45% {
+    transform: translateY(64px);
+  }
+}
+@keyframes os-reveal-title {
+  from,
+  45% {
+    transform: translateX(10vw);
+  }
+}
+@keyframes os-reveal-controls {
+  from,
+  45% {
+    transform: translateX(-4vw);
+  }
+}
 @keyframes os-open {
   from {
     opacity: 0;
