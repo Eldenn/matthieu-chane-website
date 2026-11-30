@@ -13,7 +13,7 @@ What changed from v1, and why. The identity stays (palette, Signal and Night mod
 1. **The pillars section is removed** (§2.6 of v1, `#piliers`). Three cards claimed three pillars without showing them (BRAND §2 "Montrer, pas vanter"). Each pillar is now proved where it lives: Engineering in the career log (§2.5), agentic AI in the project demo (§2.7), art direction in the colophon (§2.9).
 2. **The sequence diagram becomes a demo the visitor drives** (§2.7). The visitor accepts or rejects a proposed diff on a small example view, then can undo an accepted one. Nothing decides on its own: the C6 loop and the S5 draw are removed (`motion.md`). Static, local data: no network, no model, no timer, no storage.
 3. **A colophon is added after Contact** (§2.9): fonts, colours, motion rules and motif budget of this very page, as checkable rules. It carries art direction without calling it a job (BRAND §1 l.57).
-4. **Career entries get an outcome line** (`outcome`, empty until Matthieu provides it) with a fallback, and the Lead Tech duties list becomes one sentence (§2.5).
+4. **Career entries get an outcome line** (`outcome`), and the Lead Tech duties list becomes one sentence (§2.5).
 5. **The hero streaks encode this repository's commits** (one stripe group per commit, spacing from the lines it changed), with the BRAND recipe as the fallback (`motion.md` §2). Contact keeps the recipe.
 6. **HUD regime** (§4.7): HUD style only on values that are true data (role line, status, build, clock). The `0n //` eyebrows are removed; sections open with their `h2`.
 7. **Backgrounds alternate** petrol / night again after the removal: Career `--petrole`, Project `--nuit`, Contact `--petrole`, Colophon `--nuit`.
@@ -154,10 +154,9 @@ Background `--petrole`.
   - date range in JetBrains Mono 13px uppercase, `--platine`, tabular figures, `<time datetime="2024-04">`; 13px and not 12px because dates carry information (§12: 11 to 12px HUD never carries essential information alone). It is **not** `.hud` (class `log__dates`).
   - `h3` job title (Big Shoulders Display 800, 28px, uppercase, `--os`),
   - organisation and context line, Chakra Petch 400, 16px, `--platine`,
-  - **one line**, chosen in this order:
-    1. the **outcome** (`outcome`, `copy.md` P-n-OUTCOME) if Matthieu has provided it: `<p class="log__outcome">`, Chakra Petch 600, 17px, `--os`, max 62ch, no label before it (no "Résultat :"), the sentence stands on its own;
-    2. otherwise the **details** sentence if the entry has one: `<p class="log__details">`, Chakra Petch 400, 16px, `--platine`;
-    3. otherwise nothing: no element is rendered (no empty `<p>`, no dash, no "[à compléter]").
+  - the **outcome** (`outcome`, `copy.md` P-n-OUTCOME): `<p class="log__outcome">`, Chakra Petch 600, 17px, `--os`, max 62ch, no label before it (no "Résultat :"), the sentence stands on its own;
+  - then the **details** sentence if the entry has one (only Lead Tech does): `<p class="log__details">`, Chakra Petch 400, 16px, `--platine`;
+  - a field that is not provided renders no element (no empty `<p>`, no dash, no "[à compléter]").
   - The Lead Tech duties are no longer a list: they are the details sentence of P-1 (`copy.md`). The `responsibilities` field and the `log__duties` list disappear.
 - The log has no line and no markers. Each entry has the `id` its band points to; the targeted entry (`:target`) carries a 2px `--signal` mark on its left. From 700px the dates sit in a 12rem left column; a range too long for it breaks after the dash, never inside a date. Motion: `motion.md` S3 (on the tracks).
 - "Ma façon de travailler": `h3` + an unordered list of the four principles, each in Chakra Petch 600, 17px, `--os`. Unchanged: they are Matthieu's own words (BRAND §1 l.40).
@@ -282,8 +281,8 @@ Background `--petrole`, `position: relative; overflow: clip`. (v1 had `--nuit`; 
 - `h2` "Contact" (`--signal`), no eyebrow.
 - Status line, Chakra Petch 600, `clamp(19px, 2.6vw, 24px)`, `--os`, max 34ch: the official French status (`copy.md` C-STATUS). It is body text, not a HUD label, because it is the most important sentence of the page for a recruiter.
 - The magenta rule (§7.6), right under the status line, `margin-block: 24px`. Decorative, `aria-hidden="true"`. Motion: `motion.md` S6 and C4.
-- The four links as a list (`<ul>`), one per row on mobile, two columns ≥ 700px (`grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px`). Each link: network name (JetBrains Mono 13px uppercase `--os`, `letter-spacing: .14em`) on the first line, the address (`linkedin.com/in/matthieu-chane-wen-ching`, Chakra Petch 15px `--platine`, `overflow-wrap: anywhere`) on the second, and a 1.5px-stroke arrow icon (`aria-hidden`). Hover and focus: name turns `--signal`, the arrow moves 2px up-right. Whole block is the link, min height 48px.
-- Links open in the same tab (no `target="_blank"`, so no "new window" announcement needed). `rel="me"` on all four (identity links).
+- The e-mail address and the four networks as a list of five links (`<ul>`), one per row on mobile, two columns ≥ 700px (`grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px`). Each link: network name (JetBrains Mono 13px uppercase `--os`, `letter-spacing: .14em`) on the first line, the address (`linkedin.com/in/matthieu-chane-wen-ching`, Chakra Petch 15px `--platine`, `overflow-wrap: anywhere`) on the second, and a 1.5px-stroke arrow icon (`aria-hidden`). Hover and focus: name turns `--signal`, the arrow moves 2px up-right. Whole block is the link, min height 48px.
+- Links open in the same tab (no `target="_blank"`, so no "new window" announcement needed). `rel="me"` on all five (identity links); the first is a `mailto:` link.
 
 ### 2.9 Colophon (`#colophon`, Night)
 
@@ -844,7 +843,7 @@ Rules:
 7. **"Annuler" means undoing an accepted diff.** BRAND §1 l.45 lists "accepter, refuser ou annuler" without saying what "annuler" does; the Coreloom UML README (l.63-64, "accept, reject or undo") says undo. The demo therefore offers "Annuler" only after "Accepter". To confirm with Matthieu (non-blocking).
 8. **Ten colours, not eleven.** BRAND §3 l.108 says "Onze couleurs" and lists ten. The colophon states the count it shows ("Dix couleurs"). To correct in BRAND, or Matthieu names the eleventh colour.
 9. **Data streaks are still the §7.2 recipe.** Colours, stripe widths (9/4/2px), positions inside a group (0, 13, 31px), mask, fade, right edge and width are unchanged; only the trailing gap of each group varies (40 to 64px groups instead of 44px). Read as "même recette, autre rythme". To validate.
-10. **Outcome replaces details.** When an outcome is provided it is the entry's one line, and the details sentence is no longer shown (§2.5). For Lead Tech this hides the duties sentence: if Matthieu wants both, the outcome goes first and details second, still without labels.
+10. **Outcome, then details.** Every entry has its outcome since 2026-11-30. Lead Tech keeps its duties sentence under it, still without labels, because it names what the role covers; the Mentor and freelance details said less than their outcomes and are removed.
 11. **Colophon sentence on art direction.** K-INTRO switches BRAND §1 l.57 to the first person ("ce n'est pas un métier séparé : c'est ma manière de faire le reste"), as the v1 pillar card did. To validate with Matthieu, with K-MOTION.
 12. **Tables in HUD style.** BRAND §8 l.319 sets table headers in HUD style. The colophon uses lists instead of a table, so HUD stays reserved for data (§4.7).
 13. **Boot log and BRAND §13.7.** BRAND §13.7 forbids "faux texte technique". B1 (§2.4.1) shows only true values, so it does not break the letter of that rule, but it is a terminal-like log the brand never described. An amendment is proposed in `../motion-rules-proposal.md`. To validate with Matthieu.

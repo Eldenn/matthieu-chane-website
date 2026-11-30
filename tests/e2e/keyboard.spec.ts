@@ -74,6 +74,7 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
     'a:Dashboard',
     'a:Chat',
     'a:Diagram editor',
+    expect.stringMatching(/^a:E-mail/),
     expect.stringMatching(/^a:LinkedIn/),
     expect.stringMatching(/^a:GitHub/),
     expect.stringMatching(/^a:X/),

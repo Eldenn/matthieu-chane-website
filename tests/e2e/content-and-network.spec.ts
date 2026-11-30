@@ -56,8 +56,12 @@ test('the page states the facts of the copy deck', async ({ page }) => {
     'Full Stack Developer',
     'Analyste programmeur',
     "Direction technique de la plateforme, architecture, revue de code, standards de livraison, monitoring et réponse aux incidents avec Datadog, DevOps et automatisation des mises en production, encadrement de l'équipe.",
-    "Accompagnement d'étudiants en développement web.",
-    'Applications web et mobiles, du cadrage à la livraison.',
+    "J'encadre trois développeurs et je tiens la direction technique de la plateforme : les gestionnaires de sinistres ont migré leurs outils vers notre nouvelle application de gestion de sinistres.",
+    "J'ai construit la plateforme en petite équipe, de sa première version à un produit utilisé et mis en production chaque jour.",
+    "J'ai accompagné des étudiants en développement web jusqu'à leurs soutenances : deux ans à expliquer des choix techniques à des non-experts.",
+    "J'ai livré des applications web et mobiles créées de zéro pour les clients de l'agence, sur des cycles courts et plusieurs projets à la fois.",
+    'Je mène seul chaque application web ou mobile, du recueil du besoin à la passation.',
+    "J'ai construit des applications web et mobiles, de l'analyse à la livraison.",
     'Ma façon de travailler',
     "Le besoin d'abord.",
     'Livrer puis surveiller.',
@@ -121,11 +125,12 @@ test('the page states the facts of the copy deck', async ({ page }) => {
     '2020-09',
   ])
 
-  // Exactly the four networks, with rel="me".
+  // Exactly the e-mail address and the four networks, with rel="me".
   const links = await page
     .locator('#contact .contact__links a')
     .evaluateAll((els) => els.map((el) => [el.getAttribute('href'), el.getAttribute('rel')]))
   expect(links).toEqual([
+    ['mailto:matthieu.chanewenc@gmail.com', 'me noopener noreferrer'],
     ['https://linkedin.com/in/matthieu-chane-wen-ching', 'me noopener noreferrer'],
     ['https://github.com/Eldenn', 'me noopener noreferrer'],
     ['https://x.com/matthieu_chane', 'me noopener noreferrer'],
@@ -169,12 +174,18 @@ test('external links open in the same tab; the four networks keep rel="me"', asy
   for (const link of social) expect(link.rel.split(/\s+/), link.href).toContain('me')
 })
 
-test('no e-mail, phone, or invented number in the page', async ({ page }) => {
+test('no phone, no e-mail but the contact one, no invented number in the page', async ({
+  page,
+}) => {
   await openHome(page)
   const html = await page.content()
   const text = fold(await page.locator('body').innerText())
-  expect(html).not.toMatch(/mailto:|tel:/i)
-  expect(text).not.toMatch(/[\w.+-]+@[\w-]+\.[a-z]{2,}/i)
+  expect(html).not.toMatch(/tel:/i)
+  // copy.md C-MAIL is the only address, in the contact links only.
+  expect([...new Set(text.match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/gi))]).toEqual([
+    'matthieu.chanewenc@gmail.com',
+  ])
+  expect(await page.locator('a[href^="mailto:"]:not(.contact__links a)').count()).toBe(0)
   // French phone numbers, with or without separators or +33.
   expect(text).not.toMatch(/(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}/)
   expect(text).not.toMatch(/\b(stars?|étoiles|utilisateurs actifs|téléchargements)\b/i)

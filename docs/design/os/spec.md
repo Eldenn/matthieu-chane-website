@@ -124,7 +124,7 @@ What Matthieu decided: a cyberpunk-style OS with icons, each opening a window on
   - CV: the career log, "Ma façon de travailler", the facts (not the tracks chart).
   - Stack: the stack facts and the project's stack.
   - Projets: each project's texts and its repository link (the interactive demo stays on the home page).
-  - Contact: the status and the four links.
+  - Contact: the status and the five links.
 
 ## 6. Windows
 

@@ -126,7 +126,10 @@ test.describe('glitches and flashes', () => {
       )
     const loops = [...(await loopsHere())]
     await page.evaluate(() => {
-      document.querySelector('#contact .streaks')?.scrollIntoView({ block: 'center' })
+      // Instant: the page scrolls smoothly by default, and that scroll is not over in 500 ms.
+      document
+        .querySelector('#contact .streaks')
+        ?.scrollIntoView({ block: 'center', behavior: 'instant' })
     })
     await page.waitForTimeout(500)
     loops.push(...(await loopsHere()))

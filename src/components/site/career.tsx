@@ -4,11 +4,14 @@ import { buildInfo } from '@/lib/build-info'
 import { trackLayout } from '@/lib/career-tracks'
 import { isProvided, useContent } from '@/lib/i18n'
 
-/** The log line of an entry: its outcome once provided, otherwise its details, otherwise none. */
+/** What an entry says after its organisation: its outcome, then its details, each if provided. */
 function EntrySummary({ entry }: { entry: CareerEntry }) {
-  if (isProvided(entry.outcome)) return <p className="log__outcome">{entry.outcome}</p>
-  if (isProvided(entry.details)) return <p className="log__details">{entry.details}</p>
-  return null
+  return (
+    <>
+      {isProvided(entry.outcome) && <p className="log__outcome">{entry.outcome}</p>}
+      {isProvided(entry.details) && <p className="log__details">{entry.details}</p>}
+    </>
+  )
 }
 
 function Dates({ start, end }: Pick<CareerEntry, 'start' | 'end'>) {

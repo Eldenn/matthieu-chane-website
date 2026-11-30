@@ -13,7 +13,7 @@ The section should show those overlaps at a glance, from the real dates, with no
 - Goal: a visitor sees in one look that several activities run in parallel, and for how long.
 - Goal: every length on screen is computed from the entries' `datetime` values and the build date.
 - Goal: the same content with and without JavaScript, and under reduced motion.
-- Non-goal: writing the six outcomes. They stay `[à compléter]` and the existing fallback rule stays.
+- Non-goal: writing the six outcomes. They stayed `[à compléter]` then; Matthieu provided them on 2026-11-30.
 - Non-goal: changing "Ma façon de travailler" or the facts list.
 - Anti-goal: a decorative chart. No band, tick or colour without a value behind it.
 - Anti-goal: hidden content. No detail that needs a click to exist.
@@ -74,7 +74,7 @@ Bands are not buttons that open a detail: all details are always visible in the 
 
 ### The entries
 
-The existing `<ol>`, reverse chronological, with the same content and the same one-line rule (outcome, otherwise details, otherwise nothing). The vertical line and the square markers are removed. Each entry gets an `id` for the band links. Layout: dates in a left column, title, organisation and line on the right; one column under 700px.
+The existing `<ol>`, reverse chronological, with the same content and the same content rule (outcome, then details, each if provided). The vertical line and the square markers are removed. Each entry gets an `id` for the band links. Layout: dates in a left column, title, organisation and line on the right; one column under 700px.
 
 ### Motion
 
