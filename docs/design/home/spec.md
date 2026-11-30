@@ -105,6 +105,7 @@ Structure (top to bottom, all left-aligned):
 4. Positioning sentence, Chakra Petch 400, 17 to 18px, `--nuit`, max 46ch.
 5. One CTA, outline button on yellow (§5.4 `.btn-outline-on-signal`): "Voir les projets", to `#projets`.
 6. Live HUD block (true values, see `motion.md` §2 C5 and `copy.md` H-HUD-\*): status line with caret, then `VERSION x.y.z · COMMIT abc1234 · BUILD AAAA-MM-JJ · BORDEAUX HH:MM`.
+7. With commit data and a hero container of 1100px or more: one HUD line on the role line's row, ending 24px before the streak block, never on it: `STRIES · 24 COMMITS` (`copy.md` H-STREAKS). While the pointer is on a group of streaks it names that group's commit, `STRIE · COMMIT abc1234 · 71 LIGNES` (H-STREAK), and the group is framed over its whole height: 2px `--os` sides and 6px caps, edged in `--nuit` (`motion.md` H7). `--os` is the one colour the streaks do not use. The same facts are in the colophon's list (§2.9) for a visitor with no pointer or a narrower screen, so the line is an addition, not the only way to them.
 
 Background `--signal`, text `--nuit` only (§3: never cyan or os text on yellow). Streak block at the right edge: `width: min(30%, 360px)` above 700px, `14%` under (§7.2, §9). `overflow: clip` on the hero so moving streak layers never create horizontal scroll.
 
@@ -322,7 +323,7 @@ Content (texts in `copy.md` §8):
 - **Couleurs**: K-COLOURS-LEAD, then a `<ul role="list" class="swatches">` of the ten colours, in BRAND's order (§3 l.113 to l.126). Each item: a 16 × 16px swatch (`<span class="swatch" aria-hidden="true">`, background = the token, `outline: 1px solid var(--acier); outline-offset: -1px` so `--nuit` on night and `--petrole` swatches are visible, acier on nuit ≥ 3:1), the colour's name (Chakra Petch 600, 15px, `--os`) and its hex (JetBrains Mono 13px, `--platine`). The name and the hex carry the information; the swatch is a sample. No text is ever set on a swatch. Grid: `grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px 24px`.
 - **Mouvement**: K-MOTION, one paragraph.
 - **Motifs**: K-MOTIFS-LEAD, then a `<ul role="list">` of the sections with their motifs (K-M-1 to -7), which is §2.1 in words. A list and not a table: BRAND §8 sets table headers in HUD style, and this page keeps HUD for data.
-- **Stries** (only when the build has commit data, `motion.md` §2): K-STREAKS, one sentence with the number of commits drawn, computed at build. When the hero uses the BRAND recipe, this row is not rendered at all (no empty row, no placeholder).
+- **Stries** (only when the build has commit data, `motion.md` §2): K-STREAKS, one sentence with the number of commits drawn, computed at build. When the hero uses the BRAND recipe, this row is not rendered at all (no empty row, no placeholder). When the build can name the commits, an `<ol class="colophon__commits">` follows: one item per commit drawn, newest first, its short hash in JetBrains Mono 13px `--os` and the lines it changed (K-STREAK-COMMIT), in columns of 170px or more. Plain text, no link: the list adds no tab stop.
 
 Layout: `dl.colophon` is a stack of rows; each `.colophon__row` has `border-top: 1px solid var(--petrole-trait); padding-block: 16px`. From 700px: `display: grid; grid-template-columns: 10rem 1fr; gap: 24px`. Under 700px: `dt` above `dd`, gap 8px. `dt`: Chakra Petch 600, 17px, `--os`, sentence case (not HUD). `dd`: Chakra Petch 400, 16px, `--platine`, max 62ch.
 
@@ -774,6 +775,7 @@ BRAND §2 l.95: a HUD label must say something true (a date, a version, a real s
 | Project meta `LICENCE MIT // OPEN SOURCE`                   | **Convert** to the sentence `Open source, licence MIT.` (§2.7).                                       |
 | Pillar card labels and `PREUVE // CE SITE`                  | **Removed** with the section.                                                                         |
 | Footer tagline `SOFTWARE WITH TASTE`                        | **Convert** to the text `Software with taste.` (§2.10).                                               |
+| Hero streaks line `STRIES · 24 COMMITS` (2026-11-30)        | **Add** `.hud`: the number of commits drawn, then the commit of the group under the pointer (§2.4).   |
 | Footer build line                                           | **Keep** `.hud`: true values.                                                                         |
 | Boot log B1 (v3, first visit only, §2.4.1)                  | **Keep** `.hud`: each line is a build value or a browser measurement; unknown = line absent.          |
 
@@ -781,7 +783,7 @@ Not HUD and unchanged: nav links, buttons, the contact network names, the career
 
 How a section opens without an eyebrow: the `h2` comes first, printed by the write head (`motion.md` S2), followed by the intro paragraph when there is one. Contact already worked that way in v1.
 
-Oracle: no text on the page matches `/\b\d{2} \/\//` and every `.hud` element is one of the five kept uses above (four, plus B1 on a first visit).
+Oracle: no text on the page matches `/\b\d{2} \/\//` and every `.hud` element is one of the six uses above (four, plus the streaks line with commit data, plus B1 on a first visit).
 
 ---
 

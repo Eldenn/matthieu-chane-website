@@ -15,8 +15,11 @@ import {
   MIN_COMMITS,
   groupPeriod,
   parseActivity,
+  parseHashes,
   parseShortstatLog,
   readGitActivity,
+  readGitHashes,
+  streakCommits,
   streakPattern,
 } from '../../src/lib/git-activity'
 import { fold, openHome } from './support/home'
@@ -138,6 +141,24 @@ test.describe('generator (pure, no page)', () => {
     expect(parseActivity(Array(30).fill(3).join(','))).toHaveLength(MAX_COMMITS)
   })
 
+  test('the commits are named only by hashes that cover every group drawn', () => {
+    expect(parseHashes('9cf64e4,bd6433f')).toEqual(['9cf64e4', 'bd6433f'])
+    expect(parseHashes('9cf64e4\nbd6433f0aa\n')).toEqual(['9cf64e4', 'bd6433f'])
+    for (const bad of [undefined, '', 'xyz1234', '9cf64e', '9CF64E4']) {
+      expect(parseHashes(bad), String(bad)).toBeNull()
+    }
+    expect(readGitHashes(() => 'true')).toBeNull()
+    const lines = [5, 6, 7, 8, 9, 10, 11, 12, 13]
+    const hashes = lines.map((_, index) => `abcdef${index}`)
+    expect(streakCommits(lines, hashes)).toEqual(
+      lines.map((changed, index) => ({ hash: hashes[index], lines: changed })),
+    )
+    // The recipe, no hashes, or fewer hashes than groups: no group is named.
+    expect(streakCommits(lines.slice(1), hashes)).toBeNull()
+    expect(streakCommits(lines, null)).toBeNull()
+    expect(streakCommits(lines, hashes.slice(1))).toBeNull()
+  })
+
   test('readGitActivity: null for a shallow clone or a failing git, the counts otherwise', () => {
     const shallow = (args: readonly string[]) => (args[0] === 'rev-parse' ? 'true\n' : '')
     expect(readGitActivity(shallow)).toBeNull()
@@ -238,7 +259,7 @@ test('the hero draws the build’s commits and the colophon says how many, or ne
   expect(await style('--streak-cyan-image')).toBe(pattern.cyan)
   // The colophon's sentence states the true number (copy.md K-STREAKS).
   await expect(row).toHaveCount(1)
-  expect(fold((await row.locator('dd').textContent()) ?? '')).toBe(
+  expect(fold((await row.locator('dd > p').textContent()) ?? '')).toBe(
     `Les stries du haut de page sont les ${pattern.commits} derniers commits de ce dépôt, le plus récent à gauche : un groupe de traits par commit, d'autant plus espacé que le commit a changé de lignes.`,
   )
   // The drift keeps the recipe's speed: one tile per feed duration (C1 ≥ 73 s with data).
@@ -255,4 +276,64 @@ test('the hero draws the build’s commits and the colophon says how many, or ne
   expect(feed).toHaveLength(1)
   expect(feed[0]).toBeCloseTo(pattern.feedDuration, 3)
   expect(pattern.feedDuration).toBeGreaterThanOrEqual(73_636)
+})
+
+test('the streaks can be read: the colophon lists their commits, the pointer names one', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openHome(page)
+  const listed = await page
+    .locator('#colophon .colophon__commits li')
+    .evaluateAll((items) => items.map((item) => (item.textContent ?? '').trim()))
+  const readout = page.locator('.hero__streaks')
+  if (listed.length === 0) {
+    // The recipe, or a build that could not name its commits: nothing to read.
+    test.info().annotations.push({ type: 'barcode', description: 'no named commits' })
+    await page.locator('.hero .streaks').hover()
+    await expect(page.locator('.streak-mark')).toHaveCount(0)
+    return
+  }
+  // The list is the build's own history: git's hashes and line counts, newest first.
+  const run = git(process.cwd())
+  const hud = fold((await page.locator('.hero__hud').textContent()) ?? '')
+  const commit = hud.match(/COMMIT ([0-9a-f]{7})\b/)?.[1]
+  // The log is read at the commit the HUD shows (HEAD when the build left it out).
+  const at = (args: readonly string[]) =>
+    run(args[0] === 'log' && commit ? [...args.slice(0, -1), commit] : args)
+  if (!process.env.BUILD_ACTIVITY?.trim()) {
+    const hashes = readGitHashes(at)!
+    const lines = readGitActivity(at)!
+    expect(listed).toEqual(
+      lines.map((n, index) => `${hashes[index]} ${n} ${n < 2 ? 'ligne' : 'lignes'}`),
+    )
+  }
+  await expect(readout).toHaveText(`STRIES · ${listed.length} COMMITS`)
+  // The pointer on the block names the group under it, frames it, and rests the drift.
+  const block = (await page.locator('.hero .streaks').boundingBox())!
+  await page.mouse.move(block.x + block.width / 2, block.y + block.height / 2)
+  const mark = page.locator('.streak-mark')
+  await expect(mark).toHaveCount(1)
+  const text = fold((await readout.textContent()) ?? '')
+  const named = text.match(/^STRIE · COMMIT ([0-9a-f]{7}) · (\d+) LIGNES?$/)
+  expect(named, text).not.toBeNull()
+  expect(listed).toContain(
+    `${named![1]} ${named![2]} ${Number(named![2]) < 2 ? 'ligne' : 'lignes'}`,
+  )
+  const frame = (await mark.boundingBox())!
+  expect(frame.x).toBeLessThanOrEqual(block.x + block.width / 2)
+  expect(frame.x + frame.width).toBeGreaterThan(block.x + block.width / 2)
+  expect(frame.width).toBeLessThanOrEqual(64)
+  expect(
+    await page
+      .locator('.hero .streaks__feed')
+      .evaluate((el) => getComputedStyle(el).animationPlayState),
+  ).toBe('paused')
+  // Off the block: the count again, no frame.
+  await page.mouse.move(block.x - 200, block.y + block.height / 2)
+  await expect(mark).toHaveCount(0)
+  await expect(readout).toHaveText(`STRIES · ${listed.length} COMMITS`)
+  // No room beside the role line under 1100px: the line is not shown, the list still is.
+  await page.setViewportSize({ width: 1000, height: 800 })
+  await expect(readout).toBeHidden()
 })

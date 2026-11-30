@@ -69,6 +69,58 @@ export function parseShortstatLog(log: string): number[] {
     })
 }
 
+/**
+ * The git arguments that list the same commits as GIT_LOG_ARGS, in the same order, as short
+ * hashes: what the hero's readout and the colophon name each group of streaks by.
+ */
+export const GIT_HASH_ARGS = [
+  'log',
+  '--no-merges',
+  `--max-count=${MAX_COMMITS}`,
+  '--format=%h',
+  '--abbrev=7',
+  'HEAD',
+] as const
+
+/** Reads a comma- or line-separated list of short hashes; anything else is unknown (null). */
+export function parseHashes(value: string | undefined): string[] | null {
+  const hashes = value?.trim().split(/[\s,]+/)
+  if (!hashes?.every((hash) => /^[0-9a-f]{7,40}$/.test(hash))) return null
+  return hashes.slice(0, MAX_COMMITS).map((hash) => hash.slice(0, 7))
+}
+
+/** The short hashes of HEAD's commits, newest first, under the rules of readGitActivity. */
+export function readGitHashes(run: (args: readonly string[]) => string): string[] | null {
+  try {
+    if (run(['rev-parse', '--is-shallow-repository']).trim() !== 'false') return null
+    return parseHashes(run(GIT_HASH_ARGS))
+  } catch {
+    return null
+  }
+}
+
+export interface StreakCommit {
+  /** Short hash, 7 characters. */
+  hash: string
+  /** Lines the commit changed (insertions + deletions). */
+  lines: number
+}
+
+/**
+ * The commits the data streaks draw, one per group, newest first; null when the streaks are the
+ * BRAND recipe or when the hashes do not cover the commits drawn (a group is never named by a
+ * guess).
+ */
+export function streakCommits(
+  lines: readonly number[] | null,
+  hashes: readonly string[] | null,
+): StreakCommit[] | null {
+  if (!lines || lines.length < MIN_COMMITS || !hashes) return null
+  const drawn = lines.slice(0, MAX_COMMITS)
+  if (hashes.length < drawn.length) return null
+  return drawn.map((changed, index) => ({ hash: hashes[index]!, lines: changed }))
+}
+
 /** The compact form, e.g. "71,31,8": lines changed per commit, newest first. */
 export function formatActivity(lines: readonly number[]): string {
   return lines.join(',')

@@ -3,7 +3,8 @@
 # http://localhost:3000
 # The HUD's commit and the hero's barcode come from the environment, when set (infra/Dockerfile):
 #   BUILD_COMMIT="$(git rev-parse --short=7 HEAD)" \
-#   BUILD_ACTIVITY="$(node --experimental-strip-types scripts/build-activity.ts)" mise run infra:up
+#   BUILD_ACTIVITY="$(node --experimental-strip-types scripts/build-activity.ts)" \
+#   BUILD_ACTIVITY_HASHES="$(node --experimental-strip-types scripts/build-activity.ts --hashes)" mise run infra:up
 services:
   web:
     build:
@@ -12,6 +13,7 @@ services:
       args:
         BUILD_COMMIT: ${BUILD_COMMIT:-}
         BUILD_ACTIVITY: ${BUILD_ACTIVITY:-}
+        BUILD_ACTIVITY_HASHES: ${BUILD_ACTIVITY_HASHES:-}
     image: matthieu-chane-website:local
     pull_policy: build
     ports:
