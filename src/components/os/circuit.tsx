@@ -4,7 +4,8 @@ type Colour = 'cyan' | 'magenta' | 'signal'
 
 /**
  * The nearest tracks of the wallpaper, in a 1600 × 900 drawing: horizontal, vertical and 45° runs only,
- * and none crosses another. None starts left of x = 240, so none passes under the icon column.
+ * and none crosses another. None starts left of x = 240: the drawing is shown from there (less a
+ * pad's half), set against the icon column by os.css.
  * Each carries one pulse, with its colour, the seconds it takes to travel the track, and a start
  * offset so they never move in step.
  */
@@ -123,7 +124,7 @@ export function Circuit() {
   return (
     <svg
       className="os-circuit"
-      viewBox="0 0 1600 900"
+      viewBox="232 0 1368 900"
       preserveAspectRatio="xMinYMin slice"
       aria-hidden="true"
       focusable="false"

@@ -19,12 +19,13 @@
 
 /* ---- Wallpaper (motion.md O3) -------------------------------------------------------------------- */
 /* A printed circuit behind everything: dim tracks at 45° and 90°, the angle of the brand's cut
-   corner, and one pulse travelling along each. It keeps its left edge, clear of the icon column,
-   and is cropped on the right and at the bottom. */
+   corner, and one pulse travelling along each. It starts 16px right of the icon column (the gutter
+   and an icon's 88px) at every size, fills the rest of the desk, and is cropped on the right or
+   at the bottom. */
 .os-circuit {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 0 0 calc(var(--gutter) + 104px);
+  width: calc(100% - var(--gutter) - 104px);
   height: 100%;
   fill: none;
   pointer-events: none;
