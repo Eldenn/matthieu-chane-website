@@ -32,16 +32,33 @@
 /* --track is set by a glitch on its copy of the drawing (it reaches the copy through <use>). */
 .os-circuit__track {
   stroke: var(--track, var(--petrole-trait));
-  stroke-width: 1.5;
+  stroke-width: var(--level-stroke, 1.5);
 }
 .os-circuit__pad {
   fill: var(--track, var(--petrole-trait));
+}
+/* Depth: the levels behind are finer and dimmer (and slower: circuit.tsx). The pads shrink around
+   their own centre. */
+.os-circuit__level[data-depth='mid'] {
+  --level-stroke: 1;
+  --level-pulse: 1.5;
+  opacity: 0.6;
+}
+.os-circuit__level[data-depth='far'] {
+  --level-stroke: 0.75;
+  --level-pulse: 1;
+  opacity: 0.35;
+}
+.os-circuit__level:not([data-depth='near']) .os-circuit__pad {
+  transform: scale(0.6);
+  transform-box: fill-box;
+  transform-origin: center;
 }
 /* The pulse is its track drawn again as one short dash; it only exists while it travels. */
 .os-circuit__pulse {
   display: none;
   stroke: var(--cyan);
-  stroke-width: 2;
+  stroke-width: var(--level-pulse, 2);
   stroke-dasharray: 5 95;
 }
 .os-circuit__pulse[data-colour='magenta'] {

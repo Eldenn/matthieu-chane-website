@@ -3,12 +3,18 @@ import type * as React from 'react'
 type Colour = 'cyan' | 'magenta' | 'signal'
 
 /**
- * The tracks of the wallpaper, in a 1600 × 900 drawing: horizontal, vertical and 45° runs only,
+ * The nearest tracks of the wallpaper, in a 1600 × 900 drawing: horizontal, vertical and 45° runs only,
  * and none crosses another. None starts left of x = 240, so none passes under the icon column.
  * Each carries one pulse, with its colour, the seconds it takes to travel the track, and a start
  * offset so they never move in step.
  */
-const TRACKS: { d: string; colour: Colour; seconds: number; lag: number }[] = [
+interface Track {
+  d: string
+  colour: Colour
+  seconds: number
+  lag: number
+}
+const TRACKS: Track[] = [
   { d: 'M240 120H520L600 200H900L960 140H1180', colour: 'cyan', seconds: 9, lag: 0 },
   { d: 'M1600 320H1180L1100 400H760L700 340H420', colour: 'magenta', seconds: 12, lag: 4 },
   { d: 'M300 900V700L380 620H640L720 700H1040V900', colour: 'signal', seconds: 11, lag: 7 },
@@ -25,24 +31,77 @@ const TRACKS: { d: string; colour: Colour; seconds: number; lag: number }[] = [
   { d: 'M980 260H1060L1120 200H1240', colour: 'signal', seconds: 7, lag: 5 },
 ]
 
-/** The ends of the tracks that stop on the desk: a solder pad each. */
-const PADS: [number, number][] = [
-  [240, 120],
-  [1180, 140],
-  [420, 340],
-  [900, 640],
-  [420, 480],
-  [860, 560],
-  [240, 260],
-  [480, 200],
-  [860, 120],
-  [1120, 500],
-  [240, 780],
-  [360, 500],
-  [960, 740],
-  [980, 260],
-  [1240, 200],
+/**
+ * The two levels behind: the same kind of tracks, finer, dimmer and slower the further back
+ * (os.css). A track may pass under one of a nearer level; none crosses one of its own level.
+ */
+const MID_TRACKS = [
+  'M240 60H400L440 100H560',
+  'M720 0V40L760 80H1000L1040 40H1240',
+  'M1600 80H1500L1460 120H1340',
+  'M240 180H300L340 220H520L560 180H680',
+  'M780 160H900L940 200H1080',
+  'M1600 220H1440L1400 260H1280L1240 220H1160',
+  'M240 400H320L360 440H560',
+  'M640 300V380L680 420H820L860 460H1000',
+  'M1600 380H1500L1460 420H1300L1260 380H1100',
+  'M240 640H440L480 600H600',
+  'M700 560H800L840 600H1000L1040 640H1200',
+  'M1600 620H1400L1360 580H1280',
+  'M400 900V820L440 780H620L660 820V900',
+  'M860 900V860L900 820H1080L1120 780H1300',
+  'M1600 820H1480L1440 860V900',
+  'M1340 480H1500L1540 520H1600',
+  'M240 520H300L340 560H460',
+  'M560 700H760L800 740H940',
 ]
+const FAR_TRACKS = [
+  'M240 20H620L640 40H820',
+  'M940 20H1180',
+  'M1600 150H1220L1200 170H1020',
+  'M240 240H420L440 260H600',
+  'M880 300H1040L1060 280H1100',
+  'M1600 360H1300L1280 340H1140',
+  'M240 360H440L460 380H600',
+  'M760 540H1000L1020 520H1240',
+  'M240 680H420L440 660H540',
+  'M1600 680H1340L1320 660H1180',
+  'M520 900V860L540 840H820L840 860V900',
+  'M1600 880H1240L1220 860H1160',
+]
+
+const COLOURS: Colour[] = ['cyan', 'magenta', 'signal']
+/** A level's tracks with a pulse each: colours in turn, durations and offsets out of step. */
+const paced = (tracks: string[], slowest: number): Track[] =>
+  tracks.map((d, index) => ({
+    d,
+    colour: COLOURS[index % 3]!,
+    seconds: slowest - ((index * 5) % 7),
+    lag: (index * 3) % 8,
+  }))
+
+/** From the furthest to the nearest, which is drawn last. */
+const LEVELS: { depth: 'far' | 'mid' | 'near'; tracks: Track[] }[] = [
+  { depth: 'far', tracks: paced(FAR_TRACKS, 26) },
+  { depth: 'mid', tracks: paced(MID_TRACKS, 18) },
+  { depth: 'near', tracks: TRACKS },
+]
+
+/** The ends of a track that stop on the desk, not on an edge of the drawing: a solder pad each. */
+function pads(d: string): [number, number][] {
+  let x = 0
+  let y = 0
+  const ends: [number, number][] = []
+  for (const [, command, values = ''] of d.matchAll(/([MHVL])([\d ]+)/g)) {
+    const [a = 0, b = 0] = values.split(' ').map(Number)
+    if (command === 'H') x = a
+    else if (command === 'V') y = a
+    else [x, y] = [a, b]
+    if (command === 'M') ends.push([x, y])
+  }
+  ends.push([x, y])
+  return ends.filter(([px, py]) => px < 1600 && py > 0 && py < 900)
+}
 
 /**
  * The glitches: three horizontal bands of the drawing (top and height), each redrawn in one
@@ -56,8 +115,8 @@ const GLITCHES: { y: number; height: number; colour: Colour; seconds: number }[]
 ]
 
 /**
- * The desktop's wallpaper (docs/design/os/motion.md O3): a printed circuit whose tracks are
- * travelled by pulses, continuously, and that glitches now and then. Decorative. SVG and CSS
+ * The desktop's wallpaper (docs/design/os/motion.md O3): a printed circuit on three levels,
+ * whose tracks are travelled by pulses, continuously, and that glitches now and then. Decorative. SVG and CSS
  * only; the motion is in os.css.
  */
 export function Circuit() {
@@ -76,35 +135,42 @@ export function Circuit() {
           </clipPath>
         ))}
       </defs>
-      <g id="os-circuit-tracks">
-        {TRACKS.map((track) => (
-          <path key={track.d} className="os-circuit__track" d={track.d} />
-        ))}
-        {PADS.map(([x, y]) => (
-          <rect
-            key={`${x} ${y}`}
-            className="os-circuit__pad"
-            x={x - 4}
-            y={y - 4}
-            width={8}
-            height={8}
-          />
-        ))}
-      </g>
-      {TRACKS.map((track) => (
-        <path
-          key={track.d}
-          className="os-circuit__pulse"
-          data-colour={track.colour}
-          d={track.d}
-          pathLength={100}
-          style={
-            {
-              '--pulse-duration': `${track.seconds}s`,
-              '--pulse-delay': `${-track.lag}s`,
-            } as React.CSSProperties
-          }
-        />
+      {LEVELS.map(({ depth, tracks }) => (
+        <g key={depth} className="os-circuit__level" data-depth={depth}>
+          {/* The glitches redraw the nearest level only. */}
+          <g id={depth === 'near' ? 'os-circuit-tracks' : undefined}>
+            {tracks.map((track) => (
+              <path key={track.d} className="os-circuit__track" d={track.d} />
+            ))}
+            {tracks.flatMap((track) =>
+              pads(track.d).map(([x, y]) => (
+                <rect
+                  key={`${x} ${y}`}
+                  className="os-circuit__pad"
+                  x={x - 4}
+                  y={y - 4}
+                  width={8}
+                  height={8}
+                />
+              )),
+            )}
+          </g>
+          {tracks.map((track) => (
+            <path
+              key={track.d}
+              className="os-circuit__pulse"
+              data-colour={track.colour}
+              d={track.d}
+              pathLength={100}
+              style={
+                {
+                  '--pulse-duration': `${track.seconds}s`,
+                  '--pulse-delay': `${-track.lag}s`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </g>
       ))}
       {/* The clip stays where it is; the copy of the tracks slips under it. */}
       {GLITCHES.map((glitch, index) => (
