@@ -121,7 +121,7 @@ for (const input of ['Enter', 'Space', 'click'] as const satisfies readonly Inpu
   }) => {
     await openDemo(page)
     // Reach the demo from the previous stop, as a keyboard user would.
-    await page.locator('#projet a[href*="coreloom-uml"]').focus()
+    await page.locator('#projets a[href*="coreloom-uml"]').focus()
     await page.keyboard.press('Tab')
     expect((await readDemo(page)).focused).toBe('accept')
 
@@ -169,16 +169,16 @@ test('a held Tab walks through the demo and out of it, both ways; a held Enter d
       return el?.closest('#contact') ? 'contact' : (el?.getAttribute('href') ?? 'other')
     })
   // Tab held from "Voir le dépôt": repeated keydowns (repeat: true) must keep moving the focus
-  // (WCAG 2.1.2, no keyboard trap): Accepter, Refuser, then the first contact link.
-  await page.locator('#projet a[href*="coreloom-uml"]').focus()
+  // (WCAG 2.1.2, no keyboard trap): Accepter, Refuser, then the next project's link.
+  await page.locator('#projets a[href*="coreloom-uml"]').focus()
   const forward: string[] = []
   for (let i = 0; i < 3; i++) {
     await page.keyboard.down('Tab')
     forward.push(await where())
   }
   await page.keyboard.up('Tab')
-  expect(forward).toEqual(['accept', 'reject', 'contact'])
-  // Shift+Tab held back from the contact link: Refuser, Accepter, then "Voir le dépôt".
+  expect(forward).toEqual(['accept', 'reject', 'https://github.com/Eldenn/coreloom-ui'])
+  // Shift+Tab held back from the next project's link: Refuser, Accepter, then "Voir le dépôt".
   await page.keyboard.down('Shift')
   const backward: string[] = []
   for (let i = 0; i < 3; i++) {

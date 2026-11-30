@@ -566,7 +566,7 @@
   background: var(--nuit);
 }
 /* Spec §2: the project band and the colophon are separated by --petrole-trait lines. */
-#projet {
+#projets {
   border-block: 1px solid var(--petrole-trait);
 }
 #colophon {
@@ -817,7 +817,15 @@
   background: var(--petrole-clair);
 }
 
-/* Featured project (spec §2.7) */
+/* Projects (spec §2.7): one after the other, a --petrole-trait line between two. */
+.project + .project {
+  margin-top: 64px;
+  padding-top: 64px;
+  border-top: 1px solid var(--petrole-trait);
+}
+.project__text h3 {
+  margin: 0;
+}
 .project {
   display: grid;
   gap: 48px;

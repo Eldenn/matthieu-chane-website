@@ -55,7 +55,7 @@ test('the motif list is spec.md §2.1 in words', async ({ page }) => {
     'Navigation : aucun.',
     'Haut de page : stries sur jaune, étiquettes HUD.',
     'Parcours : aucun.',
-    'Coreloom UML : coin coupé.',
+    'Projets : coin coupé.',
     'Contact : stries sur pétrole, ligne magenta.',
     'Colophon : aucun.',
     'Pied de page : étiquettes HUD.',

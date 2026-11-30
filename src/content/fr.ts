@@ -27,7 +27,7 @@ export const fr = frenchSpacing<SiteContent>({
     homeLabel: 'Matthieu Chane, haut de page',
     links: [
       { label: 'Parcours', href: '#parcours' },
-      { label: 'Projet', href: '#projet' },
+      { label: 'Projets', href: '#projets' },
       { label: 'Contact', href: '#contact' },
       { label: 'Colophon', href: '#colophon' },
     ],
@@ -48,7 +48,7 @@ export const fr = frenchSpacing<SiteContent>({
     tagline: { text: 'Software with taste.', lang: 'en' },
     positioning:
       "Je conçois des produits et des systèmes d'IA agentique qui fonctionnent en production et qui ont une vraie identité visuelle.",
-    cta: { label: 'Voir le projet', href: '#projet' },
+    cta: { label: 'Voir les projets', href: '#projets' },
     status: 'STATUT · OUVERT AUX POSTES ET AUX MISSIONS FREELANCE',
   },
   // B1, the first-visit boot log: each value is filled in by src/lib/boot-log.ts (build values)
@@ -173,27 +173,51 @@ export const fr = frenchSpacing<SiteContent>({
       },
     ],
   },
-  project: {
-    title: 'Coreloom UML',
-    slogan: {
-      text: 'Draw your software architectures in UML, and share them with a link.',
-      lang: 'en',
-    },
-    paragraphs: [
-      "Coreloom UML est un outil de conception logicielle. On y dessine ses architectures en UML (C4, déploiement, classes, séquence, états, entité-relation, cas d'usage, activité, composants, paquets), écrites en Mermaid, PlantUML ou JSON et rendues en direct, puis on les partage par un lien : privé, public, ou protégé par un code.",
-      "La partie IA agentique : un assistant d'espace de travail qui tourne sur le modèle de l'utilisateur. Il lit les vues d'une architecture et propose des modifications sous forme de diffs à accepter, refuser ou annuler. En mode auto, il propose des actions sur les projets, toujours mises en attente et appliquées seulement quand le propriétaire les accepte.",
-      "Il peut aussi lancer une recherche web, résumer des fichiers joints, lire, dans un bac à sable, le dépôt GitHub suivi par un projet, et générer des conventions d'agents pour plusieurs outils de développement.",
+  projects: {
+    title: 'Projets',
+    items: [
+      {
+        name: 'Coreloom UML',
+        slogan: {
+          text: 'Draw your software architectures in UML, and share them with a link.',
+          lang: 'en',
+        },
+        paragraphs: [
+          "Coreloom UML est un outil de conception logicielle. On y dessine ses architectures en UML (C4, déploiement, classes, séquence, états, entité-relation, cas d'usage, activité, composants, paquets), écrites en Mermaid, PlantUML ou JSON et rendues en direct, puis on les partage par un lien : privé, public, ou protégé par un code.",
+          "La partie IA agentique : un assistant d'espace de travail qui tourne sur le modèle de l'utilisateur. Il lit les vues d'une architecture et propose des modifications sous forme de diffs à accepter, refuser ou annuler. En mode auto, il propose des actions sur les projets, toujours mises en attente et appliquées seulement quand le propriétaire les accepte.",
+          "Il peut aussi lancer une recherche web, résumer des fichiers joints, lire, dans un bac à sable, le dépôt GitHub suivi par un projet, et générer des conventions d'agents pour plusieurs outils de développement.",
+        ],
+        status:
+          "Le projet est en cours : plusieurs fonctions de l'assistant sont derrière des feature flags désactivés par défaut.",
+        stack: 'AdonisJS v7 / React 19 / TypeScript strict / pnpm / Turborepo',
+        monorepo: 'Monorepo : une API, une application web et un CLI.',
+        meta: 'Open source, licence MIT.',
+        cta: {
+          label: 'Voir le dépôt',
+          hiddenLabel: ' Coreloom UML sur GitHub',
+          href: 'https://github.com/Eldenn/coreloom-uml',
+        },
+      },
+      // From the README of Eldenn/coreloom-ui: proposals until Matthieu rereads them.
+      {
+        name: 'Coreloom UI',
+        slogan: {
+          text: 'React components and blocks on shadcn/ui, in the Coreloom look.',
+          lang: 'en',
+        },
+        paragraphs: [
+          "Coreloom UI est une bibliothèque de composants et de blocs React, construits sur shadcn/ui, Radix et Tailwind CSS v4. Ils s'installent avec la CLI shadcn : le code arrive dans le projet et lui appartient.",
+          "Elle couvre les formulaires, les tableaux, les graphiques, les éditeurs de code et de texte, les diagrammes UML, et les pièces d'une interface d'IA : saisie de prompt, appels d'outils, plans d'agents. Des blocs assemblent des écrans entiers, et un starter les relie sans backend.",
+        ],
+        stack: 'React / TypeScript / shadcn/ui / Radix / Tailwind CSS v4',
+        meta: 'Open source, licence MIT.',
+        cta: {
+          label: 'Voir le dépôt',
+          hiddenLabel: ' Coreloom UI sur GitHub',
+          href: 'https://github.com/Eldenn/coreloom-ui',
+        },
+      },
     ],
-    status:
-      "Le projet est en cours : plusieurs fonctions de l'assistant sont derrière des feature flags désactivés par défaut.",
-    stack: 'AdonisJS v7 / React 19 / TypeScript strict / pnpm / Turborepo',
-    monorepo: 'Monorepo : une API, une application web et un CLI.',
-    meta: 'Open source, licence MIT.',
-    cta: {
-      label: 'Voir le dépôt',
-      hiddenLabel: ' Coreloom UML sur GitHub',
-      href: 'https://github.com/Eldenn/coreloom-uml',
-    },
     demo: {
       title: "L'IA propose, l'humain valide.", // J-PRINCIPLE-H3
       principle: "Rien n'est appliqué sans accord.", // J-PRINCIPLE
@@ -295,7 +319,7 @@ export const fr = frenchSpacing<SiteContent>({
         'Navigation : aucun.',
         'Haut de page : stries sur jaune, étiquettes HUD.',
         'Parcours : aucun.',
-        'Coreloom UML : coin coupé.',
+        'Projets : coin coupé.',
         'Contact : stries sur pétrole, ligne magenta.',
         'Colophon : aucun.',
         'Pied de page : étiquettes HUD.',
@@ -316,7 +340,7 @@ export const fr = frenchSpacing<SiteContent>({
     apps: [
       { id: 'cv', label: 'CV', title: 'CV' },
       { id: 'stack', label: 'Stack', title: 'Stack' },
-      { id: 'projet', label: 'Projet', title: 'Projet' },
+      { id: 'projet', label: 'Projets', title: 'Projets' },
       { id: 'contact', label: 'Contact', title: 'Contact' },
       { id: 'site', label: 'Site', title: 'Site' },
     ],

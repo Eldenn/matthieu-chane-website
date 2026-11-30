@@ -32,7 +32,7 @@ export const DECORATIVE_SELECTORS = [
 ]
 
 /** The sections of <main> after the hero, in order (spec.md §2). */
-export const SECTION_IDS = ['parcours', 'projet', 'contact', 'colophon']
+export const SECTION_IDS = ['parcours', 'projets', 'contact', 'colophon']
 
 /** Visible text with French no-break spaces folded to plain spaces. */
 export const fold = (text: string) =>

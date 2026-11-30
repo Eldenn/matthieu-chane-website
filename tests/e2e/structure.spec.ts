@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 
 import { fold, openHome, SECTION_IDS } from './support/home'
 
-test('the nav lists Parcours, Projet, Contact, Colophon and every in-page link has a target', async ({
+test('the nav lists Parcours, Projets, Contact, Colophon and every in-page link has a target', async ({
   page,
 }) => {
   await openHome(page)
@@ -13,7 +13,7 @@ test('the nav lists Parcours, Projet, Contact, Colophon and every in-page link h
     .evaluateAll((els) => els.map((el) => [el.textContent?.trim(), el.getAttribute('href')]))
   expect(nav).toEqual([
     ['Parcours', '#parcours'],
-    ['Projet', '#projet'],
+    ['Projets', '#projets'],
     ['Contact', '#contact'],
     ['Colophon', '#colophon'],
   ])
@@ -35,7 +35,7 @@ test('the nav lists Parcours, Projet, Contact, Colophon and every in-page link h
     .evaluateAll((els) =>
       els.map((el) => document.getElementById(el.getAttribute('aria-labelledby')!)?.textContent),
     )
-  expect(heads).toEqual(['Parcours', 'Coreloom UML', 'Contact', 'Colophon'])
+  expect(heads).toEqual(['Parcours', 'Projets', 'Contact', 'Colophon'])
   await expect(page.locator('#contenu h2')).toHaveCount(4)
 })
 

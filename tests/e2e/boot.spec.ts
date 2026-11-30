@@ -1225,7 +1225,7 @@ test.describe('no boot log', () => {
 
     test('a URL with an anchor: nothing plays, nothing stored', async ({ page }) => {
       await recordBoot(page)
-      await openHome(page, '/#projet')
+      await openHome(page, '/#projets')
       expectNeverPlayed(await readBoot(page))
       expect(await storedBoot(page)).toBeNull()
     })

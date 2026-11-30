@@ -71,6 +71,19 @@ export interface DemoContent {
   status: Record<DemoState, string>
 }
 
+/** One project of the "Projets" section. */
+export interface ProjectContent {
+  name: string
+  slogan: Phrase
+  paragraphs: string[]
+  /** Where the project stands, if that needs saying. */
+  status?: string
+  stack: string
+  monorepo?: string
+  meta: string
+  cta: { label: string; hiddenLabel: string; href: string }
+}
+
 /** One colophon row: a term and its description. */
 interface ColophonRow {
   term: string
@@ -163,15 +176,10 @@ export interface SiteContent {
     way: { title: string; items: string[] }
     facts: { term: string; values: string[]; mono?: boolean }[]
   }
-  project: {
+  projects: {
     title: string
-    slogan: Phrase
-    paragraphs: string[]
-    status: string
-    stack: string
-    monorepo: string
-    meta: string
-    cta: { label: string; hiddenLabel: string; href: string }
+    items: ProjectContent[]
+    /** The demo of the first project, shown beside it. */
     demo: DemoContent
   }
   contact: {

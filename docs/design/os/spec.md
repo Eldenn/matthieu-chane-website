@@ -122,7 +122,7 @@ What Matthieu decided: a cyberpunk-style OS with icons, each opening a window on
 - **Apps in this version**, all from existing content through the home page's own components (`src/components/os/apps.tsx`):
   - CV: the career log, "Ma façon de travailler", the facts (not the tracks chart).
   - Stack: the stack facts and the project's stack.
-  - Projet: the project's texts and its repository link (the interactive demo stays on the home page).
+  - Projets: each project's texts and its repository link (the interactive demo stays on the home page).
   - Contact: the status and the four links.
 
 ## 6. Windows

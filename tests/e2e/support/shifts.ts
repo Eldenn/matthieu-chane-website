@@ -23,7 +23,7 @@ export async function recordShifts(page: Page) {
             if (!(s.node instanceof Element)) return String(s.node?.nodeName)
             const region = s.node.closest('.site-header')
               ? 'header '
-              : s.node.closest('#projet')
+              : s.node.closest('#projets')
                 ? 'projet '
                 : ''
             return `${region}${s.node.tagName.toLowerCase()}.${s.node.getAttribute('class') ?? ''}`

@@ -17,7 +17,7 @@ What changed from v1, and why. The identity stays (palette, Signal and Night mod
 5. **The hero streaks encode this repository's commits** (one stripe group per commit, spacing from the lines it changed), with the BRAND recipe as the fallback (`motion.md` §2). Contact keeps the recipe.
 6. **HUD regime** (§4.7): HUD style only on values that are true data (role line, status, build, clock). The `0n //` eyebrows are removed; sections open with their `h2`.
 7. **Backgrounds alternate** petrol / night again after the removal: Career `--petrole`, Project `--nuit`, Contact `--petrole`, Colophon `--nuit`.
-8. **Navigation**: Parcours · Projet · Contact · Colophon.
+8. **Navigation**: Parcours · Projets · Contact · Colophon.
 
 ---
 
@@ -66,15 +66,15 @@ No section has an eyebrow (§4.7): each Night section starts with its `h2`.
 
 ### 2.1 Motif budget (max two motifs per section besides the logotype, §7 l.245, §13.10)
 
-| Section          | Motif 1                                          | Motif 2             | Logo                                                                                            | Not used here, on purpose                                                |
-| ---------------- | ------------------------------------------------ | ------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Nav              | none                                             | none                | `monogramme-signal.svg`                                                                         | HUD, streaks                                                             |
-| Hero (Signal)    | Streaks on yellow (§7.2), drawn from commit data | HUD labels (§7.5)   | `logotype-empile-nuit-ombre-cyan.svg` (carries the cyan shadow, §7.4, as part of the logo file) | Cut corner: the hero CTA is the outline button, which has no cut corner  |
-| Career           | none                                             | none                | none                                                                                            | HUD (dates are 13px body mono, not HUD), cards                           |
-| Featured project | Cut corner (panel, primary button)               | none                | none                                                                                            | HUD (the meta line is a sentence), streaks, rule                         |
-| Contact          | Streaks on petrol (§7.3, BRAND recipe)           | Magenta rule (§7.6) | none                                                                                            | HUD                                                                      |
-| Colophon         | none                                             | none                | none                                                                                            | Every motif: the colour swatches are samples of the palette, not a motif |
-| Footer           | HUD labels (build line)                          | none                | `logotype-horizontal-petrole.svg`                                                               | Tagline in HUD: it is now text                                           |
+| Section       | Motif 1                                          | Motif 2             | Logo                                                                                            | Not used here, on purpose                                                |
+| ------------- | ------------------------------------------------ | ------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Nav           | none                                             | none                | `monogramme-signal.svg`                                                                         | HUD, streaks                                                             |
+| Hero (Signal) | Streaks on yellow (§7.2), drawn from commit data | HUD labels (§7.5)   | `logotype-empile-nuit-ombre-cyan.svg` (carries the cyan shadow, §7.4, as part of the logo file) | Cut corner: the hero CTA is the outline button, which has no cut corner  |
+| Career        | none                                             | none                | none                                                                                            | HUD (dates are 13px body mono, not HUD), cards                           |
+| Projects      | Cut corner (panel, primary button)               | none                | none                                                                                            | HUD (the meta line is a sentence), streaks, rule                         |
+| Contact       | Streaks on petrol (§7.3, BRAND recipe)           | Magenta rule (§7.6) | none                                                                                            | HUD                                                                      |
+| Colophon      | none                                             | none                | none                                                                                            | Every motif: the colour swatches are samples of the palette, not a motif |
+| Footer        | HUD labels (build line)                          | none                | `logotype-horizontal-petrole.svg`                                                               | Tagline in HUD: it is now text                                           |
 
 The magenta rule appears **once on the page**, in Contact. No other glow anywhere. The colophon lists this table in words (§2.9); if this table changes, `copy.md` K-M-\* changes with it.
 
@@ -90,7 +90,7 @@ The magenta rule appears **once on the page**, in Contact. No other glow anywher
 
 - Band: `background: var(--nuit); border-bottom: 1px solid var(--petrole-trait)` (§8). Not sticky (the page is short, a sticky bar would cost 64 to 104px of a 400px wide phone screen).
 - Left: link to `#top` wrapping `monogramme-signal.svg` at **32 × 32px**. The link carries `aria-label="Matthieu Chane, haut de page"`; the `<img>` has `alt=""`.
-- Right: list of in-page links, JetBrains Mono 12px, uppercase, `letter-spacing: .14em`, colour `--os`, hover and focus colour `--signal`, no underline (§8). Links, in this order: **Parcours, Projet, Contact, Colophon** (`copy.md` N-\*). Every `href="#…"` targets an existing `id`. These are interface labels (BRAND §8 navigation), not HUD.
+- Right: list of in-page links, JetBrains Mono 12px, uppercase, `letter-spacing: .14em`, colour `--os`, hover and focus colour `--signal`, no underline (§8). Links, in this order: **Parcours, Projets, Contact, Colophon** (`copy.md` N-\*). Every `href="#…"` targets an existing `id`. These are interface labels (BRAND §8 navigation), not HUD.
 - Vertical padding: 16px, so the band is 64px high. This is the monogram's protection zone: the M of the monogram is about 52% of its height (264 / 512 units of the viewBox), so about 17px at 32px; 16px of padding plus the band's edge is the closest the scale allows. Horizontally keep at least 24px between the monogram and the first link.
 - The band is the site's nav, inside the site's window on the desktop (`docs/design/os/spec.md` §4): the window's own bar, above it, carries the title tab and the controls. The band stays in the content column and scrolls with the site.
 - Under 600px: row 1 = the monogram; row 2 = the four links, `flex-wrap: wrap`, gap 8px 16px. No horizontal scroll.
@@ -103,7 +103,7 @@ Structure (top to bottom, all left-aligned):
 2. `h1` = the logotype file (see §3.2 for the accessible name).
 3. Tagline `Software with taste.` (`lang="en"`), Chakra Petch 600, `clamp(19px, 2.6vw, 26px)`, line-height 1.3, `--nuit`.
 4. Positioning sentence, Chakra Petch 400, 17 to 18px, `--nuit`, max 46ch.
-5. One CTA, outline button on yellow (§5.4 `.btn-outline-on-signal`): "Voir le projet", to `#projet`.
+5. One CTA, outline button on yellow (§5.4 `.btn-outline-on-signal`): "Voir les projets", to `#projets`.
 6. Live HUD block (true values, see `motion.md` §2 C5 and `copy.md` H-HUD-\*): status line with caret, then `VERSION x.y.z · COMMIT abc1234 · BUILD AAAA-MM-JJ · BORDEAUX HH:MM`.
 
 Background `--signal`, text `--nuit` only (§3: never cyan or os text on yellow). Streak block at the right edge: `width: min(30%, 360px)` above 700px, `14%` under (§7.2, §9). `overflow: clip` on the hero so moving streak layers never create horizontal scroll.
@@ -167,14 +167,15 @@ Background `--petrole`.
 
 The pillars section (`#piliers`, three cards "Le croisement") is removed with its texts (`copy.md` R-\*), its link in the nav and the cards' S4 motion. Do not keep an empty anchor `#piliers`.
 
-### 2.7 Featured project (`#projet`, Night)
+### 2.7 Projects (`#projets`, Night)
 
 Background `--nuit`, `border-block: 1px solid var(--petrole-trait)` (the "alt" band of the layout model).
 
-- Head: `h2` "Coreloom UML". No eyebrow: "en cours" is said by the status paragraph (J-STATUS).
+- Head: `h2` "Projets". No eyebrow.
+- The section lists several projects, one `<article class="project">` each, in the order of `projects.items` (Coreloom UML, then Coreloom UI). Each starts with an `h3`, its name. Between two projects: 64px, a 1px `--petrole-trait` line, 64px. Only the first project has a demo panel; the others are text alone, in the same left column. What follows describes one project.
 - Layout ≥ 960px: `grid-template-columns: 6fr 5fr; gap: 48px; align-items: start`. Left: text. Right: the demo panel. DOM order: text, then panel (so the tab order reaches "Voir le dépôt" before the demo's buttons).
-- Left column, in order: slogan (English, `lang="en"`, Chakra Petch 600, 20px, `--os`, in a `<p>`), description paragraphs J-WHAT, J-AGENT, J-AGENT-2 (`--platine`), status paragraph J-STATUS (explicitly "en cours", feature flags off by default), stack line (JetBrains Mono 13px, `--platine`), monorepo sentence, the meta sentence `Open source, licence MIT.` (Chakra Petch 16px `--platine`, **not** HUD), primary button "Voir le dépôt" to `https://github.com/Eldenn/coreloom-uml` (`.btn-primary`, the only primary button of the page).
-- The principle (`h3` "L'IA propose, l'humain valide." and its sentence) moves from the left column into the panel, where it is applied.
+- Left column, in order: name (`h3`), slogan (English, `lang="en"`, Chakra Petch 600, 20px, `--os`, in a `<p>`), description paragraphs J-WHAT, J-AGENT, J-AGENT-2 (`--platine`), status paragraph J-STATUS when the project has one (explicitly "en cours", feature flags off by default), stack line (JetBrains Mono 13px, `--platine`), monorepo sentence when there is one, the meta sentence `Open source, licence MIT.` (Chakra Petch 16px `--platine`, **not** HUD), primary button "Voir le dépôt" to the project's repository (`.btn-primary`, one per project).
+- The principle (`h4` "L'IA propose, l'humain valide." and its sentence) moves from the left column into the panel, where it is applied.
 - Under 960px: one column, text then panel.
 
 #### 2.7.1 The demo panel
@@ -805,7 +806,7 @@ Rules:
 
 ## 6. Accessibility checklist (designed in)
 
-- Landmarks: header/nav, main, footer; one `h1` (the logo), one `h2` per section (Parcours, Coreloom UML, Contact, Colophon), `h3` inside (career titles, "Ma façon de travailler", the demo's principle). No section depends on an eyebrow to be named.
+- Landmarks: header/nav, main, footer; one `h1` (the logo), one `h2` per section (Parcours, Projets, Contact, Colophon), `h3` inside (career titles, "Ma façon de travailler", the projects' names), `h4` for the demo's principle. No section depends on an eyebrow to be named.
 - Skip link to `#contenu`. Every nav `href="#…"` resolves to an existing `id`; there is no `#piliers` any more.
 - All text pairs from §3. Body text ≥ 15px. HUD labels never carry essential information alone: the status is in the contact text, dates in the career are 13px body mono (not `.hud`), build info is supplementary.
 - Streaks (with or without data), scan lines, rule, the career tracks' year ticks, caret, the demo sketch, the colour swatches: `aria-hidden="true"`. The meaning of the data streaks is said in text in the colophon (K-STREAKS).

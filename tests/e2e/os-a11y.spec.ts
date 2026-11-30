@@ -28,7 +28,7 @@ const STATES: [string, number, (page: Page) => Promise<void>][] = [
     1280,
     async (page) => {
       await openApp(page, 'projet')
-      await page.getByRole('button', { name: 'Agrandir Projet' }).click()
+      await page.getByRole('button', { name: 'Agrandir Projets' }).click()
     },
   ],
   [

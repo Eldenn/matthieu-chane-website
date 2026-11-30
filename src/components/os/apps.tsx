@@ -1,4 +1,4 @@
-import type * as React from 'react'
+import * as React from 'react'
 
 import { Career, CareerSide, Facts, LogEntry } from '@/components/site/career'
 import { Colophon } from '@/components/site/colophon'
@@ -30,24 +30,27 @@ function Cv() {
 }
 
 function Stack() {
-  const { career, project } = useContent()
+  const { career, projects } = useContent()
   return (
     <>
       <Facts facts={career.facts.filter((fact) => fact.mono)} />
-      <h3>{project.title}</h3>
-      <p className="project__stack">{project.stack}</p>
+      {projects.items.map((project) => (
+        <React.Fragment key={project.name}>
+          <h3>{project.name}</h3>
+          <p className="project__stack">{project.stack}</p>
+        </React.Fragment>
+      ))}
     </>
   )
 }
 
 function ProjectApp() {
-  const { project } = useContent()
-  return (
-    <>
-      <h3>{project.title}</h3>
-      <ProjectText />
-    </>
-  )
+  const { projects } = useContent()
+  return projects.items.map((project) => (
+    <div key={project.name} className="project__text">
+      <ProjectText project={project} />
+    </div>
+  ))
 }
 
 function Contact() {

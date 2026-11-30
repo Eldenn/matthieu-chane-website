@@ -131,7 +131,7 @@ test('the page states the facts of the copy deck', async ({ page }) => {
     ['https://x.com/matthieu_chane', 'me noopener noreferrer'],
     ['https://instagram.com/matthieu_chane', 'me noopener noreferrer'],
   ])
-  await expect(page.locator('#projet a[href*="coreloom-uml"]')).toHaveAttribute(
+  await expect(page.locator('#projets a[href*="coreloom-uml"]')).toHaveAttribute(
     'href',
     'https://github.com/Eldenn/coreloom-uml',
   )
@@ -169,7 +169,7 @@ test('external links open in the same tab; the four networks keep rel="me"', asy
   for (const link of social) expect(link.rel.split(/\s+/), link.href).toContain('me')
 })
 
-test('no e-mail, phone, invented number or other project in the page', async ({ page }) => {
+test('no e-mail, phone, or invented number in the page', async ({ page }) => {
   await openHome(page)
   const html = await page.content()
   const text = fold(await page.locator('body').innerText())
@@ -177,8 +177,6 @@ test('no e-mail, phone, invented number or other project in the page', async ({ 
   expect(text).not.toMatch(/[\w.+-]+@[\w-]+\.[a-z]{2,}/i)
   // French phone numbers, with or without separators or +33.
   expect(text).not.toMatch(/(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}/)
-  // "coreloom" appears only as "Coreloom UML".
-  expect(text.match(/coreloom(?! UML)/gi) ?? []).toEqual([])
   expect(text).not.toMatch(/\b(stars?|étoiles|utilisateurs actifs|téléchargements)\b/i)
 })
 

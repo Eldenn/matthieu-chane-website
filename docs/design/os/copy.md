@@ -8,7 +8,7 @@ Every visible or spoken text of the desktop, as in `src/content/fr.ts` (`os`). S
 | O-ICONS      | `Applications du bureau`                                                                            | icons `<nav>` (`aria-label`)                  | UI     |
 | O-APP-1      | `CV` (icon, menu) · `01 CV` (window, task)                                                          | app `cv`                                      | UI     |
 | O-APP-2      | `Stack` · `02 Stack`                                                                                | app `stack`                                   | UI     |
-| O-APP-3      | `Projet` · `03 Projet`                                                                              | app `projet`                                  | UI     |
+| O-APP-3      | `Projets` · `03 Projets`                                                                            | app `projet`                                  | UI     |
 | O-APP-4      | `Contact` · `04 Contact`                                                                            | app `contact`                                 | UI     |
 | O-SITE       | `Site`                                                                                              | icon, launcher item, window title of the site | UI     |
 | O-W-MIN      | `Réduire {title}`                                                                                   | window control (`aria-label`)                 | UI     |

@@ -141,7 +141,7 @@ test('320 by 256 (400% zoom): every icon and every launcher item can be reached'
     await expect(osIcon(page, id)).toBeInViewport({ ratio: 1 })
   }
   await page.getByRole('button', { name: 'Applications' }).click()
-  for (const name of ['CV', 'Stack', 'Projet', 'Contact', 'Site']) {
+  for (const name of ['CV', 'Stack', 'Projets', 'Contact', 'Site']) {
     const item = page.getByRole('menuitem', { name })
     await item.scrollIntoViewIfNeeded()
     await expect(item).toBeInViewport({ ratio: 1 })

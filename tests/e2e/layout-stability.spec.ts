@@ -23,7 +23,7 @@ for (const width of [1280, 400]) {
     await recordShifts(page)
     // Open on the project, so the panel is in the viewport while it hydrates (shifts outside
     // the viewport are not reported).
-    await page.goto('/#projet')
+    await page.goto('/#projets')
     await expect(page.locator('html')).toHaveAttribute('data-intro', 'done', { timeout: 10_000 })
     await expect(page.locator('.demo')).toHaveAttribute('data-demo-ready', /.*/)
     await page.waitForTimeout(300)

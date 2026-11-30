@@ -51,7 +51,7 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
     'button:Fermer Site',
     'a:Matthieu Chane, haut de page',
     'a:Parcours',
-    'a:Projet',
+    'a:Projets',
     'a:Contact',
     'a:Colophon',
   ])
@@ -59,7 +59,7 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
   // the demo shows Accepter and Refuser in its pending state, its other buttons are hidden; the
   // colophon has no link; the footer has the source link).
   expect(labels.slice(9)).toEqual([
-    'a:Voir le projet',
+    'a:Voir les projets',
     // The career tracks: one link per entry, in the entries' order.
     expect.stringMatching(/Lead Tech/),
     expect.stringMatching(/Fullstack Developer/),
@@ -70,6 +70,7 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
     expect.stringMatching(/^a:Voir le dépôt/),
     'button:Accepter',
     'button:Refuser',
+    'a:Voir le dépôt Coreloom UI sur GitHub',
     expect.stringMatching(/^a:LinkedIn/),
     expect.stringMatching(/^a:GitHub/),
     expect.stringMatching(/^a:X/),
