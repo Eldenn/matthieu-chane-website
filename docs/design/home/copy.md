@@ -60,8 +60,10 @@ The v1 link `Piliers` → `#piliers` is removed.
 | H-HUD-STATUS | `STATUT · OUVERT AUX POSTES ET AUX MISSIONS FREELANCE`                                                                          | Official status §1 l.55, its first words unchanged; the full line is C-STATUS |
 | H-HUD-BUILD  | `VERSION {version} · COMMIT {hash7} · BUILD {AAAA-MM-JJ}`                                                                       | Build (true values, §2 l.95, §7 l.275). A missing value removes its segment.  |
 | H-HUD-CLOCK  | Running: `BORDEAUX {HH:MM}` (Europe/Paris time). Static (no JS, reduced motion): `BORDEAUX · EUROPE/PARIS`                      | Bordeaux §1 l.30; time computed at runtime                                    |
+| H-STREAKS    | `STRIES · {n} COMMITS` (beside the streak block, only with commit data and from 1100px)                                         | Build (`n` = number of commits drawn)                                         |
+| H-STREAK     | `STRIE · COMMIT {hash7} · {n} LIGNES` (`LIGNE` under 2), in place of H-STREAKS while the pointer is on a group of streaks       | Build (the commit that group draws)                                           |
 
-The hero streaks have no text (no text on streaks, §7 l.268). What they encode is said in the colophon (K-STREAKS).
+The hero streaks have no text on them (no text on streaks, §7 l.268). What they encode is said in the colophon (K-STREAKS, K-STREAK-COMMIT) and, where there is room, in a HUD line beside the block (H-STREAKS, H-STREAK).
 
 ---
 
@@ -300,6 +302,7 @@ No e-mail address, no phone number (§1 l.76).
 | K-M-7           | `Pied de page : étiquettes HUD.`                                                                                                                                                                                                            | `spec.md` §2.1                                                                                         |
 | K-T-STREAKS     | `Stries` (`dt`; the whole row exists only with commit data)                                                                                                                                                                                 | UI                                                                                                     |
 | K-STREAKS       | `Les stries du haut de page sont les {n} derniers commits de ce dépôt, le plus récent à gauche : un groupe de traits par commit, d'autant plus espacé que le commit a changé de lignes.`                                                    | Build (`n` = number of commits drawn, 9 to 24, `motion.md` §2); UI                                     |
+| K-STREAK-COMMIT | `{hash7} {n} lignes` (`ligne` under 2), one item per commit drawn, newest first; the list exists only when the build names the commits                                                                                                      | Build; UI                                                                                              |
 
 The colophon makes no claim about Matthieu beyond K-INTRO (BRAND §1 l.57). Every other sentence describes this page and is true by construction; if the page changes, the sentence changes with it.
 

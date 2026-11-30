@@ -107,7 +107,11 @@ export interface ColophonContent {
   motion: ColophonRow & { text: string }
   motifs: ColophonRow & { lead: string; items: string[] }
   /** Only rendered when the hero streaks are drawn from commit data. */
-  streaks: ColophonRow & { text: (commits: number) => string }
+  streaks: ColophonRow & {
+    text: (commits: number) => string
+    /** One item of the list of the commits drawn; only rendered when the build names them. */
+    commit: (lines: number) => string
+  }
 }
 
 /** The desktop's apps (docs/design/os/spec.md §5); each has a body in src/components/os/apps.tsx. */
@@ -156,6 +160,8 @@ export interface SiteContent {
     positioning: string
     cta: { label: string; href: string }
     status: string
+    /** The HUD line about the data streaks: at rest, and for the group under the pointer. */
+    streaks: { count: (commits: number) => string; commit: (hash: string, lines: number) => string }
   }
   /**
    * The first-visit boot screen B1 (motion.md §3.1): line templates, `{name}` marking a value

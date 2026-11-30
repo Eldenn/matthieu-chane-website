@@ -3,13 +3,19 @@
 // no .git (infra/Dockerfile):
 //   docker build -f infra/Dockerfile \
 //     --build-arg BUILD_COMMIT="$(git rev-parse --short=7 HEAD)" \
-//     --build-arg BUILD_ACTIVITY="$(node --experimental-strip-types scripts/build-activity.ts)" .
+//     --build-arg BUILD_ACTIVITY="$(node --experimental-strip-types scripts/build-activity.ts)" \
+//     --build-arg BUILD_ACTIVITY_HASHES="$(node --experimental-strip-types scripts/build-activity.ts --hashes)" .
+// With --hashes it prints the short hashes of the same commits instead (e.g. "9cf64e4,bd6433f").
 // Node 22.6 or later (type stripping). The same functions as the Vite build (vite.config.ts).
 import { execFileSync } from 'node:child_process'
 
-import { formatActivity, readGitActivity } from '../src/lib/git-activity.ts'
+import { formatActivity, readGitActivity, readGitHashes } from '../src/lib/git-activity.ts'
 
-const activity = readGitActivity((args) =>
-  execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
-)
-process.stdout.write(activity ? formatActivity(activity) : '')
+const run = (args: readonly string[]) =>
+  execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+if (process.argv.includes('--hashes')) {
+  process.stdout.write(readGitHashes(run)?.join(',') ?? '')
+} else {
+  const activity = readGitActivity(run)
+  process.stdout.write(activity ? formatActivity(activity) : '')
+}
