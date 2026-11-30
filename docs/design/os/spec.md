@@ -52,7 +52,7 @@ What Matthieu decided: a cyberpunk-style OS with icons, each opening a window on
 - The site is the app `site`, the last of the apps (`05 SITE`). Its window's body is the former home page: `SiteHeader` (the nav band, home §2.3), the five sections in `<div id="contenu">`, the skip link's target, and `SiteFooter`.
 - **The site scrolls in its window's body**, not in the document: the document never scrolls, and the taskbar is always on screen. The in-page anchors (`#parcours`…), the scroll-driven effects and the in-view pauses of the home page work on that scroller unchanged.
 - Addresses: `/` opens the site; `/#parcours` (any section) opens the site at that section; `/#app-cv` opens that app alone; `/#bureau` opens the desk with no window. A window's id in the document is `app-<id>`, because the site's sections keep the bare names (`#contact`, `#projet`).
-- At load the site (or the app the address names) is maximised, in place, with no entrance and no focus move. Restored, the site's floating size is large: from the cascade's origin to 24px of the desk's right and bottom edges.
+- At load the site (or the app the address names) is maximised, in place, with no entrance and no focus move. On a first visit only, the boot screen leaves on the site's window set back from the desk's edges, icons beside it, before it grows to fill the desk (`motion.md` O2): the one moment that tells a visitor who touches nothing that the page is a desktop. Restored, the site's floating size is large: from the cascade's origin to 24px of the desk's right and bottom edges.
 - The boot screen plays over the page on a first visit, as before (`src/lib/boot.ts`). A wheel turn over it skips it; the next one scrolls the site.
 
 ## 5. The desktop

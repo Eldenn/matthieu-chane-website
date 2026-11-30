@@ -3,6 +3,7 @@
 // motion.
 import { expect, test, type Page } from '@playwright/test'
 
+import { FIRST_VISIT } from './support/boot'
 import { openDesktop, osIcon, osWindow } from './support/os'
 
 const animations = (page: Page) =>
@@ -164,6 +165,42 @@ test('a window the address opens does not animate at hydration', async ({ page }
   expect(
     await page.evaluate(() => (window as unknown as { __started?: string[] }).__started ?? []),
   ).not.toContain('os-open')
+})
+
+test.describe('first visit', () => {
+  test.use({ storageState: FIRST_VISIT })
+
+  test('the boot screen tears off a desk where the site is a window, which then fills it', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const site = page.locator('.os-window[data-app="site"]')
+    const clip = () => site.evaluate((el) => getComputedStyle(el).clipPath)
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-boot-exit'))
+    // Set back from the desk's edges while the bands leave: the icons show beside it.
+    expect(await clip()).toMatch(/^inset\(64px /)
+    expect(await finite(page)).toContainEqual({ name: 'os-reveal', duration: 1100, iterations: 1 })
+    // At rest by the end of the hero's load sequence: nothing clipped, nothing running.
+    await page.waitForFunction(() => document.documentElement.dataset.intro === 'done')
+    expect(await clip()).toBe('none')
+    expect((await finite(page)).filter((a) => a.name.startsWith('os-reveal'))).toEqual([])
+  })
+
+  test('a skipped boot shows the site at once, with no reveal', async ({ page }) => {
+    await page.addInitScript(() => {
+      document.addEventListener('animationstart', (event) => {
+        ;((window as unknown as { __started: string[] }).__started ??= []).push(event.animationName)
+      })
+    })
+    await page.goto('/')
+    await page.waitForFunction(() => document.documentElement.dataset.boot === 'playing')
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => document.documentElement.dataset.boot === 'skipped')
+    await page.waitForTimeout(300)
+    expect(
+      await page.evaluate(() => (window as unknown as { __started?: string[] }).__started ?? []),
+    ).not.toContain('os-reveal')
+  })
 })
 
 test('reduced motion: the wallpaper is still, and opening a window runs no animation', async ({
