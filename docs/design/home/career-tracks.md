@@ -62,7 +62,7 @@ Mentor                                    [ OPENCLASSROOMS  ]
 
 (Changed from 700px while building: `NEAT · DEV` does not fit its 12-month band on a narrower horizontal chart.)
 
-The same grid turns: time runs top to bottom, most recent at the top (the order of the list below), and the three lanes become three columns. Only `grid-row` and `grid-column` swap; the custom properties stay the same. Labels stay horizontal inside the bands and may wrap. No horizontal scroll at 400px.
+The same grid turns: time runs top to bottom, most recent at the top (the order of the list below), and the three lanes become three columns. Only `grid-row` and `grid-column` swap; the custom properties stay the same. Labels stay horizontal inside the bands and may wrap between words; a lane is never narrower than its longest word (`minmax(min-content, 1fr)`), so the three columns are equal where every label fits and, on a narrower screen, the lane of the longest label takes the room from the others instead of cutting a word. No horizontal scroll at 400px.
 
 ### Interaction
 

@@ -1,11 +1,12 @@
 // Values fixed at build time by vite.config.ts (`define`). A value that could not be known is
 // `null`, and the HUD leaves its segment out rather than printing a placeholder.
-import type { StreakPattern } from '@/lib/git-activity'
+import type { StreakCommit, StreakPattern } from '@/lib/git-activity'
 
 declare const __APP_VERSION__: string | null
 declare const __BUILD_COMMIT__: string | null
 declare const __BUILD_DATE__: string
 declare const __DATA_STREAKS__: StreakPattern | null
+declare const __STREAK_COMMITS__: StreakCommit[] | null
 
 export interface BuildInfo {
   /** `version` of package.json, e.g. "0.1.0". */
@@ -30,6 +31,12 @@ export const buildInfo: BuildInfo = {
  * for the BRAND recipe; the colophon says how many commits they draw.
  */
 export const dataStreaks: StreakPattern | null = __DATA_STREAKS__
+
+/**
+ * The commit each group of the data streaks draws, newest first, or null when the build could not
+ * name them: the hero's readout and the colophon's list exist only with it.
+ */
+export const streakCommits: StreakCommit[] | null = __STREAK_COMMITS__
 
 export interface BuildLabels {
   version: string

@@ -49,6 +49,11 @@ export const fr = frenchSpacing<SiteContent>({
       "Je conçois des produits et des systèmes d'IA agentique qui fonctionnent en production et qui ont une vraie identité visuelle.",
     cta: { label: 'Voir les projets', href: '#projets' },
     status: 'STATUT · OUVERT AUX POSTES ET AUX MISSIONS FREELANCE',
+    streaks: {
+      count: (commits) => `STRIES · ${commits} COMMITS`, // H-STREAKS
+      commit: (hash, lines) =>
+        `STRIE · COMMIT ${hash} · ${lines} ${lines < 2 ? 'LIGNE' : 'LIGNES'}`, // H-STREAK
+    },
   },
   // B1, the first-visit boot log: each value is filled in by src/lib/boot-log.ts (build values)
   // or measured by the head script (src/lib/boot.ts). Sentence case: .boot sets the capitals.
@@ -331,6 +336,7 @@ export const fr = frenchSpacing<SiteContent>({
         frenchSpacing(
           `Les stries du haut de page sont les ${commits} derniers commits de ce dépôt, le plus récent à gauche : un groupe de traits par commit, d'autant plus espacé que le commit a changé de lignes.`,
         ),
+      commit: (lines) => `${lines} ${lines < 2 ? 'ligne' : 'lignes'}`, // K-STREAK-COMMIT
     },
   },
   // docs/design/os/copy.md: proposals until Matthieu rereads them

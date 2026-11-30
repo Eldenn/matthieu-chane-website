@@ -14,10 +14,12 @@ COPY . .
 # (Dockerfile.dockerignore), so pass them in:
 #   --build-arg BUILD_COMMIT="$(git rev-parse --short=7 HEAD)"
 #   --build-arg BUILD_ACTIVITY="$(node --experimental-strip-types scripts/build-activity.ts)"
+#   --build-arg BUILD_ACTIVITY_HASHES="$(node --experimental-strip-types scripts/build-activity.ts --hashes)"
 # Without them, the page leaves the COMMIT segment out and draws the BRAND streak recipe
 # (vite.config.ts).
 ARG BUILD_COMMIT=
 ARG BUILD_ACTIVITY=
+ARG BUILD_ACTIVITY_HASHES=
 RUN pnpm build
 
 # Runtime: only the Nitro output, which bundles its own dependencies.

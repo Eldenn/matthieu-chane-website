@@ -472,6 +472,8 @@ test.describe('first visit', () => {
       'nav.site-nav',
       'span.hud-clock',
       'p.os-taskbar__values',
+      // Right-aligned beside the streaks: its start moves when JetBrains Mono arrives.
+      'p.hud hero__streaks',
       'div.os-window__controls',
     ]
     const fromOutside = shifts.filter(

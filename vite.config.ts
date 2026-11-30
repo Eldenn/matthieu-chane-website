@@ -7,7 +7,14 @@ import react from '@vitejs/plugin-react'
 import { nitro } from 'nitro/vite'
 import { defineConfig } from 'vite'
 
-import { parseActivity, readGitActivity, streakPattern } from './src/lib/git-activity.ts'
+import {
+  parseActivity,
+  parseHashes,
+  readGitActivity,
+  readGitHashes,
+  streakCommits,
+  streakPattern,
+} from './src/lib/git-activity.ts'
 
 const git = (...args: readonly string[]) =>
   execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
@@ -53,6 +60,18 @@ function buildActivity(): number[] | null {
   return activity
 }
 
+/**
+ * The short hashes of the same commits, newest first, from the same source as buildActivity():
+ * `BUILD_ACTIVITY_HASHES` when `BUILD_ACTIVITY` is set, git otherwise. Unknown means `null`: the
+ * streaks are still drawn, and no group is named.
+ */
+function buildHashes(): string[] | null {
+  if (env('BUILD_ACTIVITY')) return parseHashes(env('BUILD_ACTIVITY_HASHES'))
+  return readGitHashes((args) => git(...args))
+}
+
+const activity = buildActivity()
+
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
   version?: string
 }
@@ -65,7 +84,8 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version ?? null),
     __BUILD_COMMIT__: JSON.stringify(buildCommit()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
-    __DATA_STREAKS__: JSON.stringify(streakPattern(buildActivity())),
+    __DATA_STREAKS__: JSON.stringify(streakPattern(activity)),
+    __STREAK_COMMITS__: JSON.stringify(streakCommits(activity, buildHashes())),
   },
   plugins: [
     tailwindcss(),

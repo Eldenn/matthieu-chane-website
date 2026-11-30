@@ -187,15 +187,21 @@ test('HUD regime: no "0n //" eyebrow, the HUD style only on the four true-data u
   const text = fold((await page.locator('body').textContent()) ?? '')
   expect(text.match(/\b\d{2} \/\//g) ?? []).toEqual([])
   await expect(page.locator('.eyebrow, .section-eyebrow, .section-head__eyebrow')).toHaveCount(0)
-  // spec.md §4.7: role line, status line, hero build line (with the clock) and footer build line.
-  // The hero's status and build lines share the .hero__hud block.
+  // spec.md §4.7: role line, status line, hero build line (with the clock), the streaks' line when
+  // the hero draws commits, and footer build line. The hero's status and build lines share the
+  // .hero__hud block.
   const huds = await page.locator('#app-site .hud').evaluateAll((els) =>
     els.map((el) => ({
       where: el.closest('.hero') ? 'hero' : el.closest('footer') ? 'footer' : 'elsewhere',
       text: (el.textContent ?? '').replace(/\s+/g, ' ').trim(),
     })),
   )
+  const streaks = huds.length === 4 ? huds.splice(2, 1) : []
   expect(huds.map((h) => h.where)).toEqual(['hero', 'hero', 'footer'])
+  for (const line of streaks) {
+    expect(line.where).toBe('hero')
+    expect(line.text).toMatch(/^STRIES · \d+ COMMITS$/)
+  }
   expect(huds[0]!.text).toBe('LEAD TECH · SOFTWARE ENGINEER · AGENTIC AI')
   expect(huds[1]!.text).toMatch(
     /^STATUT · OUVERT AUX POSTES ET AUX MISSIONS FREELANCE.*VERSION \S+.*BUILD \d{4}-\d{2}-\d{2}.*BORDEAUX/,

@@ -1,7 +1,7 @@
 import type * as React from 'react'
 
 import { SectionHead } from '@/components/site/section-head'
-import { dataStreaks } from '@/lib/build-info'
+import { dataStreaks, streakCommits } from '@/lib/build-info'
 import { useContent } from '@/lib/i18n'
 
 function Row({ term, children }: { term: string; children: React.ReactNode }) {
@@ -72,6 +72,15 @@ export function Colophon() {
           {dataStreaks && (
             <Row term={streaks.term}>
               <p>{streaks.text(dataStreaks.commits)}</p>
+              {streakCommits && (
+                <ol className="colophon__commits">
+                  {streakCommits.map((commit) => (
+                    <li key={commit.hash}>
+                      <code>{commit.hash}</code> {streaks.commit(commit.lines)}
+                    </li>
+                  ))}
+                </ol>
+              )}
             </Row>
           )}
         </dl>
