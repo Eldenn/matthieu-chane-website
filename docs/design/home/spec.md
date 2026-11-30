@@ -159,7 +159,7 @@ Background `--petrole`.
     2. otherwise the **details** sentence if the entry has one: `<p class="log__details">`, Chakra Petch 400, 16px, `--platine`;
     3. otherwise nothing: no element is rendered (no empty `<p>`, no dash, no "[à compléter]").
   - The Lead Tech duties are no longer a list: they are the details sentence of P-1 (`copy.md`). The `responsibilities` field and the `log__duties` list disappear.
-- The log has no line and no markers. Each entry has the `id` its band points to; the targeted entry (`:target`) carries a 2px `--signal` mark on its left. From 700px the dates sit in a 12rem left column. Motion: `motion.md` S3 (on the tracks).
+- The log has no line and no markers. Each entry has the `id` its band points to; the targeted entry (`:target`) carries a 2px `--signal` mark on its left. From 700px the dates sit in a 12rem left column; a range too long for it breaks after the dash, never inside a date. Motion: `motion.md` S3 (on the tracks).
 - "Ma façon de travailler": `h3` + an unordered list of the four principles, each in Chakra Petch 600, 17px, `--os`. Unchanged: they are Matthieu's own words (BRAND §1 l.40).
 - Facts list: `<dl>`, `dt` in **text style**, Chakra Petch 600, 15px, `--acier`, sentence case (`Base`, `Langues`, `Formation`, `Stack`), not HUD; `dd` in Chakra Petch 16px `--os`. Stack values in JetBrains Mono 13px `--platine`, separated by `/`.
 

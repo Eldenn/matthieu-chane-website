@@ -16,7 +16,7 @@ function Dates({ start, end }: Pick<CareerEntry, 'start' | 'end'>) {
     <p className="log__dates">
       <time dateTime={start.datetime}>{start.label}</time>
       {' — '}
-      {end.datetime ? <time dateTime={end.datetime}>{end.label}</time> : end.label}
+      {end.datetime ? <time dateTime={end.datetime}>{end.label}</time> : <span>{end.label}</span>}
     </p>
   )
 }
