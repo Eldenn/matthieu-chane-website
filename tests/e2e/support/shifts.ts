@@ -21,7 +21,7 @@ export async function recordShifts(page: Page) {
           value: shift.value,
           nodes: shift.sources.map((s) => {
             if (!(s.node instanceof Element)) return String(s.node?.nodeName)
-            const region = s.node.closest('.site-header')
+            const region = s.node.closest('.site-nav')
               ? 'header '
               : s.node.closest('#projets')
                 ? 'projet '

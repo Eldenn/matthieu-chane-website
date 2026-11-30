@@ -258,8 +258,13 @@
   min-height: 44px;
   border-bottom: 1px solid var(--petrole-trait);
 }
+/* Three controls wide from the first frame: before the script there is one, the close link, and
+   what sits beside them in the bar (the site's nav) must not move when the others arrive. */
 .os-window__controls {
   display: flex;
+  flex: none;
+  justify-content: flex-end;
+  min-width: 132px;
 }
 .os-window__control {
   display: grid;

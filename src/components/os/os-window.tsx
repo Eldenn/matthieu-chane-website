@@ -66,6 +66,7 @@ export function OsWindow({
   compact,
   quiet,
   page = false,
+  bar,
   win,
   active,
   dispatch,
@@ -88,6 +89,8 @@ export function OsWindow({
   quiet: boolean
   /** The body is a whole page with its own links: it needs no tab stop to be scrolled. */
   page?: boolean
+  /** Shown in the bar between the title and the controls: the app's own nav. */
+  bar?: React.ReactNode
   /** Undefined while the window is closed. */
   win: WindowState | undefined
   active: boolean
@@ -163,7 +166,7 @@ export function OsWindow({
             : { tabIndex: -1 }),
           onKeyDown: onBarKeyDown,
           onDoubleClick: (event: React.MouseEvent) => {
-            if (!compact && !(event.target as Element).closest('button')) {
+            if (!compact && !(event.target as Element).closest('button, a')) {
               dispatch({ type: 'toggleMaximize', id })
             }
           },
@@ -173,6 +176,7 @@ export function OsWindow({
         <h2 className="os-window__title window-tab" id={titleId}>
           {windowTitle(rank, title)}
         </h2>
+        {bar}
         <div className="os-window__controls">
           {ready ? (
             <>

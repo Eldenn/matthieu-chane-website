@@ -6,7 +6,7 @@ import { Contact as ContactSection, ContactLinks } from '@/components/site/conta
 import { Hero } from '@/components/site/hero'
 import { Project, ProjectText } from '@/components/site/project'
 import { SiteFooter } from '@/components/site/site-footer'
-import { SiteHeader } from '@/components/site/site-header'
+import { SiteNav } from '@/components/site/site-nav'
 import type { OsAppId } from '@/content/types'
 import { useContent } from '@/lib/i18n'
 
@@ -68,7 +68,6 @@ function Contact() {
 function Site() {
   return (
     <>
-      <SiteHeader />
       <div id="contenu">
         <Hero />
         <Career />
@@ -80,6 +79,9 @@ function Site() {
     </>
   )
 }
+
+/** What an app puts in its window's bar, between the title and the controls: the site's nav. */
+export const APP_BARS: Partial<Record<OsAppId, React.ComponentType>> = { site: SiteNav }
 
 export const APP_BODIES: Record<OsAppId, React.ComponentType> = {
   cv: Cv,
