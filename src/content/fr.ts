@@ -91,7 +91,9 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: "aujourd'hui" },
         title: { text: 'Lead Tech', lang: 'en' },
         organisation: 'Neat Protect, insurtech, Bordeaux',
-        outcome: TO_COMPLETE, // P-1-OUTCOME: not provided yet, the details show instead
+        // P-1-OUTCOME
+        outcome:
+          "J'encadre trois développeurs et je tiens la direction technique de la plateforme : les gestionnaires de sinistres ont migré leurs outils vers notre nouvelle application de gestion de sinistres.",
         details:
           "Direction technique de la plateforme, architecture, revue de code, standards de livraison, monitoring et réponse aux incidents avec Datadog, DevOps et automatisation des mises en production, encadrement de l'équipe.",
       },
@@ -103,7 +105,9 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: 'avr. 2024', datetime: '2024-04' },
         title: { text: 'Fullstack Developer', lang: 'en' },
         organisation: 'Neat Protect',
-        outcome: TO_COMPLETE, // P-2-OUTCOME
+        // P-2-OUTCOME
+        outcome:
+          "J'ai construit la plateforme en petite équipe, de sa première version à un produit utilisé et mis en production chaque jour.",
       },
       {
         id: 'openclassrooms',
@@ -113,8 +117,9 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: 'mai 2025', datetime: '2025-05' },
         title: { text: 'Mentor' },
         organisation: 'OpenClassrooms',
-        outcome: TO_COMPLETE, // P-3-OUTCOME
-        details: "Accompagnement d'étudiants en développement web.",
+        // P-3-OUTCOME
+        outcome:
+          "J'ai accompagné des étudiants en développement web jusqu'à leurs soutenances : deux ans à expliquer des choix techniques à des non-experts.",
       },
       {
         id: 'dotmind',
@@ -124,7 +129,9 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: 'avr. 2023', datetime: '2023-04' },
         title: { text: 'Full Stack Developer', lang: 'en' },
         organisation: 'Dotmind, agence digitale, Bordeaux',
-        outcome: TO_COMPLETE, // P-4-OUTCOME
+        // P-4-OUTCOME
+        outcome:
+          "J'ai livré des applications web et mobiles créées de zéro pour les clients de l'agence, sur des cycles courts et plusieurs projets à la fois.",
       },
       {
         id: 'freelance',
@@ -134,8 +141,9 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: "aujourd'hui" },
         title: { text: 'Développeur freelance' },
         organisation: 'Clients directs',
-        outcome: TO_COMPLETE, // P-5-OUTCOME
-        details: 'Applications web et mobiles, du cadrage à la livraison.',
+        // P-5-OUTCOME
+        outcome:
+          'Je mène seul chaque application web ou mobile, du recueil du besoin à la passation.',
       },
       {
         id: 'critt',
@@ -145,7 +153,8 @@ export const fr = frenchSpacing<SiteContent>({
         end: { label: 'sept. 2020', datetime: '2020-09' },
         title: { text: 'Analyste programmeur' },
         organisation: 'CRITT Informatique',
-        outcome: TO_COMPLETE, // P-6-OUTCOME
+        // P-6-OUTCOME
+        outcome: "J'ai construit des applications web et mobiles, de l'analyse à la livraison.",
       },
     ],
     tracks: {
@@ -259,8 +268,13 @@ export const fr = frenchSpacing<SiteContent>({
     title: 'Contact',
     status:
       'Ouvert aux postes et aux missions freelance : software engineer, spécialiste IA agentique, lead tech',
-    listLabel: 'Réseaux',
+    listLabel: 'Coordonnées',
     links: [
+      {
+        name: 'E-mail',
+        address: 'matthieu.chanewenc@gmail.com',
+        href: 'mailto:matthieu.chanewenc@gmail.com',
+      },
       {
         name: 'LinkedIn',
         address: 'linkedin.com/in/matthieu-chane-wen-ching',

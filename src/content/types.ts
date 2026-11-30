@@ -31,8 +31,8 @@ export interface CareerEntry {
   title: Phrase
   organisation: string
   /**
-   * One line on what came out of the job (a result, not a task list). TO_COMPLETE until Matthieu
-   * provides it: the entry then shows `details`, if any.
+   * One line on what came out of the job (a result, not a task list). It reads first; `details`,
+   * if any, follows.
    */
   outcome?: string
   details?: string

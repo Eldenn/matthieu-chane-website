@@ -138,25 +138,25 @@ Band labels are short names of the organisation line, not new facts. A band's li
 | --- | ----------------------------------------------- | ------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | P-1 | `Avr. 2024 — aujourd'hui` / `2024-04`           | `Lead Tech` (`lang="en"`)            | `Neat Protect, insurtech, Bordeaux`  | `Direction technique de la plateforme, architecture, revue de code, standards de livraison, monitoring et réponse aux incidents avec Datadog, DevOps et automatisation des mises en production, encadrement de l'équipe.` | §1 l.32 |
 | P-2 | `Avr. 2023 — avr. 2024` / `2023-04`, `2024-04`  | `Fullstack Developer` (`lang="en"`)  | `Neat Protect`                       | none                                                                                                                                                                                                                      | §1 l.33 |
-| P-3 | `Mars 2023 — mai 2025` / `2023-03`, `2025-05`   | `Mentor`                             | `OpenClassrooms`                     | `Accompagnement d'étudiants en développement web.`                                                                                                                                                                        | §1 l.35 |
+| P-3 | `Mars 2023 — mai 2025` / `2023-03`, `2025-05`   | `Mentor`                             | `OpenClassrooms`                     | none                                                                                                                                                                                                                      | §1 l.35 |
 | P-4 | `Juil. 2021 — avr. 2023` / `2021-07`, `2023-04` | `Full Stack Developer` (`lang="en"`) | `Dotmind, agence digitale, Bordeaux` | none                                                                                                                                                                                                                      | §1 l.36 |
-| P-5 | `Sept. 2020 — aujourd'hui` / `2020-09`          | `Développeur freelance`              | `Clients directs`                    | `Applications web et mobiles, du cadrage à la livraison.`                                                                                                                                                                 | §1 l.34 |
+| P-5 | `Sept. 2020 — aujourd'hui` / `2020-09`          | `Développeur freelance`              | `Clients directs`                    | none                                                                                                                                                                                                                      | §1 l.34 |
 | P-6 | `Juin 2019 — sept. 2020` / `2019-06`, `2020-09` | `Analyste programmeur`               | `CRITT Informatique`                 | none                                                                                                                                                                                                                      | §1 l.37 |
 
 Note: the two job titles keep BRAND's spellings ("Fullstack Developer" at Neat Protect, "Full Stack Developer" at Dotmind). P-1's details are BRAND §1 l.32's list written as one sentence, words unchanged, first letter capitalised and a full stop added.
 
 ### Outcomes (one line per entry, `outcome` field)
 
-| ID          | Text            | Source                     |
-| ----------- | --------------- | -------------------------- |
-| P-1-OUTCOME | `[à compléter]` | Matthieu (not in BRAND §1) |
-| P-2-OUTCOME | `[à compléter]` | Matthieu                   |
-| P-3-OUTCOME | `[à compléter]` | Matthieu                   |
-| P-4-OUTCOME | `[à compléter]` | Matthieu                   |
-| P-5-OUTCOME | `[à compléter]` | Matthieu                   |
-| P-6-OUTCOME | `[à compléter]` | Matthieu                   |
+| ID          | Text                                                                                                                                                                                                | Source                                                              |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| P-1-OUTCOME | `J'encadre trois développeurs et je tiens la direction technique de la plateforme : les gestionnaires de sinistres ont migré leurs outils vers notre nouvelle application de gestion de sinistres.` | Matthieu (2026-11-30): team size and the claims handlers' migration |
+| P-2-OUTCOME | `J'ai construit la plateforme en petite équipe, de sa première version à un produit utilisé et mis en production chaque jour.`                                                                      | CV (2026), confirmed by Matthieu: used and deployed every day       |
+| P-3-OUTCOME | `J'ai accompagné des étudiants en développement web jusqu'à leurs soutenances : deux ans à expliquer des choix techniques à des non-experts.`                                                       | CV (2026)                                                           |
+| P-4-OUTCOME | `J'ai livré des applications web et mobiles créées de zéro pour les clients de l'agence, sur des cycles courts et plusieurs projets à la fois.`                                                     | CV (2026)                                                           |
+| P-5-OUTCOME | `Je mène seul chaque application web ou mobile, du recueil du besoin à la passation.`                                                                                                               | CV (2026)                                                           |
+| P-6-OUTCOME | `J'ai construit des applications web et mobiles, de l'analyse à la livraison.`                                                                                                                      | CV (2026)                                                           |
 
-Rendering rule (`spec.md` §2.5): each entry shows **one** line after its organisation: the outcome if provided; otherwise the details if the entry has some (P-1, P-3, P-5); otherwise nothing (P-2, P-4, P-6). `[à compléter]` is never displayed: `isProvided()` filters it out. Writing guide for Matthieu: one sentence, first person, a verb of action, a number when one exists (§2 l.87), no superlative, for example the shape "J'ai … , ce qui a …" (shape only, not content to copy).
+Rendering rule (`spec.md` §2.5): after its organisation each entry shows its outcome, then its details sentence if it has one (only P-1 does). Writing guide: one sentence, first person, a verb of action, a number when one exists (§2 l.87), no superlative. Sources: Matthieu's CV (2026) and his answers of 2026-11-30; the wording is adapted to the site, the facts are his.
 
 ### Way of working
 
@@ -259,17 +259,18 @@ The example names (Client, Commande, Paiement) are invented on purpose and said 
 
 ## 7. Contact (`#contact`)
 
-| ID           | Text                                                                                                                                       | Source                                       |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| C-H2         | `Contact`                                                                                                                                  | UI                                           |
-| C-STATUS     | `Ouvert aux postes et aux missions freelance : software engineer, spécialiste IA agentique, lead tech` (exact wording, no added full stop) | §1 l.55                                      |
-| C-LIST-LABEL | `aria-label="Réseaux"` on the list                                                                                                         | UI                                           |
-| C-LI         | Name `LinkedIn`, address `linkedin.com/in/matthieu-chane-wen-ching`, `href="https://linkedin.com/in/matthieu-chane-wen-ching"`, `rel="me"` | §1 l.74                                      |
-| C-GH         | Name `GitHub`, address `github.com/Eldenn`, `href="https://github.com/Eldenn"`, `rel="me"`                                                 | §1 l.74                                      |
-| C-X          | Name `X`, address `@matthieu_chane`, `href="https://x.com/matthieu_chane"`, `rel="me"`                                                     | §1 l.74 (handle to quote on X and Instagram) |
-| C-IG         | Name `Instagram`, address `@matthieu_chane`, `href="https://instagram.com/matthieu_chane"`, `rel="me"`                                     | §1 l.74                                      |
+| ID           | Text                                                                                                                                       | Source                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| C-H2         | `Contact`                                                                                                                                  | UI                                              |
+| C-STATUS     | `Ouvert aux postes et aux missions freelance : software engineer, spécialiste IA agentique, lead tech` (exact wording, no added full stop) | §1 l.55                                         |
+| C-LIST-LABEL | `aria-label="Coordonnées"` on the list                                                                                                     | UI                                              |
+| C-MAIL       | Name `E-mail`, address `matthieu.chanewenc@gmail.com`, `href="mailto:matthieu.chanewenc@gmail.com"`, `rel="me"`, first of the list         | Matthieu (2026-11-30), who agreed to publish it |
+| C-LI         | Name `LinkedIn`, address `linkedin.com/in/matthieu-chane-wen-ching`, `href="https://linkedin.com/in/matthieu-chane-wen-ching"`, `rel="me"` | §1 l.74                                         |
+| C-GH         | Name `GitHub`, address `github.com/Eldenn`, `href="https://github.com/Eldenn"`, `rel="me"`                                                 | §1 l.74                                         |
+| C-X          | Name `X`, address `@matthieu_chane`, `href="https://x.com/matthieu_chane"`, `rel="me"`                                                     | §1 l.74 (handle to quote on X and Instagram)    |
+| C-IG         | Name `Instagram`, address `@matthieu_chane`, `href="https://instagram.com/matthieu_chane"`, `rel="me"`                                     | §1 l.74                                         |
 
-No e-mail address, no phone number (§1 l.76).
+No phone number (§1 l.76). The e-mail address is published with Matthieu's agreement (2026-11-30).
 
 ---
 
@@ -345,7 +346,7 @@ The colophon makes no claim about Matthieu beyond K-INTRO (BRAND §1 l.57). Ever
 1. **Site URL**: canonical, `og:url` (M-OG-URL, M-CANONICAL). BRAND §15 l.419.
 2. **Open Graph image** (1200 × 630) and its alt text (M-OG-IMAGE, M-OG-IMAGE-ALT). No file of this size in the kit.
 3. **Legal notice** (F-LEGAL): a public French site published by a freelancer usually needs a legal notice (editor, host). Host unknown, no deployment yet; whether to show it, and what Matthieu wants to publish there, is his call (BRAND §1 l.76 forbids publishing his e-mail or address without his agreement).
-4. **Six outcomes** (P-1-OUTCOME to P-6-OUTCOME), one sentence each, a concrete result with a number when one exists: Lead Tech at Neat Protect (first priority), Fullstack Developer at Neat Protect, Mentor at OpenClassrooms, Full Stack Developer at Dotmind, freelance developer, analyst programmer at CRITT Informatique. Until then the fallback of §4 applies and nothing is invented.
+4. ~~Six outcomes~~ Provided on 2026-11-30 (§4).
 5. **To validate**: K-INTRO (his sentence on art direction in the first person) and K-MOTION (the motion sentence of the colophon).
 6. **To confirm** (non-blocking): "Annuler" undoes an accepted diff (README l.63-64), which is how the demo works.
 7. **To correct in BRAND**: §3 l.108 says "Onze couleurs" and lists ten. The page says "Dix couleurs" (K-COLOURS-LEAD) until Matthieu names an eleventh colour or corrects BRAND.

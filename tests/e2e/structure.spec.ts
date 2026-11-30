@@ -39,54 +39,77 @@ test('the nav lists Parcours, Projets, Contact, Colophon and every in-page link 
   await expect(page.locator('#contenu h2')).toHaveCount(4)
 })
 
-test('each career entry shows one line: its outcome, otherwise its details, otherwise none', async ({
-  page,
-}) => {
+test('each career entry shows its outcome, then its details when it has some', async ({ page }) => {
   await openHome(page)
   const entries = await page.locator('#parcours .log > li').evaluateAll((items) =>
     items.map((li) => ({
       title: li.querySelector('h3')?.textContent ?? '',
       outcome: li.querySelector('.log__outcome')?.textContent ?? null,
-      details: li.querySelector('.log__details')?.textContent ?? null,
+      details: li.querySelector('.log__outcome + .log__details')?.textContent ?? null,
       paragraphs: li.querySelectorAll('p').length,
       lists: li.querySelectorAll('ul, ol').length,
     })),
   )
-  // copy.md §4: no outcome is provided yet (P-n-OUTCOME is "[à compléter]"), so the fallback
-  // applies: details for P-1, P-3 and P-5, nothing for P-2, P-4 and P-6.
-  expect(entries.map((e) => ({ ...e, details: e.details && fold(e.details) }))).toEqual([
+  // copy.md §4: every entry has its outcome (P-n-OUTCOME); only Lead Tech has details after it.
+  const folded = (text: string | null) => text && fold(text)
+  expect(
+    entries.map((e) => ({ ...e, outcome: folded(e.outcome), details: folded(e.details) })),
+  ).toEqual([
     {
       title: 'Lead Tech',
-      outcome: null,
+      outcome:
+        "J'encadre trois développeurs et je tiens la direction technique de la plateforme : les gestionnaires de sinistres ont migré leurs outils vers notre nouvelle application de gestion de sinistres.",
       details:
         "Direction technique de la plateforme, architecture, revue de code, standards de livraison, monitoring et réponse aux incidents avec Datadog, DevOps et automatisation des mises en production, encadrement de l'équipe.",
+      paragraphs: 4,
+      lists: 0,
+    },
+    {
+      title: 'Fullstack Developer',
+      outcome:
+        "J'ai construit la plateforme en petite équipe, de sa première version à un produit utilisé et mis en production chaque jour.",
+      details: null,
       paragraphs: 3,
       lists: 0,
     },
-    { title: 'Fullstack Developer', outcome: null, details: null, paragraphs: 2, lists: 0 },
     {
       title: 'Mentor',
-      outcome: null,
-      details: "Accompagnement d'étudiants en développement web.",
+      outcome:
+        "J'ai accompagné des étudiants en développement web jusqu'à leurs soutenances : deux ans à expliquer des choix techniques à des non-experts.",
+      details: null,
       paragraphs: 3,
       lists: 0,
     },
-    { title: 'Full Stack Developer', outcome: null, details: null, paragraphs: 2, lists: 0 },
+    {
+      title: 'Full Stack Developer',
+      outcome:
+        "J'ai livré des applications web et mobiles créées de zéro pour les clients de l'agence, sur des cycles courts et plusieurs projets à la fois.",
+      details: null,
+      paragraphs: 3,
+      lists: 0,
+    },
     {
       title: 'Développeur freelance',
-      outcome: null,
-      details: 'Applications web et mobiles, du cadrage à la livraison.',
+      outcome:
+        'Je mène seul chaque application web ou mobile, du recueil du besoin à la passation.',
+      details: null,
       paragraphs: 3,
       lists: 0,
     },
-    { title: 'Analyste programmeur', outcome: null, details: null, paragraphs: 2, lists: 0 },
+    {
+      title: 'Analyste programmeur',
+      outcome: "J'ai construit des applications web et mobiles, de l'analyse à la livraison.",
+      details: null,
+      paragraphs: 3,
+      lists: 0,
+    },
   ])
   await expect(page.locator('.log__duties')).toHaveCount(0)
 })
 
-test('an outcome line, once provided, has the style of spec §2.5', async ({ page }) => {
-  // No outcome is provided yet (copy.md P-n-OUTCOME), so the rendered page has none: inject one
-  // in the first entry, where the component would put it, and read the site's own CSS on it.
+test('an outcome line has the style of spec §2.5', async ({ page }) => {
+  // A 200-character outcome, longer than any real one, put where the component puts them, to read
+  // the site's own CSS on it (the 62ch cap shows only on a long line).
   await openHome(page)
   const style = await page
     .locator('#parcours .log > li')

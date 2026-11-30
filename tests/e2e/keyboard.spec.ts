@@ -70,6 +70,7 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
     'button:Accepter',
     'button:Refuser',
     'a:Voir le dépôt Coreloom UI sur GitHub',
+    expect.stringMatching(/^a:E-mail/),
     expect.stringMatching(/^a:LinkedIn/),
     expect.stringMatching(/^a:GitHub/),
     expect.stringMatching(/^a:X/),
