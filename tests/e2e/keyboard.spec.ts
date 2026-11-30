@@ -42,20 +42,24 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
   }
   const labels = stops.map((s) => s.label)
 
-  // The first stops, in order: skip link, monogram, the four nav links.
-  expect(labels.slice(0, 6)).toEqual([
+  // The first stops, in order: skip link, the site window's three controls, monogram, the four
+  // nav links. The desktop's icons are under the maximised window: no stop.
+  expect(labels.slice(0, 9)).toEqual([
     'a:Aller au contenu',
+    'button:Réduire Site',
+    'button:Restaurer Site',
+    'button:Fermer Site',
     'a:Matthieu Chane, haut de page',
     'a:Parcours',
-    'a:Projet',
+    'a:Projets',
     'a:Contact',
     'a:Colophon',
   ])
   // Then every other stop, in order (spec.md §2.7: the project text before the demo's buttons;
   // the demo shows Accepter and Refuser in its pending state, its other buttons are hidden; the
   // colophon has no link; the footer has the source link).
-  expect(labels.slice(6)).toEqual([
-    'a:Voir le projet',
+  expect(labels.slice(9)).toEqual([
+    'a:Voir les projets',
     // The career tracks: one link per entry, in the entries' order.
     expect.stringMatching(/Lead Tech/),
     expect.stringMatching(/Fullstack Developer/),
@@ -66,16 +70,21 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
     expect.stringMatching(/^a:Voir le dépôt/),
     'button:Accepter',
     'button:Refuser',
+    'a:Voir le dépôt Coreloom UI sur GitHub',
     expect.stringMatching(/^a:LinkedIn/),
     expect.stringMatching(/^a:GitHub/),
     expect.stringMatching(/^a:X/),
     expect.stringMatching(/^a:Instagram/),
     'a:github.com/Eldenn/matthieu-chane-website',
+    // After the site, the desktop's taskbar: the launcher and the site's task.
+    'button:Applications',
+    'button:05 Site',
   ])
 
   // spec.md §4.5: outline 2px solid, offset 3px, on every stop; cyan in Night mode, nuit on the
   // yellow hero (cyan on yellow is about 1.2:1, under the 3:1 of WCAG 1.4.11).
-  for (const stop of stops) {
+  // The desktop's own controls have its inset ring (os-a11y.spec.ts).
+  for (const stop of stops.filter((s) => !/^button:(.* Site|Applications)$/.test(s.label))) {
     expect(stop, stop.label).toMatchObject({
       outlineStyle: 'solid',
       outlineWidth: '2px',

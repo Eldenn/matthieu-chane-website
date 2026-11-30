@@ -1,6 +1,6 @@
 # matthieu-chane-website
 
-The personal website of Matthieu Chane: a one-page site, in French.
+The personal website of Matthieu Chane: a one-page site, in French, shown as the first window of a small desktop.
 
 Not deployed: there is no domain, no hosting and no published image. The Docker setup in `infra/` is for running the production build locally.
 

@@ -193,7 +193,7 @@ export async function expectStaticPendingDemo(page: Page) {
   const row = await root.locator('.demo__actions').boundingBox()
   expect(row?.height ?? 0).toBeGreaterThanOrEqual(44)
   // And no Tab stop lands on a demo button.
-  await page.locator('a[href*="coreloom-uml"]').focus()
+  await page.locator('#projets a[href*="coreloom-uml"]').focus()
   await page.keyboard.press('Tab')
   expect(
     await page.evaluate(() => document.activeElement?.closest('.demo') !== null),

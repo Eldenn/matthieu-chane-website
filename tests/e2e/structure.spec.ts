@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 
 import { fold, openHome, SECTION_IDS } from './support/home'
 
-test('the nav lists Parcours, Projet, Contact, Colophon and every in-page link has a target', async ({
+test('the nav lists Parcours, Projets, Contact, Colophon and every in-page link has a target', async ({
   page,
 }) => {
   await openHome(page)
@@ -13,12 +13,12 @@ test('the nav lists Parcours, Projet, Contact, Colophon and every in-page link h
     .evaluateAll((els) => els.map((el) => [el.textContent?.trim(), el.getAttribute('href')]))
   expect(nav).toEqual([
     ['Parcours', '#parcours'],
-    ['Projet', '#projet'],
+    ['Projets', '#projets'],
     ['Contact', '#contact'],
     ['Colophon', '#colophon'],
   ])
   const sections = await page
-    .locator('main > section[id]')
+    .locator('#contenu > section[id]')
     .evaluateAll((els) => els.map((el) => el.id))
   expect(sections).toEqual(['top', ...SECTION_IDS])
   // Every href="#…" of the page resolves to an element; no #piliers is left anywhere.
@@ -31,19 +31,19 @@ test('the nav lists Parcours, Projet, Contact, Colophon and every in-page link h
   await expect(page.locator('#piliers, [href="#piliers"]')).toHaveCount(0)
   // One h2 per section, in order, named by aria-labelledby.
   const heads = await page
-    .locator('main > section[aria-labelledby]')
+    .locator('#contenu > section[aria-labelledby]')
     .evaluateAll((els) =>
       els.map((el) => document.getElementById(el.getAttribute('aria-labelledby')!)?.textContent),
     )
-  expect(heads).toEqual(['Parcours', 'Coreloom UML', 'Contact', 'Colophon'])
-  await expect(page.locator('h2')).toHaveCount(4)
+  expect(heads).toEqual(['Parcours', 'Projets', 'Contact', 'Colophon'])
+  await expect(page.locator('#contenu h2')).toHaveCount(4)
 })
 
 test('each career entry shows one line: its outcome, otherwise its details, otherwise none', async ({
   page,
 }) => {
   await openHome(page)
-  const entries = await page.locator('.log > li').evaluateAll((items) =>
+  const entries = await page.locator('#parcours .log > li').evaluateAll((items) =>
     items.map((li) => ({
       title: li.querySelector('h3')?.textContent ?? '',
       outcome: li.querySelector('.log__outcome')?.textContent ?? null,
@@ -89,7 +89,7 @@ test('an outcome line, once provided, has the style of spec §2.5', async ({ pag
   // in the first entry, where the component would put it, and read the site's own CSS on it.
   await openHome(page)
   const style = await page
-    .locator('.log > li')
+    .locator('#parcours .log > li')
     .first()
     .evaluate((li) => {
       const p = document.createElement('p')
@@ -156,7 +156,7 @@ test('no placeholder, no empty element, no dangling line anywhere in the page', 
 
 test('career dates: 13 px or more, platine, tabular, never in the HUD style', async ({ page }) => {
   await openHome(page)
-  const dates = await page.locator('.log__dates').evaluateAll((els) =>
+  const dates = await page.locator('#parcours .log__dates').evaluateAll((els) =>
     els.map((el) => {
       const s = getComputedStyle(el)
       return {
@@ -189,7 +189,7 @@ test('HUD regime: no "0n //" eyebrow, the HUD style only on the four true-data u
   await expect(page.locator('.eyebrow, .section-eyebrow, .section-head__eyebrow')).toHaveCount(0)
   // spec.md §4.7: role line, status line, hero build line (with the clock) and footer build line.
   // The hero's status and build lines share the .hero__hud block.
-  const huds = await page.locator('.hud').evaluateAll((els) =>
+  const huds = await page.locator('#app-site .hud').evaluateAll((els) =>
     els.map((el) => ({
       where: el.closest('.hero') ? 'hero' : el.closest('footer') ? 'footer' : 'elsewhere',
       text: (el.textContent ?? '').replace(/\s+/g, ' ').trim(),
@@ -211,7 +211,7 @@ test('HUD regime: no "0n //" eyebrow, the HUD style only on the four true-data u
     expect(inHud, selector).toBe(0)
   }
   const terms = await page
-    .locator('.facts dt')
+    .locator('#parcours .facts dt')
     .evaluateAll((els) => els.map((el) => [el.textContent, getComputedStyle(el).textTransform]))
   expect(terms).toEqual([
     ['Base', 'none'],

@@ -3,8 +3,6 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-r
 import * as React from 'react'
 
 import { BootLog } from '@/components/site/boot-log'
-import { SiteFooter } from '@/components/site/site-footer'
-import { SiteHeader } from '@/components/site/site-header'
 import { BOOT_SCRIPT_ID, bootHeadScript, bootScriptConfig } from '@/lib/boot'
 import { ContentProvider, getContent, useContent } from '@/lib/i18n'
 import { startMotionRuntime } from '@/lib/motion'
@@ -78,11 +76,7 @@ function Layout() {
   return (
     <ContentProvider>
       <SkipLink />
-      <SiteHeader />
-      <main id="contenu">
-        <Outlet />
-      </main>
-      <SiteFooter />
+      <Outlet />
       <BootLog />
     </ContentProvider>
   )

@@ -1,5 +1,5 @@
 import { SectionHead } from '@/components/site/section-head'
-import type { CareerEntry, CareerTrack } from '@/content/types'
+import type { CareerEntry, CareerTrack, SiteContent } from '@/content/types'
 import { buildInfo } from '@/lib/build-info'
 import { trackLayout } from '@/lib/career-tracks'
 import { isProvided, useContent } from '@/lib/i18n'
@@ -82,6 +82,51 @@ function Tracks() {
   )
 }
 
+/** One position of the log: dates, title, organisation and its one line. */
+export function LogEntry({ entry }: { entry: CareerEntry }) {
+  return (
+    <>
+      <Dates start={entry.start} end={entry.end} />
+      <h3 lang={entry.title.lang}>{entry.title.text}</h3>
+      <p className="log__org">{entry.organisation}</p>
+      <EntrySummary entry={entry} />
+    </>
+  )
+}
+
+export function Facts({ facts }: { facts: SiteContent['career']['facts'] }) {
+  return (
+    <dl className="facts">
+      {facts.map((fact) => (
+        <div key={fact.term}>
+          <dt>{fact.term}</dt>
+          {fact.values.map((value) => (
+            <dd key={value} className={fact.mono ? 'facts__mono' : undefined}>
+              {value}
+            </dd>
+          ))}
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** "Ma façon de travailler" and the facts. */
+export function CareerSide() {
+  const { career } = useContent()
+  return (
+    <>
+      <h3>{career.way.title}</h3>
+      <ul className="way" role="list">
+        {career.way.items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <Facts facts={career.facts} />
+    </>
+  )
+}
+
 export function Career() {
   const { career } = useContent()
   return (
@@ -96,33 +141,13 @@ export function Career() {
             {career.entries.map((entry) => (
               <li key={entry.id} id={`parcours-${entry.id}`} className="log__entry">
                 <div className="reveal">
-                  <Dates start={entry.start} end={entry.end} />
-                  <h3 lang={entry.title.lang}>{entry.title.text}</h3>
-                  <p className="log__org">{entry.organisation}</p>
-                  <EntrySummary entry={entry} />
+                  <LogEntry entry={entry} />
                 </div>
               </li>
             ))}
           </ol>
           <div className="career__side reveal">
-            <h3>{career.way.title}</h3>
-            <ul className="way" role="list">
-              {career.way.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <dl className="facts">
-              {career.facts.map((fact) => (
-                <div key={fact.term}>
-                  <dt>{fact.term}</dt>
-                  {fact.values.map((value) => (
-                    <dd key={value} className={fact.mono ? 'facts__mono' : undefined}>
-                      {value}
-                    </dd>
-                  ))}
-                </div>
-              ))}
-            </dl>
+            <CareerSide />
           </div>
         </div>
       </div>

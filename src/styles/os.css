@@ -1,0 +1,451 @@
+/* The desktop the page is (docs/design/os/). Brand tokens only; no radius,
+   no box-shadow, no gradient that is not a flat layer. */
+
+/* ---- Ground ------------------------------------------------------------------------------------ */
+.os {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100dvh;
+  overflow: clip;
+  background: var(--nuit);
+}
+/* Its own stacking context, so no window ever passes over the taskbar. */
+.os-desk {
+  position: relative;
+  min-height: 0;
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* ---- Wallpaper (motion.md O3) -------------------------------------------------------------------- */
+/* A printed circuit behind everything: dim tracks at 45° and 90°, the angle of the brand's cut
+   corner, and one pulse travelling along each. It starts 16px right of the icon column (the gutter
+   and an icon's 88px) at every size, fills the rest of the desk, and is cropped on the right or
+   at the bottom. */
+.os-circuit {
+  position: absolute;
+  inset: 0 0 0 calc(var(--gutter) + 104px);
+  width: calc(100% - var(--gutter) - 104px);
+  height: 100%;
+  fill: none;
+  pointer-events: none;
+}
+/* --track is set by a glitch on its copy of the drawing (it reaches the copy through <use>). */
+.os-circuit__track {
+  stroke: var(--track, var(--petrole-trait));
+  stroke-width: var(--level-stroke, 1.5);
+}
+.os-circuit__pad {
+  fill: var(--track, var(--petrole-trait));
+}
+/* Depth: the levels behind are finer and dimmer (and slower: circuit.tsx). The pads shrink around
+   their own centre. */
+.os-circuit__level[data-depth='mid'] {
+  --level-stroke: 1;
+  --level-pulse: 1.5;
+  opacity: 0.6;
+}
+.os-circuit__level[data-depth='far'] {
+  --level-stroke: 0.75;
+  --level-pulse: 1;
+  opacity: 0.35;
+}
+.os-circuit__level:not([data-depth='near']) .os-circuit__pad {
+  transform: scale(0.6);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* The pulse is its track drawn again as one short dash; it only exists while it travels. */
+.os-circuit__pulse {
+  display: none;
+  stroke: var(--cyan);
+  stroke-width: var(--level-pulse, 2);
+  stroke-dasharray: 5 95;
+}
+.os-circuit__pulse[data-colour='magenta'] {
+  stroke: var(--magenta);
+}
+.os-circuit__pulse[data-colour='signal'] {
+  stroke: var(--signal);
+}
+/* A glitch is a band of the drawing redrawn in one colour; it only exists while it slips. */
+.os-circuit__glitch {
+  --track: var(--cyan);
+  display: none;
+  opacity: 0;
+}
+.os-circuit__glitch[data-colour='magenta'] {
+  --track: var(--magenta);
+}
+.os-circuit__glitch[data-colour='signal'] {
+  --track: var(--signal);
+}
+/* Continuous, so it waits for the motion runtime as the home page's continuous effects do (not
+   with the bundle blocked), never runs under reduced motion, and rests while a window covers the
+   desk. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion-ready] .os-circuit__pulse {
+    display: inline;
+    animation: circuit-pulse var(--pulse-duration) linear var(--pulse-delay) infinite;
+  }
+  html[data-motion-ready] .os-circuit__glitch {
+    display: inline;
+    animation: circuit-glitch var(--glitch-duration) step-end infinite;
+  }
+  html[data-motion-ready] .os-desk[data-covered] :is(.os-circuit__pulse, .os-circuit__glitch) {
+    animation-play-state: paused;
+  }
+}
+/* Two hits a cycle, each 1% of it (70 to 130ms): the band shows, slipped aside, and is gone.
+   Seconds apart, thin lines only: far from the flash budget (home motion.md §8). */
+@keyframes circuit-glitch {
+  0%,
+  24%,
+  72%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  23% {
+    opacity: 1;
+    transform: translateX(14px);
+  }
+  71% {
+    opacity: 1;
+    transform: translateX(-10px);
+  }
+}
+@keyframes circuit-pulse {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- Icons ------------------------------------------------------------------------------------- */
+/* A desk too short for the column wraps the icons into more columns, and scrolls to them. */
+.os-icons {
+  position: absolute;
+  inset: 0;
+  padding: 24px var(--gutter);
+  overflow: auto;
+}
+.os-icons ul {
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 8px 16px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.os-icon {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 88px;
+  padding: 8px 4px;
+  font: 400 var(--type-hud) / 1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--os);
+}
+.os-icon .os-pictogram {
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  padding: 11px;
+  border: 1px solid var(--acier);
+}
+.os-icon:hover,
+.os-icon:focus-visible {
+  color: var(--signal);
+}
+.os-icon:hover .os-pictogram,
+.os-icon:focus-visible .os-pictogram {
+  border-color: var(--signal);
+}
+
+/* ---- Windows ----------------------------------------------------------------------------------- */
+/* The pictograms of the desktop: 1.5px stroke, square caps (BRAND §11). */
+.os-pictogram {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+/* A window's title tab, "0n NAME", as the boot's windows have it (home spec §2.4.1). */
+.window-tab {
+  margin: 0;
+  padding: 3px 24px 3px 12px;
+  font: 700 var(--type-hud) / 18px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--nuit);
+  background: var(--signal);
+  clip-path: var(--cut-sm);
+}
+/* Before the script is ready a window is a section filling the desk, one at a time: the one the
+   address targets, else the site, and none when the address targets the desk itself. */
+.os:not([data-os-ready]) .os-window:not(:target) {
+  display: none;
+}
+.os:not([data-os-ready], :has(.os-window:target, .os-desk:target)) .os-window[data-app='site'] {
+  display: flex;
+}
+.os-window {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: var(--petrole);
+}
+.os-window[hidden] {
+  display: none;
+}
+/* A floating window: the panel, and under it the same box 6px down and right in --cyan, the
+   logotype's hard shadow as two flat layers (home spec §2.4.1). Its place is set inline. */
+.os[data-os-ready] .os-window[data-maximized='false'] {
+  inset: auto;
+  padding: 0 6px 6px 0;
+  background:
+    linear-gradient(var(--petrole), var(--petrole)) 0 0 / calc(100% - 6px) calc(100% - 6px)
+      no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) 6px 6px / calc(100% - 6px) calc(100% - 6px) no-repeat;
+}
+/* The active window keeps the filled tab; the others are outlined (shape, not only colour). */
+.os-window[data-active='false'] .os-window__title {
+  color: var(--os);
+  background: none;
+  clip-path: none;
+  outline: 1px solid var(--acier);
+  outline-offset: -1px;
+}
+.os[data-os-ready] .os-window__bar {
+  touch-action: none;
+  user-select: none;
+}
+.os-window__bar:focus-visible {
+  outline-offset: -2px;
+}
+.os-window__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 20px;
+  height: 20px;
+  cursor: nwse-resize;
+  touch-action: none;
+  /* A corner mark over the cyan layer: two 1.5px strokes. */
+  background:
+    linear-gradient(var(--nuit), var(--nuit)) right 2px bottom 2px / 10px 1.5px no-repeat,
+    linear-gradient(var(--nuit), var(--nuit)) right 2px bottom 2px / 1.5px 10px no-repeat;
+}
+.os-window__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--petrole-trait);
+}
+.os-window__controls {
+  display: flex;
+}
+.os-window__control {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--os);
+  cursor: pointer;
+}
+.os-window__control .os-pictogram {
+  width: 20px;
+  height: 20px;
+}
+.os-window__control:hover,
+.os-window__control:focus-visible {
+  color: var(--signal);
+}
+.os-window__control:focus-visible {
+  outline-offset: -3px;
+}
+.os-window__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  align-items: flex-start;
+  min-height: 0;
+  padding: 24px;
+  overflow: auto;
+}
+.os-window__body:focus-visible {
+  outline-offset: -2px;
+}
+.os-window__body .log {
+  padding: 0;
+}
+/* The site is a whole page: its sections bring their own grounds and gutters. */
+.os-window[data-app='site'] .os-window__body {
+  display: block;
+  padding: 0;
+  background: var(--nuit);
+}
+
+/* ---- Taskbar ----------------------------------------------------------------------------------- */
+.os-taskbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding-inline: var(--gutter);
+  background: var(--petrole);
+  border-top: 1px solid var(--petrole-trait);
+}
+.os-launcher-wrap {
+  position: relative;
+}
+.os-launcher {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.os-menu {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 0;
+  display: grid;
+  min-width: 220px;
+  /* Never taller than the desk above the band: a short viewport scrolls the menu. */
+  max-height: calc(100dvh - 56px);
+  margin: 0;
+  padding: 8px 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--petrole-clair);
+  border: 1px solid var(--petrole-trait);
+}
+.os-menu[hidden] {
+  display: none;
+}
+.os-menu [role='menuitem'] {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  font: 400 var(--type-hud) / 1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: start;
+  color: var(--os);
+  cursor: pointer;
+}
+.os-menu [role='menuitem']:hover,
+.os-menu [role='menuitem']:focus-visible {
+  color: var(--signal);
+}
+.os-menu [role='menuitem']:focus-visible {
+  outline-offset: -3px;
+}
+/* The way back, set apart from the apps. */
+.os-menu li:last-child {
+  margin-block-start: 8px;
+  border-top: 1px solid var(--petrole-trait);
+}
+.os-taskbar__windows {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+/* A task: an outlined tab, filled and cut when its window is the active one (shape and colour).
+   The cut is on a layer, never on the button, so its focus outline is whole (home spec §4.5). */
+.os-task {
+  position: relative;
+  isolation: isolate;
+  min-height: 44px;
+  padding: 0 24px 0 16px;
+  border: 0;
+  background: none;
+  font: 700 var(--type-hud) / 1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--os);
+  cursor: pointer;
+}
+.os-task::before {
+  content: '';
+  position: absolute;
+  inset: 9px 4px;
+  z-index: -1;
+  outline: 1px solid var(--acier);
+  outline-offset: -1px;
+}
+.os-task[aria-pressed='true'] {
+  color: var(--nuit);
+}
+.os-task[aria-pressed='true']::before {
+  background: var(--signal);
+  outline: 0;
+  clip-path: var(--cut-sm);
+}
+/* Clear of the filled tab: cyan on --signal would not be seen. */
+.os-task:focus-visible {
+  outline-offset: -2px;
+}
+.os-taskbar__values {
+  margin: 0;
+  margin-inline-start: auto;
+}
+/* Under 700px the band is for the launcher and the open windows: the build values, which the
+   home page also shows, give them the room. */
+@media (width < 700px) {
+  .os-taskbar__values {
+    display: none;
+  }
+}
+
+/* ---- Motion (docs/design/os/motion.md) ---------------------------------------------------------------------- */
+/* A window that comes on screen (opened, or back from the taskbar) fades and rises once. Dragging
+   and resizing follow the pointer with no easing; nothing here runs on its own. */
+@media (prefers-reduced-motion: no-preference) {
+  .os[data-os-ready] .os-window:not([hidden], [data-quiet]) {
+    animation: os-open 200ms var(--ease-out);
+  }
+}
+@keyframes os-open {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

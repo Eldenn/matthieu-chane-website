@@ -201,12 +201,19 @@ test('the print animation exists, and is complete once the chart is wholly on sc
     await tracks.evaluate((el) => el.getAnimations().map((a) => (a as CSSAnimation).animationName)),
   ).toEqual(['print-tracks'])
   // The chart's bottom edge 2px above the viewport's bottom edge: just wholly visible.
-  await tracks.evaluate((el) =>
-    window.scrollTo({
-      top: Math.ceil(el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight) + 2,
+  await tracks.evaluate((el) => {
+    // The site scrolls in its window's body: the chart's bottom edge against the body's.
+    const scroller = el.closest('.os-window__body')!
+    scroller.scrollTo({
+      top:
+        Math.ceil(
+          el.getBoundingClientRect().bottom +
+            scroller.scrollTop -
+            scroller.getBoundingClientRect().bottom,
+        ) + 2,
       behavior: 'instant',
-    }),
-  )
+    })
+  })
   // Complete: -8px on every side (Chromium serialises the animated right inset as a calc()).
   await expect
     .poll(() => tracks.evaluate((el) => getComputedStyle(el).clipPath))

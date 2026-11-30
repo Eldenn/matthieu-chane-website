@@ -55,7 +55,7 @@ function SketchLink({ from, to }: { from: number; to: number }) {
  * effect below sets data-demo-ready.
  */
 export function Demo() {
-  const { demo } = useContent().project
+  const { demo } = useContent().projects
   const [state, setState] = React.useState<DemoState>('pending')
   // The decision that led here: after `reset`, the proposal comes back with its entrance (H6).
   const [via, setVia] = React.useState<DemoDecision | null>(null)
@@ -95,9 +95,9 @@ export function Demo() {
       role="group"
       aria-labelledby="demo-title"
     >
-      <h3 id="demo-title" className="demo__title">
+      <h4 id="demo-title" className="demo__title">
         {demo.title}
-      </h3>
+      </h4>
       <p className="demo__principle">{demo.principle}</p>
       <p className="demo__note">{demo.note}</p>
 

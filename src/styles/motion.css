@@ -8,7 +8,8 @@
    - transform and opacity first; the bounded exceptions are named next to their rule. */
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  /* The site scrolls inside its window. */
+  .os-window__body {
     scroll-behavior: smooth;
   }
 

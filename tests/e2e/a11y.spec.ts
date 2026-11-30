@@ -17,6 +17,7 @@ import {
   DECORATIVE_SELECTORS,
   openHome,
   pauseMotion,
+  scrollSiteTo,
   scrollThrough,
 } from './support/home'
 
@@ -52,7 +53,7 @@ test.describe('axe (wcag2a, wcag2aa, wcag21aa, wcag22aa)', () => {
   test('default state, after the load sequence and a full scroll', async ({ page }) => {
     await openHome(page)
     await scrollThrough(page)
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await scrollSiteTo(page, 0)
     await expectNoAxeViolations(page)
   })
 
@@ -81,7 +82,7 @@ test('decorative motifs are hidden from assistive technologies', async ({ page }
   // v1 had a sequence diagram (role="img" named by its caption); v2 replaces it by the demo,
   // whose view is text and whose sketch is decorative: no image role is left in the project.
   await expect(page.locator('.diagram, [data-diagram]')).toHaveCount(0)
-  await expect(page.locator('#projet [role="img"]')).toHaveCount(0)
+  await expect(page.locator('#projets [role="img"]')).toHaveCount(0)
   // The ten swatches carry no text: the colour's name and hex are next to them.
   const swatches = await page
     .locator('.swatch')

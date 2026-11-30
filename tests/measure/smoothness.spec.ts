@@ -96,7 +96,7 @@ async function measure(page: Page, throttle: number, withRaf: boolean) {
   const m1 = await metrics(cdp)
   const t1 = await now()
 
-  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  const height = await page.locator('#app-site .os-window__body').evaluate((el) => el.scrollHeight)
   const steps = Math.ceil(height / 300)
   await page.mouse.move(640, 400)
   for (const dy of [300, -300]) {

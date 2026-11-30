@@ -71,6 +71,19 @@ export interface DemoContent {
   status: Record<DemoState, string>
 }
 
+/** One project of the "Projets" section. */
+export interface ProjectContent {
+  name: string
+  slogan: Phrase
+  paragraphs: string[]
+  /** Where the project stands, if that needs saying. */
+  status?: string
+  stack: string
+  monorepo?: string
+  meta: string
+  cta: { label: string; hiddenLabel: string; href: string }
+}
+
 /** One colophon row: a term and its description. */
 interface ColophonRow {
   term: string
@@ -96,6 +109,9 @@ export interface ColophonContent {
   /** Only rendered when the hero streaks are drawn from commit data. */
   streaks: ColophonRow & { text: (commits: number) => string }
 }
+
+/** The desktop's apps (docs/design/os/spec.md §5); each has a body in src/components/os/apps.tsx. */
+export type OsAppId = 'cv' | 'stack' | 'projet' | 'contact' | 'site'
 
 export interface SiteContent {
   /** `<html lang>`. */
@@ -160,15 +176,10 @@ export interface SiteContent {
     way: { title: string; items: string[] }
     facts: { term: string; values: string[]; mono?: boolean }[]
   }
-  project: {
+  projects: {
     title: string
-    slogan: Phrase
-    paragraphs: string[]
-    status: string
-    stack: string
-    monorepo: string
-    meta: string
-    cta: { label: string; hiddenLabel: string; href: string }
+    items: ProjectContent[]
+    /** The demo of the first project, shown beside it. */
     demo: DemoContent
   }
   contact: {
@@ -178,6 +189,15 @@ export interface SiteContent {
     links: SocialLink[]
   }
   colophon: ColophonContent
+  /** The desktop the page is, and its windows (docs/design/os/). */
+  os: {
+    iconsLabel: string
+    /** In the order of the icons; `title` is the window's title. */
+    apps: { id: OsAppId; label: string; title: string }[]
+    /** Accessible names of a window's controls and title bar, from the window's title. */
+    window: Record<'minimize' | 'maximize' | 'restore' | 'close' | 'bar', (title: string) => string>
+    taskbar: { label: string; launcher: string }
+  }
   footer: {
     logoAlt: string
     copyright: (year: string) => string

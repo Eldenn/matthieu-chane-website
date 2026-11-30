@@ -55,7 +55,7 @@ test('the motif list is spec.md §2.1 in words', async ({ page }) => {
     'Navigation : aucun.',
     'Haut de page : stries sur jaune, étiquettes HUD.',
     'Parcours : aucun.',
-    'Coreloom UML : coin coupé.',
+    'Projets : coin coupé.',
     'Contact : stries sur pétrole, ligne magenta.',
     'Colophon : aucun.',
     'Pied de page : étiquettes HUD.',
@@ -76,7 +76,7 @@ test('the motif list is spec.md §2.1 in words', async ({ page }) => {
       )
   expect(await where('.streaks')).toEqual(['hero', '#contact'])
   expect(await where('.rule')).toEqual(['#contact'])
-  expect([...new Set(await where('.hud'))]).toEqual(['hero', 'footer'])
+  expect([...new Set(await where('#app-site .hud'))]).toEqual(['hero', 'footer'])
 })
 
 test('each font is named in its own font', async ({ page }) => {

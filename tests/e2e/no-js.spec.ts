@@ -14,7 +14,7 @@ test('without JavaScript: every section visible, no loop, static clock', async (
     await section.scrollIntoViewIfNeeded()
     await expect(section.locator('h2')).toBeVisible()
   }
-  await expect(page.locator('.hud-clock')).toHaveText('BORDEAUX · EUROPE/PARIS')
+  await expect(page.locator('.hero .hud-clock')).toHaveText('BORDEAUX · EUROPE/PARIS')
   const loops = await page.evaluate(
     () =>
       document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity)

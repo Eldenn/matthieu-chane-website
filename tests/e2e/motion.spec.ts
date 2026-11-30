@@ -4,10 +4,11 @@ import { expect, test } from '@playwright/test'
 
 import {
   openHome,
-  readGlitchMarks,
   readGlitches,
+  readGlitchMarks,
   recordGlitches,
   runningAnimations,
+  scrollSiteTo,
   scrollThrough,
 } from './support/home'
 
@@ -27,7 +28,7 @@ test.describe('reduced motion', () => {
     expect(await runningAnimations(page)).toEqual([])
 
     // Over the first glitch slot (3.6 s) and beyond: still nothing.
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await scrollSiteTo(page, 0)
     await page.waitForTimeout(5_000)
     expect(await runningAnimations(page)).toEqual([])
     expect(await readGlitches(page)).toEqual([])
@@ -46,7 +47,7 @@ test.describe('reduced motion', () => {
         .map((el) => el.className),
     )
     expect(hidden).toEqual([])
-    await expect(page.locator('.hud-clock')).toHaveText(STATIC_CLOCK)
+    await expect(page.locator('.hero .hud-clock')).toHaveText(STATIC_CLOCK)
   })
 })
 

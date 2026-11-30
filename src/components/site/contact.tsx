@@ -12,6 +12,23 @@ function ArrowIcon() {
   )
 }
 
+export function ContactLinks({ className = '' }: { className?: string }) {
+  const { contact } = useContent()
+  return (
+    <ul className={`contact__links ${className}`} aria-label={contact.listLabel} role="list">
+      {contact.links.map((link) => (
+        <li key={link.name}>
+          <ExternalLink href={link.href} rel="me" className="out-link">
+            <span className="out-link__name">{link.name}</span>
+            <span className="out-link__address">{link.address}</span>
+            <ArrowIcon />
+          </ExternalLink>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function Contact() {
   const { contact } = useContent()
   return (
@@ -28,17 +45,7 @@ export function Contact() {
         <span className="rule" aria-hidden="true" ref={observeInView}>
           <span className="rule__line" />
         </span>
-        <ul className="contact__links reveal" aria-label={contact.listLabel} role="list">
-          {contact.links.map((link) => (
-            <li key={link.name}>
-              <ExternalLink href={link.href} rel="me" className="out-link">
-                <span className="out-link__name">{link.name}</span>
-                <span className="out-link__address">{link.address}</span>
-                <ArrowIcon />
-              </ExternalLink>
-            </li>
-          ))}
-        </ul>
+        <ContactLinks className="reveal" />
       </div>
       <Streaks tone="night" />
     </section>

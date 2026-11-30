@@ -251,6 +251,8 @@ test('the hero draws the build’s commits and the colophon says how many, or ne
       )
       .map((a) => Number(a.effect!.getComputedTiming().duration)),
   )
-  expect(feed).toEqual([pattern.feedDuration])
+  // The browser reads the duration back from seconds: equal to the millisecond, not to the bit.
+  expect(feed).toHaveLength(1)
+  expect(feed[0]).toBeCloseTo(pattern.feedDuration, 3)
   expect(pattern.feedDuration).toBeGreaterThanOrEqual(73_636)
 })
