@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import { APP_BODIES } from '@/components/os/apps'
+import { APP_BARS, APP_BODIES } from '@/components/os/apps'
 import { Circuit } from '@/components/os/circuit'
 import { OsIcon } from '@/components/os/icons'
 import { OsWindow } from '@/components/os/os-window'
@@ -135,6 +135,7 @@ export function Desktop() {
         </nav>
         {apps.map((app) => {
           const Body = APP_BODIES[app.id]
+          const Bar = APP_BARS[app.id]
           return (
             <OsWindow
               key={app.id}
@@ -147,6 +148,7 @@ export function Desktop() {
               compact={compact}
               quiet={quiet === app.id}
               page={app.id === FIRST_APP}
+              bar={Bar && <Bar />}
               win={state.windows.find((w) => w.id === app.id)}
               active={active === app.id}
               dispatch={dispatch}

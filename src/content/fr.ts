@@ -24,7 +24,6 @@ export const fr = frenchSpacing<SiteContent>({
   skipLink: 'Aller au contenu',
   nav: {
     label: 'Navigation principale',
-    homeLabel: 'Matthieu Chane, haut de page',
     links: [
       { label: 'Parcours', href: '#parcours' },
       { label: 'Projets', href: '#projets' },

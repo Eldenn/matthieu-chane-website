@@ -30,7 +30,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      // --nuit, the colour of the nav band.
+      // --nuit, the page's ground.
       { name: 'theme-color', content: '#06121A' },
       ...head.meta,
     ],

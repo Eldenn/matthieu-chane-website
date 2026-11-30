@@ -469,7 +469,7 @@ test.describe('first visit', () => {
     // The desktop's chrome settles at hydration under the same bound: the taskbar's clock takes
     // its value (right-aligned, so its start moves) and the window's bar gets its controls.
     const ALLOWED_SOURCES = [
-      'ul.site-nav__links',
+      'nav.site-nav',
       'span.hud-clock',
       'p.os-taskbar__values',
       // Right-aligned beside the streaks: its start moves when JetBrains Mono arrives.

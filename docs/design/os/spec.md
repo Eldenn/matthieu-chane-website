@@ -49,7 +49,7 @@ What Matthieu decided: a cyberpunk-style OS with icons, each opening a window on
 ## 4. Route, addresses and the site's window
 
 - `/` is the only page (`src/routes/index.tsx` renders `Desktop`). The root layout renders the skip link, the route and the boot screen. The desktop's stylesheet (`src/styles/os.css`) is linked by the route's `head`.
-- The site is the app `site`, the last of the apps (`05 SITE`). Its window's body is the former home page: `SiteHeader` (the nav band, home §2.3), the five sections in `<div id="contenu">`, the skip link's target, and `SiteFooter`.
+- The site is the app `site`, the last of the apps (`05 SITE`). Its window's bar carries the site's nav, `SiteNav` (home §2.3), between the title tab and the controls: an app may put its own nav there (`APP_BARS` in `apps.tsx`). Its window's body is the former home page: the five sections in `<div id="contenu">`, the skip link's target, and `SiteFooter`.
 - **The site scrolls in its window's body**, not in the document: the document never scrolls, and the taskbar is always on screen. The in-page anchors (`#parcours`…), the scroll-driven effects and the in-view pauses of the home page work on that scroller unchanged.
 - Addresses: `/` opens the site; `/#parcours` (any section) opens the site at that section; `/#app-cv` opens that app alone; `/#bureau` opens the desk with no window. A window's id in the document is `app-<id>`, because the site's sections keep the bare names (`#contact`, `#projet`).
 - At load the site (or the app the address names) is maximised, in place, with no entrance and no focus move. On a first visit only, the boot screen leaves on the site's window set back from the desk's edges, icons beside it, before it grows to fill the desk (`motion.md` O2): the one moment that tells a visitor who touches nothing that the page is a desktop. Restored, the site's floating size is large: from the cascade's origin to 24px of the desk's right and bottom edges.
@@ -86,6 +86,7 @@ What Matthieu decided: a cyberpunk-style OS with icons, each opening a window on
              role="dialog" data-active="true" data-maximized="false" style="left; top; width; height; z-index">
       <header class="os-window__bar" role="group" tabindex="0" aria-label="CV : flèches pour déplacer, …">
         <h2 class="os-window__title" id="os-title-cv">01 CV</h2>
+        <!-- the site's window only: <nav class="site-nav" aria-label="Navigation principale"> -->
         <div class="os-window__controls">
           <button class="os-window__control" data-control="minimize" aria-label="Réduire CV">
           <button class="os-window__control" data-control="maximize" aria-label="Agrandir CV">

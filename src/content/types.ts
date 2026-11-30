@@ -136,7 +136,6 @@ export interface SiteContent {
   skipLink: string
   nav: {
     label: string
-    homeLabel: string
     links: { label: string; href: string }[]
   }
   hud: {
