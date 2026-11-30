@@ -215,6 +215,17 @@ Source: the README of `Eldenn/coreloom-ui`. The French texts are proposals until
 | U-META   | `Open source, licence MIT.`                                                                                                                                                                                                                                                               | README |
 | U-CTA    | Visible `Voir le dépôt`; `aria-label="Voir le dépôt Coreloom UI sur GitHub"`; `href="https://github.com/Eldenn/coreloom-ui"`                                                                                                                                                              | UI     |
 
+Captures (`spec.md` §2.7.2), taken from the public Storybook on 2026-11-30:
+
+| ID          | Name (`lang="en"`) | `alt`                                                                                                                     | Story                                     |
+| ----------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| U-CAP-LABEL | —                  | `aria-label="Captures du Storybook de Coreloom UI"` on the list                                                           | —                                         |
+| U-CAP-1     | `Dashboard`        | `Bloc tableau de bord : quatre indicateurs, la courbe des déploiements par jour et l'activité récente.`                   | `blocks-dashboard--overview`              |
+| U-CAP-2     | `Chat`             | `Bloc de conversation avec une IA : un appel d'outil attend l'accord de l'utilisateur, au-dessus de la saisie du prompt.` | `blocks-ai-chat--conversation-story`      |
+| U-CAP-3     | `Diagram editor`   | `Éditeur de diagrammes : le code Mermaid à gauche, le diagramme de classes à droite.`                                     | `blocks-diagrams-diagram-editor--default` |
+
+Each links to `https://eldenn.github.io/coreloom-ui/storybook/?path=/story/<story>`. Source: Matthieu (2026-11-30, the Storybook as the illustration of Coreloom UI); the choice of the three stories is a proposal.
+
 No eyebrow (v1 J-EYEBROW `03 // PROJET PHARE // EN COURS` is removed; "en cours" is in J-STATUS). No user count, no star count, no download count, no "production-ready", no mention of the project it derives from (§1 l.49, l.51).
 
 ### Demo panel (`spec.md` §2.7.1)

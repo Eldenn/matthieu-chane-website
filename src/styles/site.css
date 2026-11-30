@@ -871,6 +871,43 @@
   width: 100%;
   max-width: 480px;
 }
+/* The captures (spec §2.7.2): the first across the column, the others two per row. Each picture
+   keeps the ratio of its width and height attributes, so nothing moves when it loads. */
+.captures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.captures > :first-child {
+  grid-column: 1 / -1;
+}
+.capture {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--os);
+  text-decoration: none;
+}
+.capture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--petrole-trait);
+}
+.capture__name {
+  font: 400 var(--type-code) / 1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.capture:is(:hover, :focus-visible) {
+  color: var(--signal);
+}
+.capture:is(:hover, :focus-visible) img {
+  border-color: var(--signal);
+}
 
 /* The demo (spec §2.7.1). Every state keeps the same height: the code block reserves 10 lines,
    the sketch has a fixed ratio and the status line two lines, so nothing below ever moves. */

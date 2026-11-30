@@ -40,6 +40,31 @@ export function ProjectText({
   )
 }
 
+/** The project's pictures (spec §2.7.2): each is a link to the screen it shows. */
+function Captures({ captures }: { captures: NonNullable<ProjectContent['captures']> }) {
+  return (
+    <ul className="captures reveal" aria-label={captures.label} role="list">
+      {captures.items.map((capture) => (
+        <li key={capture.src}>
+          <ExternalLink href={capture.href} className="capture">
+            <img
+              src={capture.src}
+              alt={capture.alt}
+              width={capture.width}
+              height={capture.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <span className="capture__name" lang={capture.name.lang}>
+              {capture.name.text}
+            </span>
+          </ExternalLink>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function Project() {
   const { projects } = useContent()
   return (
@@ -59,6 +84,7 @@ export function Project() {
                 <Demo />
               </div>
             )}
+            {project.captures && <Captures captures={project.captures} />}
           </article>
         ))}
       </div>
