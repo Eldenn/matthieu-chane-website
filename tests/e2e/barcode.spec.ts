@@ -298,10 +298,12 @@ test('the streaks can be read: the colophon lists their commits, the pointer nam
   const run = git(process.cwd())
   const hud = fold((await page.locator('.hero__hud').textContent()) ?? '')
   const commit = hud.match(/COMMIT ([0-9a-f]{7})\b/)?.[1]
-  const at = (args: readonly string[]) => run(commit ? [...args.slice(0, -1), commit] : args)
+  // The log is read at the commit the HUD shows (HEAD when the build left it out).
+  const at = (args: readonly string[]) =>
+    run(args[0] === 'log' && commit ? [...args.slice(0, -1), commit] : args)
   if (!process.env.BUILD_ACTIVITY?.trim()) {
     const hashes = readGitHashes(at)!
-    const lines = readGitActivity((args) => (args[0] === 'log' ? at(args) : run(args)))!
+    const lines = readGitActivity(at)!
     expect(listed).toEqual(
       lines.map((n, index) => `${hashes[index]} ${n} ${n < 2 ? 'ligne' : 'lignes'}`),
     )
