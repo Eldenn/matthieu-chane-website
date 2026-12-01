@@ -4,15 +4,16 @@ import { Career, CareerSide, LogEntry } from '@/components/site/career'
 import { Colophon } from '@/components/site/colophon'
 import { Contact as ContactSection, ContactLinks } from '@/components/site/contact'
 import { Hero } from '@/components/site/hero'
-import { Project, ProjectText } from '@/components/site/project'
+import { Project } from '@/components/site/project'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteNav } from '@/components/site/site-nav'
+import { Projects } from '@/components/os/projects'
 import { Skills } from '@/components/os/skills'
 import type { OsAppId } from '@/content/types'
 import { useContent } from '@/lib/i18n'
 
-// The windows' bodies. Skills has its own content and component; the others add no fact: each one
-// shows content the home page already has, through the home page's own components
+// The windows' bodies. Skills and Projets have their own component; the others add no fact: each
+// one shows content the home page already has, through the home page's own components
 // (docs/design/os/spec.md §5).
 
 function Cv() {
@@ -29,15 +30,6 @@ function Cv() {
       <CareerSide />
     </>
   )
-}
-
-function ProjectApp() {
-  const { projects } = useContent()
-  return projects.items.map((project) => (
-    <div key={project.name} className="project__text">
-      <ProjectText project={project} />
-    </div>
-  ))
 }
 
 function Contact() {
@@ -73,7 +65,7 @@ export const APP_BARS: Partial<Record<OsAppId, React.ComponentType>> = { site: S
 export const APP_BODIES: Record<OsAppId, React.ComponentType> = {
   cv: Cv,
   skills: Skills,
-  projet: ProjectApp,
+  projet: Projects,
   contact: Contact,
   site: Site,
 }

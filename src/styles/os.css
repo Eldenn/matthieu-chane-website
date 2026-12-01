@@ -426,6 +426,177 @@
   }
 }
 
+/* ---- Projets (docs/design/os/spec.md §5.4) --------------------------------------------------------- */
+/* The sheets are the content, one under the other before the script. Hydrated, the rack of
+   cartridges stands beside the reader (above it under 640px), which shows the loaded sheet alone. */
+/* A container cannot answer its own query: the rack is a flex row that wraps, and the query below
+   sets its two children's bases. */
+.rack {
+  display: flex;
+  flex: 1 0 auto;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+  align-content: flex-start;
+  align-self: stretch;
+  container-type: inline-size;
+}
+.rack__slots {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+/* The cut is on the two layers behind the button, never on the button: its focus ring is whole. */
+.rack__cartridge {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 1 1 160px;
+  gap: 8px;
+  justify-items: start;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  color: var(--platine);
+  text-align: start;
+  cursor: pointer;
+}
+.rack__cartridge::before,
+.rack__cartridge::after {
+  content: '';
+  position: absolute;
+  clip-path: var(--cut);
+}
+.rack__cartridge::after {
+  inset: 0;
+  z-index: -2;
+  background: var(--petrole-trait);
+}
+.rack__cartridge::before {
+  inset: 1px;
+  z-index: -1;
+  background: var(--petrole-clair);
+}
+.rack__cartridge:is(:hover, :focus-visible)::after {
+  background: var(--signal);
+}
+.rack__code {
+  padding: 2px 8px;
+  color: var(--cyan);
+}
+.rack__name {
+  font: 600 var(--type-body) / 1.3 var(--font-text);
+}
+/* The loaded cartridge: pushed towards the reader, its code the filled, cut tab of the active
+   window. */
+.rack__cartridge[aria-selected='true'] {
+  color: var(--os);
+  transform: translateY(8px);
+}
+.rack__cartridge[aria-selected='true']::after {
+  background: var(--cyan);
+}
+.rack__cartridge[aria-selected='true'] .rack__code {
+  color: var(--nuit);
+  background: var(--signal);
+  clip-path: var(--cut-sm);
+}
+.rack__reader {
+  display: grid;
+  flex: 1 1 100%;
+  gap: 48px;
+  align-content: start;
+  min-width: 0;
+}
+.os[data-os-ready] .rack__reader {
+  gap: 24px;
+  padding: 24px;
+  border: 1px solid var(--petrole-trait);
+  background: var(--nuit);
+}
+.rack__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--petrole-trait);
+}
+.rack__loading {
+  color: var(--os);
+}
+.rack__bar {
+  flex: 1 0 48px;
+  height: 4px;
+  background: var(--cyan);
+  transform-origin: left;
+}
+.rack__ok {
+  color: var(--signal);
+}
+/* .project__text sets a display, which would show a hidden sheet. */
+.rack__sheet[hidden] {
+  display: none;
+}
+@container (width >= 640px) {
+  /* The rack stays in sight while the sheet scrolls. */
+  .rack__slots {
+    position: sticky;
+    top: 0;
+    flex: 0 0 220px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .rack__slots + .rack__reader {
+    flex-basis: 0;
+  }
+  .rack__cartridge {
+    flex: none;
+  }
+  .rack__cartridge[aria-selected='true'] {
+    transform: translateX(8px);
+  }
+}
+/* O6: the loading of a cartridge the visitor chose, once. The bar fills while the sheet is held
+   back, then OK shows and the sheet is uncovered from the top. */
+@media (prefers-reduced-motion: no-preference) {
+  .rack__cartridge {
+    transition: transform var(--dur-hover) var(--ease-out);
+  }
+  .rack[data-loading] .rack__bar {
+    animation: rack-fill 400ms steps(8, jump-none);
+  }
+  .rack[data-loading] .rack__ok {
+    animation: rack-ok 400ms step-end;
+  }
+  .rack[data-loading] .rack__sheet {
+    animation: rack-sheet 200ms var(--ease-out) 400ms backwards;
+  }
+}
+@keyframes rack-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rack-ok {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes rack-sheet {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
 /* ---- Taskbar ----------------------------------------------------------------------------------- */
 .os-taskbar {
   position: relative;

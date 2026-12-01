@@ -473,6 +473,12 @@ export const fr = frenchSpacing<SiteContent>({
       bar: (title) => `${title}\u00a0: flèches pour déplacer, Maj + flèches pour redimensionner`,
     },
     taskbar: { label: 'Barre des tâches', launcher: 'Applications' },
+    projects: {
+      slot: (rank) => `CRT-${rank}`,
+      reader: 'Lecteur',
+      loading: (name) => `Chargement ${name}`,
+      ok: 'OK',
+    },
   },
   footer: {
     logoAlt: 'Matthieu Chane',

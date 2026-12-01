@@ -219,6 +219,13 @@ export interface SiteContent {
     /** Accessible names of a window's controls and title bar, from the window's title. */
     window: Record<'minimize' | 'maximize' | 'restore' | 'close' | 'bar', (title: string) => string>
     taskbar: { label: string; launcher: string }
+    /** The Projets app's rack (docs/design/os/spec.md §5.4): a cartridge's code and the reader's status. */
+    projects: {
+      slot: (rank: string) => string
+      reader: string
+      loading: (name: string) => string
+      ok: string
+    }
   }
   footer: {
     logoAlt: string
