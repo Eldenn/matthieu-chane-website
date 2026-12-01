@@ -1,17 +1,19 @@
 import * as React from 'react'
 
-import { Career, CareerSide, Facts, LogEntry } from '@/components/site/career'
+import { Career, CareerSide, LogEntry } from '@/components/site/career'
 import { Colophon } from '@/components/site/colophon'
 import { Contact as ContactSection, ContactLinks } from '@/components/site/contact'
 import { Hero } from '@/components/site/hero'
 import { Project, ProjectText } from '@/components/site/project'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteNav } from '@/components/site/site-nav'
+import { Skills } from '@/components/os/skills'
 import type { OsAppId } from '@/content/types'
 import { useContent } from '@/lib/i18n'
 
-// The windows' bodies. They add no fact: each one shows content the home page already has, through
-// the home page's own components (docs/design/os/spec.md §5).
+// The windows' bodies. Skills has its own content and component; the others add no fact: each one
+// shows content the home page already has, through the home page's own components
+// (docs/design/os/spec.md §5).
 
 function Cv() {
   const { career } = useContent()
@@ -25,21 +27,6 @@ function Cv() {
         ))}
       </ol>
       <CareerSide />
-    </>
-  )
-}
-
-function Stack() {
-  const { career, projects } = useContent()
-  return (
-    <>
-      <Facts facts={career.facts.filter((fact) => fact.mono)} />
-      {projects.items.map((project) => (
-        <React.Fragment key={project.name}>
-          <h3>{project.name}</h3>
-          <p className="project__stack">{project.stack}</p>
-        </React.Fragment>
-      ))}
     </>
   )
 }
@@ -85,7 +72,7 @@ export const APP_BARS: Partial<Record<OsAppId, React.ComponentType>> = { site: S
 
 export const APP_BODIES: Record<OsAppId, React.ComponentType> = {
   cv: Cv,
-  stack: Stack,
+  skills: Skills,
   projet: ProjectApp,
   contact: Contact,
   site: Site,

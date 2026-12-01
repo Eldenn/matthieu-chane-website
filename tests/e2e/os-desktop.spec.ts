@@ -75,8 +75,8 @@ test.describe('desktop', () => {
     await page.mouse.move(700, 500)
     expect((await box(page, 'cv')).x).toBe(at.x)
     await page.mouse.up()
-    await openApp(page, 'stack')
-    await expect(osWindow(page, 'stack')).toBeVisible()
+    await openApp(page, 'skills')
+    await expect(osWindow(page, 'skills')).toBeVisible()
   })
 
   test('maximise fills the desk above the taskbar, restore gives the place back, double click too', async ({

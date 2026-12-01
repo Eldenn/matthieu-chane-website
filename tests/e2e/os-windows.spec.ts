@@ -15,15 +15,15 @@ const open = (id: string): DesktopAction => ({ type: 'open', id })
 const win = (s: DesktopState, id: string) => s.windows.find((w) => w.id === id)!
 
 test('open: default size, cascade, active on top', () => {
-  const s = run(open('cv'), open('stack'))
+  const s = run(open('cv'), open('skills'))
   expect(win(s, 'cv').rect).toEqual({ x: 136, y: 24, w: 560, h: 420 })
-  expect(win(s, 'stack').rect).toEqual({ x: 168, y: 56, w: 560, h: 420 })
-  expect(activeId(s)).toBe('stack')
+  expect(win(s, 'skills').rect).toEqual({ x: 168, y: 56, w: 560, h: 420 })
+  expect(activeId(s)).toBe('skills')
 })
 
 test('open twice: one window, brought to the front and restored', () => {
-  const s = run(open('cv'), open('stack'), { type: 'minimize', id: 'cv' }, open('cv'))
-  expect(s.windows.map((w) => w.id)).toEqual(['cv', 'stack'])
+  const s = run(open('cv'), open('skills'), { type: 'minimize', id: 'cv' }, open('cv'))
+  expect(s.windows.map((w) => w.id)).toEqual(['cv', 'skills'])
   expect(win(s, 'cv').minimized).toBe(false)
   expect(activeId(s)).toBe('cv')
 })
@@ -35,19 +35,19 @@ test('the cascade starts again after six windows', () => {
 })
 
 test('focus, close, minimise hand the active window to the next in the stack', () => {
-  expect(activeId(run(open('cv'), open('stack'), { type: 'focus', id: 'cv' }))).toBe('cv')
-  expect(activeId(run(open('cv'), open('stack'), { type: 'close', id: 'stack' }))).toBe('cv')
-  expect(activeId(run(open('cv'), open('stack'), { type: 'minimize', id: 'stack' }))).toBe('cv')
+  expect(activeId(run(open('cv'), open('skills'), { type: 'focus', id: 'cv' }))).toBe('cv')
+  expect(activeId(run(open('cv'), open('skills'), { type: 'close', id: 'skills' }))).toBe('cv')
+  expect(activeId(run(open('cv'), open('skills'), { type: 'minimize', id: 'skills' }))).toBe('cv')
   expect(activeId(run(open('cv'), { type: 'close', id: 'cv' }))).toBeNull()
 })
 
 test('taskbar: minimises the active window, restores and fronts any other', () => {
-  const s = run(open('cv'), open('stack'), { type: 'taskbar', id: 'stack' })
-  expect(win(s, 'stack').minimized).toBe(true)
-  expect(activeId(run(open('cv'), open('stack'), { type: 'taskbar', id: 'cv' }))).toBe('cv')
-  const restored = desktopReducer(s, { type: 'taskbar', id: 'stack' })
-  expect(win(restored, 'stack').minimized).toBe(false)
-  expect(activeId(restored)).toBe('stack')
+  const s = run(open('cv'), open('skills'), { type: 'taskbar', id: 'skills' })
+  expect(win(s, 'skills').minimized).toBe(true)
+  expect(activeId(run(open('cv'), open('skills'), { type: 'taskbar', id: 'cv' }))).toBe('cv')
+  const restored = desktopReducer(s, { type: 'taskbar', id: 'skills' })
+  expect(win(restored, 'skills').minimized).toBe(false)
+  expect(activeId(restored)).toBe('skills')
 })
 
 test('maximise keeps the floating place and gives it back', () => {
