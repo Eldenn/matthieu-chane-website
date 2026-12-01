@@ -24,7 +24,7 @@ test.describe('without JavaScript', () => {
     expect(
       await groups.evaluateAll((els) => els.map((el) => el.getAttribute('data-group'))),
     ).toEqual(GROUPS)
-    await expect(groups.first().getByRole('heading', { level: 3 })).toHaveText('Back-end')
+    await expect(groups.first().getByRole('heading', { level: 3 })).toHaveText('Back-end · 09')
     await expect(groups.first().locator('.skills__items li')).toHaveCount(9)
     await expect(osWindow(page, 'skills').locator('.skills__items li')).toHaveCount(46)
     await expect(osWindow(page, 'skills').getByText('PostgreSQL')).toBeVisible()
@@ -41,20 +41,30 @@ test('the brain loads when the window opens, and ties one line to each group', a
   expect(requests.some((url) => url.endsWith('/skills/brain.glb'))).toBe(true)
   await expect(page.locator('.skills__stage canvas')).toBeVisible()
   await expect(page.locator('.skills__stage')).toHaveAttribute('aria-hidden', 'true')
-  const lines = page.locator('.skills__links line')
+  const lines = page.locator('.skills__links polyline')
   await expect(lines).toHaveCount(GROUPS.length)
-  // Every line starts on its group's heading and ends inside the stage.
-  await expect.poll(() => lines.first().getAttribute('x2')).not.toBeNull()
+  // Every line starts on its group's heading and ends on the stage's edge or inside it.
+  await expect.poll(() => lines.first().getAttribute('points')).not.toBeNull()
   const stage = (await page.locator('.skills__stage').boundingBox())!
   const root = (await page.locator('.skills').boundingBox())!
   for (const line of await lines.all()) {
-    const x = root.x + Number(await line.getAttribute('x2'))
-    expect(x).toBeGreaterThanOrEqual(stage.x)
-    expect(x).toBeLessThanOrEqual(stage.x + stage.width)
+    const end = (await line.getAttribute('points'))!.split(' ').at(-1)!
+    const x = root.x + Number(end.split(',')[0])
+    expect(x).toBeGreaterThanOrEqual(stage.x - 1)
+    expect(x).toBeLessThanOrEqual(stage.x + stage.width + 1)
   }
-  await page.locator('[data-group="data"] h3').hover()
+  const data = page.locator('[data-group="data"]')
+  await data.locator('h3').hover()
   await expect(lines.nth(GROUPS.indexOf('data'))).toHaveAttribute('data-active', '')
-  await expect(page.locator('.skills__links line[data-active]')).toHaveCount(1)
+  await expect(page.locator('.skills__links polyline[data-active]')).toHaveCount(1)
+  await expect(data).toHaveAttribute('data-active', '')
+  // Its area comes into sight on its side: the line bends to it.
+  await expect(lines.nth(GROUPS.indexOf('data'))).not.toHaveAttribute('data-far', '')
+  // Focus does what the pointer does.
+  await page.mouse.move(0, 0)
+  await page.locator('[data-group="ai"]').focus()
+  await expect(page.locator('[data-group="ai"]')).toHaveAttribute('data-active', '')
+  await expect(page.locator('.skills__group[data-active]')).toHaveCount(1)
 })
 
 test('under reduced motion the brain is still', async ({ page }) => {
@@ -63,7 +73,9 @@ test('under reduced motion the brain is still', async ({ page }) => {
   await openApp(page, 'skills')
   await expect(page.locator('.skills[data-brain]')).toBeVisible()
   const ends = () =>
-    page.locator('.skills__links line').evaluateAll((els) => els.map((el) => el.getAttribute('x2')))
+    page
+      .locator('.skills__links polyline')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('points')))
   await expect.poll(async () => (await ends())[0]).not.toBeNull()
   const before = await ends()
   await page.waitForTimeout(500)

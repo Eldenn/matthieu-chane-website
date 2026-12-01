@@ -335,12 +335,32 @@
   align-content: start;
   min-width: 0;
 }
+/* Padded as the tags are, so that the label stands over their text and the active tab has room. */
 .skills__group h3 {
   width: fit-content;
   margin: 0;
+  padding: 2px 8px;
   color: var(--cyan);
 }
+.skills__group h3 span,
 .skills__group:last-child h3 {
+  color: var(--acier);
+}
+/* The active group (set by skills-brain.ts, pointer or focus): its heading is the filled, cut tab
+   of the active window, its tags light up, and the other groups step back. */
+.skills__group[data-active] h3,
+.skills__group[data-active] h3 span {
+  color: var(--nuit);
+}
+.skills__group[data-active] h3 {
+  background: var(--signal);
+  clip-path: var(--cut-sm);
+}
+.skills__group[data-active] .skills__items li {
+  border-color: var(--cyan);
+  color: var(--os);
+}
+.skills__groups:has([data-active]) .skills__group:not([data-active]) :is(h3, li) {
   color: var(--acier);
 }
 .skills__items {
@@ -365,14 +385,6 @@
     grid-template-columns: 1fr 1fr;
     column-gap: 44cqw;
     align-content: space-evenly;
-  }
-  /* The left column leans on the brain, as the right one does. */
-  .skills[data-brain] .skills__group:nth-child(odd) {
-    justify-items: end;
-    text-align: end;
-  }
-  .skills[data-brain] .skills__group:nth-child(odd) .skills__items {
-    justify-content: flex-end;
   }
   .skills[data-brain] .skills__stage {
     position: absolute;
@@ -400,14 +412,15 @@
     height: 100%;
     pointer-events: none;
   }
-  .skills__links line {
+  .skills__links polyline {
+    fill: none;
     stroke: var(--cyan);
     stroke-width: 1;
   }
-  .skills__links line[data-far] {
+  .skills__links polyline[data-far] {
     stroke: var(--petrole-trait);
   }
-  .skills__links line[data-active] {
+  .skills__links polyline[data-active] {
     stroke: var(--signal);
     stroke-width: 1.5;
   }

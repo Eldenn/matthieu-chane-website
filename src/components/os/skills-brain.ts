@@ -30,6 +30,8 @@ const IDLE_SPEED = 0.2
 const DRAG_SPEED = 0.01
 const MAX_PITCH = 0.6
 const START = { yaw: Math.PI - 0.7, pitch: 0.15 }
+/** How far from straight ahead, in radians, an active area is turned towards its group's column. */
+const ACTIVE_LEAN = 0.6
 
 /**
  * Draws the brain in `stage` and the links in `root`, whose `[data-group]` elements are the groups.
@@ -83,7 +85,8 @@ export async function mountBrain(
   const svg = document.createElementNS(SVG_NS, 'svg')
   svg.setAttribute('class', 'skills__links')
   svg.setAttribute('aria-hidden', 'true')
-  const dot = new THREE.SphereGeometry(0.03)
+  // About 6px on screen.
+  const dot = new THREE.SphereGeometry(0.012)
   const raycaster = new THREE.Raycaster()
   const links = groups.map((element) => {
     const out = new THREE.Vector3(...AREAS[element.dataset.group as SkillGroupId])
@@ -94,8 +97,12 @@ export async function mountBrain(
     const marker = new THREE.Mesh(dot, new THREE.MeshBasicMaterial({ color: cyan }))
     marker.position.copy(point).addScaledVector(out, 0.02)
     pivot.add(marker)
-    const line = svg.appendChild(document.createElementNS(SVG_NS, 'line'))
-    return { element, heading: element.querySelector('h3') ?? element, point, marker, line }
+    const line = svg.appendChild(document.createElementNS(SVG_NS, 'polyline'))
+    // Focusable only while there is a brain to turn: focus does what the pointer does.
+    element.tabIndex = 0
+    const heading = element.querySelector('h3') ?? element
+    // `side`: −1 for a group left of the brain, 1 for one on its right; set at each frame.
+    return { element, heading, point, marker, line, side: 1 }
   })
   const glow = new THREE.PointLight(cyan, 0, 1.2)
   pivot.add(glow)
@@ -106,19 +113,24 @@ export async function mountBrain(
   function setActive(index: number) {
     if (index === active) return
     active = index
-    links.forEach(({ marker, line, point }, i) => {
+    links.forEach(({ element, marker, line, point }, i) => {
       marker.material.color.copy(i === active ? signal : cyan)
-      marker.scale.setScalar(i === active ? 2 : 1)
+      marker.scale.setScalar(i === active ? 1.5 : 1)
       line.toggleAttribute('data-active', i === active)
+      element.toggleAttribute('data-active', i === active)
       if (i === active) glow.position.copy(point).multiplyScalar(1.2)
     })
     glow.intensity = active < 0 ? 0 : 6
   }
-  const onOver = (event: PointerEvent) =>
+  const onOver = (event: Event) =>
     setActive(groups.indexOf((event.target as Element).closest<HTMLElement>('[data-group]')!))
-  const onLeave = () => setActive(-1)
+  // A finger leaves as soon as it lifts: a tapped group stays active until a tap elsewhere.
+  const onLeave = (event: PointerEvent) => event.pointerType === 'mouse' && setActive(-1)
+  const onBlur = () => setActive(-1)
   root.addEventListener('pointerover', onOver)
   root.addEventListener('pointerleave', onLeave)
+  root.addEventListener('focusin', onOver)
+  root.addEventListener('focusout', onBlur)
 
   let drag: { id: number; x: number; y: number } | null = null
   const onDown = (event: PointerEvent) => {
@@ -165,9 +177,9 @@ export async function mountBrain(
     if (!drag) {
       const target = links[active]
       if (target) {
-        // The area of the group under the pointer turns to face the visitor.
-        const { point } = target
-        const rest = -Math.atan2(point.x, point.z) - yaw
+        // The area of the active group turns to face the visitor, leaning towards its group.
+        const { point, side } = target
+        const rest = -Math.atan2(point.x, point.z) + side * ACTIVE_LEAN - yaw
         const shortest = Math.atan2(Math.sin(rest), Math.cos(rest))
         yaw += reducedMotion ? shortest : shortest * Math.min(1, dt * 5)
       } else if (!reducedMotion) {
@@ -179,22 +191,28 @@ export async function mountBrain(
 
     const rootBox = root.getBoundingClientRect()
     const stageBox = stage.getBoundingClientRect()
-    for (const { heading, point, line } of links) {
+    for (const link of links) {
+      const { heading, point, line } = link
       world.copy(point).applyMatrix4(pivot.matrixWorld)
       toCamera.copy(camera.position).sub(world)
-      // An area on the far side of the brain keeps its link, dimmed.
-      line.toggleAttribute('data-far', world.dot(toCamera) < 0)
+      const facing = world.dot(toCamera) > 0
       world.project(camera)
+      const box = heading.getBoundingClientRect()
+      link.side = box.left + box.width / 2 < stageBox.left + width / 2 ? -1 : 1
+      // Level from the heading to the edge of the stage, then one bend to the area. The bend is
+      // drawn only while the area is in sight on the group's half of the brain, so that no line
+      // crosses the brain; the rest of the time the link stops at the stage, dimmed.
+      const near = facing && world.x * link.side > 0
+      line.toggleAttribute('data-far', !near)
+      const fromX = (link.side < 0 ? box.right : box.left) - rootBox.left
+      const fromY = box.top + box.height / 2 - rootBox.top
+      const edgeX = (link.side < 0 ? stageBox.left : stageBox.right) - rootBox.left
       const x = stageBox.left - rootBox.left + ((world.x + 1) / 2) * width
       const y = stageBox.top - rootBox.top + ((1 - world.y) / 2) * height
-      const box = heading.getBoundingClientRect()
-      // From the point of the heading's box that is nearest to the area.
-      const fromX = THREE.MathUtils.clamp(x + rootBox.left, box.left, box.right) - rootBox.left
-      const fromY = THREE.MathUtils.clamp(y + rootBox.top, box.top, box.bottom) - rootBox.top
-      line.setAttribute('x1', String(fromX))
-      line.setAttribute('y1', String(fromY))
-      line.setAttribute('x2', String(x))
-      line.setAttribute('y2', String(y))
+      line.setAttribute(
+        'points',
+        `${fromX},${fromY} ${edgeX},${fromY}` + (near ? ` ${x},${y}` : ''),
+      )
     }
     renderer.render(scene, camera)
   }
@@ -213,6 +231,12 @@ export async function mountBrain(
     visibility.disconnect()
     root.removeEventListener('pointerover', onOver)
     root.removeEventListener('pointerleave', onLeave)
+    root.removeEventListener('focusin', onOver)
+    root.removeEventListener('focusout', onBlur)
+    for (const { element } of links) {
+      element.removeAttribute('tabindex')
+      element.removeAttribute('data-active')
+    }
     canvas.remove()
     svg.remove()
   })
