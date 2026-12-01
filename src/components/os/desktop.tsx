@@ -14,6 +14,8 @@ const COMPACT = '(width < 700px)'
 
 /** The app that is open, maximised, when the page loads: the site itself. */
 const FIRST_APP = 'site'
+/** The apps whose window opens large: the site is a page, and Skills draws around a 3D brain. */
+const LARGE_APPS = new Set([FIRST_APP, 'skills'])
 /** The address that asks for the desk with no window open ("bureau"). */
 const DESK_ANCHOR = 'bureau'
 /** A window's id in the document and in the address: the home sections keep the bare names. */
@@ -55,7 +57,7 @@ export function Desktop() {
   const taskOf = (id: string) => `.os-task[data-app="${id}"]`
 
   const openApp = (id: string) =>
-    act({ type: 'open', id, large: id === FIRST_APP }, () => barOf(id))
+    act({ type: 'open', id, large: LARGE_APPS.has(id) }, () => barOf(id))
   function closeApp(id: string) {
     if (id === quiet) setQuiet(null)
     act({ type: 'close', id }, (active) => (active ? barOf(active) : iconOf(id)))
@@ -85,7 +87,7 @@ export function Desktop() {
     if (!fromAddress.current && target) {
       fromAddress.current = true
       setQuiet(target)
-      dispatch({ type: 'open', id: target, large: target === FIRST_APP })
+      dispatch({ type: 'open', id: target, large: LARGE_APPS.has(target) })
       dispatch({ type: 'toggleMaximize', id: target })
     }
     const onNarrow = () => setCompact(narrow.matches)

@@ -2,7 +2,7 @@
 import type { Page } from '@playwright/test'
 
 /** The desktop's apps, in the order of their icons; the site is the last one. */
-export const APP_IDS = ['cv', 'stack', 'projet', 'contact', 'site']
+export const APP_IDS = ['cv', 'skills', 'projet', 'contact', 'site']
 
 export const osWindow = (page: Page, id: string) => page.locator(`.os-window[data-app="${id}"]`)
 

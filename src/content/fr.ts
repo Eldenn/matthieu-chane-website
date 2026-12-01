@@ -383,12 +383,84 @@ export const fr = frenchSpacing<SiteContent>({
       commit: (lines) => `${lines} ${lines < 2 ? 'ligne' : 'lignes'}`, // K-STREAK-COMMIT
     },
   },
+  // docs/design/os/copy.md (O-SK-*): the skills of Matthieu's CV, group by group
+  skills: {
+    groups: [
+      {
+        id: 'backend',
+        label: 'Back-end',
+        items: [
+          'Node.js',
+          'TypeScript',
+          'JavaScript',
+          'NestJS',
+          'AdonisJS',
+          'API REST',
+          "Conception d'API",
+          'Zod',
+          'MikroORM',
+        ],
+      },
+      {
+        id: 'frontend',
+        label: 'Front-end',
+        items: ['React', 'Next.js', 'React Native', 'Vite', 'TanStack', 'shadcn/ui'],
+      },
+      { id: 'data', label: 'Data', items: ['PostgreSQL', 'Redis', 'MongoDB', 'MySQL'] },
+      {
+        id: 'devops',
+        label: 'Cloud & DevOps',
+        items: [
+          'Docker',
+          'Kubernetes',
+          'Terraform',
+          'Infrastructure as Code',
+          'CI/CD',
+          'Datadog',
+          'Linux',
+        ],
+      },
+      {
+        id: 'ai',
+        label: 'IA',
+        items: ['Claude Code', 'Assistants de code IA', 'Agents IA', 'LLM'],
+      },
+      {
+        id: 'practices',
+        label: 'Pratiques',
+        items: [
+          'Architecture logicielle',
+          'Revue de code',
+          "Tests unitaires et d'intégration",
+          'Dette technique',
+          'Mentorat',
+          'Pair programming',
+          'XP',
+        ],
+      },
+      {
+        id: 'past',
+        label: 'Aussi pratiqué',
+        items: [
+          'PHP',
+          'Symfony',
+          'Strapi',
+          'Sass',
+          'Socket.io',
+          'Java / Android',
+          'jQuery',
+          'UML',
+          'Merise',
+        ],
+      },
+    ],
+  },
   // docs/design/os/copy.md: proposals until Matthieu rereads them
   os: {
     iconsLabel: 'Applications du bureau',
     apps: [
       { id: 'cv', label: 'CV', title: 'CV' },
-      { id: 'stack', label: 'Stack', title: 'Stack' },
+      { id: 'skills', label: 'Skills', title: 'Skills' },
       { id: 'projet', label: 'Projets', title: 'Projets' },
       { id: 'contact', label: 'Contact', title: 'Contact' },
       { id: 'site', label: 'Site', title: 'Site' },

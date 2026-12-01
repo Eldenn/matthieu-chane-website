@@ -311,6 +311,108 @@
   background: var(--nuit);
 }
 
+/* ---- Skills (docs/design/os/spec.md §5.3) ---------------------------------------------------------- */
+/* The list of skills is the content. With the brain mounted ([data-brain], set by skills.tsx) and
+   640px of room, the groups stand on both sides of it and a line ties each one to its area. */
+.skills {
+  position: relative;
+  display: grid;
+  flex: 1 0 auto;
+  align-self: stretch;
+  container-type: inline-size;
+}
+.skills__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+}
+.skills__group {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.skills__group h3 {
+  width: fit-content;
+  margin: 0;
+  color: var(--cyan);
+}
+.skills__group:last-child h3 {
+  color: var(--acier);
+}
+.skills__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+.skills__items li {
+  padding: 2px 8px;
+  border: 1px solid var(--petrole-trait);
+  font: 400 var(--type-code) / 1.6 var(--font-mono);
+  color: var(--platine);
+}
+.skills__stage,
+.skills__links {
+  display: none;
+}
+@container (width >= 640px) {
+  .skills[data-brain] .skills__groups {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 44cqw;
+    align-content: space-evenly;
+  }
+  /* The left column leans on the brain, as the right one does. */
+  .skills[data-brain] .skills__group:nth-child(odd) {
+    justify-items: end;
+    text-align: end;
+  }
+  .skills[data-brain] .skills__group:nth-child(odd) .skills__items {
+    justify-content: flex-end;
+  }
+  .skills[data-brain] .skills__stage {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 30cqw;
+    display: block;
+    width: 40cqw;
+    max-height: 560px;
+    margin-block: auto;
+  }
+  .skills__stage canvas {
+    display: block;
+    cursor: grab;
+    /* A vertical swipe still scrolls the window; a horizontal one turns the brain. */
+    touch-action: pan-y;
+  }
+  .skills__stage canvas:active {
+    cursor: grabbing;
+  }
+  .skills[data-brain] .skills__links {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .skills__links line {
+    stroke: var(--cyan);
+    stroke-width: 1;
+  }
+  .skills__links line[data-far] {
+    stroke: var(--petrole-trait);
+  }
+  .skills__links line[data-active] {
+    stroke: var(--signal);
+    stroke-width: 1.5;
+  }
+}
+
 /* ---- Taskbar ----------------------------------------------------------------------------------- */
 .os-taskbar {
   position: relative;

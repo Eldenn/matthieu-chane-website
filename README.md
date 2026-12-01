@@ -8,6 +8,7 @@ Not deployed: there is no domain, no hosting and no published image. The Docker 
 
 - [TanStack Start](https://tanstack.com/start) (React 19, Vite 8, Nitro): every page is prerendered to HTML at build time; Nitro serves the result from `.output/`.
 - [Tailwind CSS 4](https://tailwindcss.com) and [Coreloom UI](https://github.com/Eldenn/coreloom-ui) components, listed in `coreloom.json`.
+- [three.js](https://threejs.org) for the 3D brain of the Skills app, loaded only when that window opens. Its model is `public/skills/brain.glb`.
 - TypeScript, Prettier.
 - Fonts self-hosted with [Fontsource](https://fontsource.org): Big Shoulders Display, Chakra Petch, JetBrains Mono. No font is loaded from a third party at runtime.
 - Node 22 and pnpm, pinned with [mise](https://mise.jdx.dev).

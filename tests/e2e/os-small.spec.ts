@@ -64,9 +64,9 @@ test.describe('400px', () => {
       expect(await iconIsHit(page, id)).toBe(true)
     }
     await openApp(page, 'cv')
-    expect(await iconIsHit(page, 'stack')).toBe(false)
+    expect(await iconIsHit(page, 'skills')).toBe(false)
     await page.getByRole('button', { name: 'Fermer CV' }).click()
-    expect(await iconIsHit(page, 'stack')).toBe(true)
+    expect(await iconIsHit(page, 'skills')).toBe(true)
   })
 })
 
@@ -141,7 +141,7 @@ test('320 by 256 (400% zoom): every icon and every launcher item can be reached'
     await expect(osIcon(page, id)).toBeInViewport({ ratio: 1 })
   }
   await page.getByRole('button', { name: 'Applications' }).click()
-  for (const name of ['CV', 'Stack', 'Projets', 'Contact', 'Site']) {
+  for (const name of ['CV', 'Skills', 'Projets', 'Contact', 'Site']) {
     const item = page.getByRole('menuitem', { name })
     await item.scrollIntoViewIfNeeded()
     await expect(item).toBeInViewport({ ratio: 1 })

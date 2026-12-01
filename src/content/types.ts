@@ -127,7 +127,10 @@ export interface ColophonContent {
 }
 
 /** The desktop's apps (docs/design/os/spec.md §5); each has a body in src/components/os/apps.tsx. */
-export type OsAppId = 'cv' | 'stack' | 'projet' | 'contact' | 'site'
+export type OsAppId = 'cv' | 'skills' | 'projet' | 'contact' | 'site'
+
+/** The groups of the Skills app; each is tied to one area of its brain (docs/design/os/spec.md §5.3). */
+export type SkillGroupId = 'backend' | 'frontend' | 'data' | 'devops' | 'ai' | 'practices' | 'past'
 
 export interface SiteContent {
   /** `<html lang>`. */
@@ -206,6 +209,8 @@ export interface SiteContent {
     links: SocialLink[]
   }
   colophon: ColophonContent
+  /** The Skills app: every skill of the CV, by group, in the CV's order. */
+  skills: { groups: { id: SkillGroupId; label: string; items: string[] }[] }
   /** The desktop the page is, and its windows (docs/design/os/). */
   os: {
     iconsLabel: string

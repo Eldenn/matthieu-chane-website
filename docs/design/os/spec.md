@@ -8,9 +8,9 @@ Brand reference: `BRAND.md` and `docs/design/home/spec.md` (quoted as "home §N"
 
 The page is a desktop: an OS in the brand's style, where each icon opens a window holding one part of Matthieu's profile. The site itself, the short version of the profile, is one of its apps, "Site", and it is the one that is open, maximised, when the page loads. A visitor who touches nothing reads the site; one who closes, minimises or restores its window finds the desktop behind it and the other apps.
 
-Why: the curious visitor gets something to explore, and the detail (full CV, stack, projects, later skills, lab, music, a terminal) has a place to live without making the site longer.
+Why: the curious visitor gets something to explore, and the detail (full CV, skills, projects, later a lab, music, a terminal) has a place to live without making the site longer.
 
-This version is the **skeleton**: the desktop, the window manager, the site as an app and four windows filled from content the site already had. The detailed content comes later, one app at a time (§9).
+This version is the **skeleton**: the desktop, the window manager, the site as an app and four windows. Three are filled from content the site already had; Skills is the first app with its own content (§5.3). The rest comes later, one app at a time (§9).
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -24,7 +24,7 @@ This version is the **skeleton**: the desktop, the window manager, the site as a
 
 **Non-goals (this version)**
 
-- The detailed content of the apps, and the apps Skills, Lab, Terminal, My Music.
+- The detailed content of the other apps, and the apps Lab, Terminal, My Music.
 - Remembering the windows between visits (no storage).
 - Several windows of the same app, snapping to screen halves, virtual desktops, a context menu, draggable icons, a wallpaper setting.
 - A site that lays itself out on its window's width: its breakpoints read the viewport, so in a restored window narrower than the screen it keeps the screen's layout (open point 5).
@@ -60,7 +60,7 @@ What Matthieu decided: a cyberpunk-style OS with icons, each opening a window on
 ```
 ┌──────────────────────────────────────────────────────────┐
 │ ▣ CV      ┌─ 01 CV ─────────────────── _ ▢ ✕ ┐           │
-│ ▣ STACK   │ …                                │           │
+│ ▣ SKILLS  │ …                                │           │
 │ ▣ PROJET  │        ┌─ 04 CONTACT ───── _ ▢ ✕ ┐           │
 │ ▣ CONTACT │        │ …                       │           │
 │ ▣ SITE    └────────│                         │           │
@@ -120,11 +120,26 @@ What Matthieu decided: a cyberpunk-style OS with icons, each opening a window on
 - **Taskbar**: at the bottom. Left: the launcher, on the monogram. Middle: one button per open window, in opening order; the active one is a filled, cut `--signal` tab, the others an outlined tab (shape and colour), and `aria-pressed` says it. Right: true values only, in HUD style, reusing the home page's (version, Bordeaux clock via `HudClock`). Under 700px the values are hidden: the band is for the launcher and the windows.
   - A task button brings a background or minimised window to the front; on the active window it minimises it.
 - **Launcher**: a menu on the monogram listing every app, the site included. It is how an app is opened when a maximised window covers the icons. Menu-button pattern: click, Enter, Space or ArrowUp opens it with focus on the first item; ArrowUp and ArrowDown move, wrapping; Escape closes and returns focus to the launcher; choosing an item, clicking outside or tabbing out closes it.
-- **Apps in this version**, all from existing content through the home page's own components (`src/components/os/apps.tsx`):
+- **Apps in this version** (`src/components/os/apps.tsx`), from existing content through the home page's own components, except Skills:
   - CV: the career log, "Ma façon de travailler", the facts (not the tracks chart).
-  - Stack: the stack facts and the project's stack.
+  - Skills: every skill of the CV, tied to a 3D brain (§5.3).
   - Projets: each project's texts and its repository link (the interactive demo stays on the home page).
   - Contact: the status and the five links.
+
+### 5.3 Skills
+
+Matthieu's request (2026-12-01): in place of the Stack app, a Skills app where all his skills are tied to a 3D brain, cyberpunk style, from a model he provided.
+
+- **Content**: `skills.groups` in `src/content/`: the six groups of his CV in its order (Back-end, Front-end, Data, Cloud & DevOps, IA, Pratiques), then "Aussi pratiqué" (the CV's "Also worked with"). Languages, degrees and certifications are not skills and stay out.
+- **The list is the app.** `Skills` (`skills.tsx`) renders a list of groups, each an `h3` and a list of skills set as mono tags. It is prerendered, read without JavaScript, and the only thing assistive technology gets: the brain and its lines are `aria-hidden`.
+- **The brain** is drawn over that list when the app is at least 640px wide and WebGL works. The groups then stand in two columns on each side of it, and a 1px line ties each group's heading to its area of the brain: Front-end to the frontal lobe, Pratiques to the prefrontal cortex, IA to the top, Data to the temporal lobe, Back-end to the back, Cloud & DevOps to the cerebellum, "Aussi pratiqué" to the brain stem. The pairing is this design's call, not anatomy lessons. A line whose area is on the far side is dimmed (`--petrole-trait`).
+- **Interaction**: the pointer over a group turns its area to face the visitor, and marks it: line and node in `--signal`, a cyan light on the area. A horizontal drag on the brain turns it (a vertical swipe still scrolls). Nothing here is the only way to read anything, so there is no keyboard equivalent.
+- **Loading**: three.js and the model (`public/skills/brain.glb`, 2.7 MB: 30k triangles, three 1024px textures) are a separate chunk, fetched the first time the Skills window is on screen and wide enough; never with the page, never under 640px. Without WebGL, or if the model fails, the list stays as it is.
+- **Window**: Skills opens large, as the site does (§4): the brain needs the room.
+- **Colours**: the scene reads `--cyan` and `--signal` from the stylesheet; the model's texture was generated from the brand's colours. The canvas is transparent on the window's `--petrole`.
+- Motion: `motion.md` O5.
+
+Approaches considered: (1) real-time 3D with three.js, about 155 kB gzipped, loaded on demand; (2) a pre-rendered turntable of the model with SVG lines, with no dependency but no free rotation and no line that follows an area. **Chosen: 1**, by Matthieu.
 
 ## 6. Windows
 

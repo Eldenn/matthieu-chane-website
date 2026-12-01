@@ -35,9 +35,17 @@ const STATES: [string, number, (page: Page) => Promise<void>][] = [
     'a minimised window and the launcher open',
     1280,
     async (page) => {
-      await openApp(page, 'stack')
-      await page.getByRole('button', { name: 'Réduire Stack' }).click()
+      await openApp(page, 'skills')
+      await page.getByRole('button', { name: 'Réduire Skills' }).click()
       await page.getByRole('button', { name: 'Applications' }).click()
+    },
+  ],
+  [
+    'the Skills app and its brain',
+    1280,
+    async (page) => {
+      await openApp(page, 'skills')
+      await page.locator('.skills[data-brain]').waitFor()
     },
   ],
   ['400px with a window', 400, (page) => openApp(page, 'cv')],
