@@ -4,13 +4,18 @@ import { SectionHead } from '@/components/site/section-head'
 import type { ProjectContent } from '@/content/types'
 import { useContent } from '@/lib/i18n'
 
-/** One project in words, and the link to its repository. `reveal` adds the page's scroll reveals. */
+/**
+ * One project in words, and the link to its repository. `reveal` adds the page's scroll reveals;
+ * `tags` sets the stack as mono tags, one per technology (the desktop's Projets app).
+ */
 export function ProjectText({
   project,
   reveal = false,
+  tags = false,
 }: {
   project: ProjectContent
   reveal?: boolean
+  tags?: boolean
 }) {
   const r = reveal ? ' reveal' : ''
   return (
@@ -26,7 +31,15 @@ export function ProjectText({
       </div>
       <div className={`prose${r}`}>
         {project.status && <p>{project.status}</p>}
-        <p className="project__stack">{project.stack}</p>
+        {tags ? (
+          <ul className="skills__items" role="list">
+            {project.stack.split(' / ').map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="project__stack">{project.stack}</p>
+        )}
         {project.monorepo && <p>{project.monorepo}</p>}
         <p className="project__meta">{project.meta}</p>
       </div>
@@ -41,9 +54,15 @@ export function ProjectText({
 }
 
 /** The project's pictures (spec §2.7.2): each is a link to the screen it shows. */
-function Captures({ captures }: { captures: NonNullable<ProjectContent['captures']> }) {
+export function Captures({
+  captures,
+  reveal = false,
+}: {
+  captures: NonNullable<ProjectContent['captures']>
+  reveal?: boolean
+}) {
   return (
-    <ul className="captures reveal" aria-label={captures.label} role="list">
+    <ul className={`captures${reveal ? 'reveal' : ''}`} aria-label={captures.label} role="list">
       {captures.items.map((capture) => (
         <li key={capture.src}>
           <ExternalLink href={capture.href} className="capture">
@@ -84,7 +103,7 @@ export function Project() {
                 <Demo />
               </div>
             )}
-            {project.captures && <Captures captures={project.captures} />}
+            {project.captures && <Captures captures={project.captures} reveal />}
           </article>
         ))}
       </div>

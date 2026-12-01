@@ -123,7 +123,7 @@ What Matthieu decided: a cyberpunk-style OS with icons, each opening a window on
 - **Apps in this version** (`src/components/os/apps.tsx`), from existing content through the home page's own components, except Skills:
   - CV: the career log, "Ma façon de travailler", the facts (not the tracks chart).
   - Skills: every skill of the CV, tied to a 3D brain (§5.3).
-  - Projets: each project's texts and its repository link (the interactive demo stays on the home page).
+  - Projets: a rack of cartridges, one per project, loaded into a reader (§5.4).
   - Contact: the status and the five links.
 
 ### 5.3 Skills
@@ -140,6 +140,23 @@ Matthieu's request (2026-12-01): in place of the Stack app, a Skills app where a
 - Motion: `motion.md` O5.
 
 Approaches considered: (1) real-time 3D with three.js, about 155 kB gzipped, loaded on demand; (2) a pre-rendered turntable of the model with SVG lines, with no dependency but no free rotation and no line that follows an area. **Chosen: 1**, by Matthieu.
+
+### 5.4 Projets
+
+Matthieu's request (2026-12-01): make the Projets app stylish, cyberpunk and original; a project is chosen "as one loads something into a machine".
+
+- **Why**: the app was the home page's project texts stacked in a small window, with no picture and nothing to do. It should be the place where a project is picked up and looked at.
+- **Content**: `projects.items`, unchanged; the app adds no fact. New interface labels only (`copy.md`): the cartridge's code `CRT-{rank}`, the reader's name `Lecteur`, the loading line `Chargement {name}` and its `OK`. The interactive demo stays on the home page; the captures of a project that has some are shown here too, through the home page's own component.
+- **The list is the app.** Prerendered and without JavaScript, every project is in the page in full, one under the other, as before: the same sheets as in the reader. The rack is not rendered.
+- **The rack**, once hydrated: a column of cartridges on the left, one per project in the content's order, and the reader on the right. A cartridge is a `--petrole-clair` tile with a 1px `--petrole-trait` border, the cut corner (drawn on a pseudo-element, never on the focusable element), its code in HUD style and the project's name. The column stays in sight while the sheet scrolls. Under 640px of app width the cartridges become a row above the reader.
+- **Loading a cartridge**: a click, a tap or the keyboard loads it into the reader, which then shows that project's sheet and no other. The loaded cartridge is told from the others by more than colour: it sits 8px towards the reader, its border is `--cyan`, its code is the filled, cut `--signal` tab of the active window (§6), and `aria-selected` says it. The first cartridge is loaded when the app opens.
+- **The reader**: a status bar on top (`LECTEUR`, then `CHARGEMENT {NAME}`, a thin `--cyan` bar and `OK`), and under it the sheet: name, slogan, the texts, the stack as mono tags (the Skills app's tags, from `stack` split on its slashes), the repository link, the captures. The reader is a `--nuit` screen with a 1px `--petrole-trait` border.
+- **Semantics**: the tabs pattern. The rack is a `tablist` named by the section's title, each cartridge a `tab`, the sheet its `tabpanel`; ArrowUp, ArrowDown, ArrowLeft and ArrowRight move and load, wrapping, Home and End go to the ends, and only the loaded cartridge is a tab stop. The status bar is `aria-hidden`: the tab's selected state already says what is loaded.
+- **Window**: Projets opens large, as Skills does: the rack and the captures need the room.
+- **Motion** (`motion.md` O6): on loading a cartridge, once, about 600ms: the bar fills in eight steps over 400ms while the sheet is held back, then `OK` shows and the sheet is uncovered from the top in 200ms (`--ease-out`). Nothing loops and nothing runs on its own. The cartridge loaded when the app opens plays nothing. Under reduced motion the sheet changes at once.
+- **Not in this version**: an empty reader waiting for a first cartridge (a click before any content), a counter in the loading line, sound, a demo per project.
+
+Approaches considered: (1) the rack of cartridges and its reader, in React and CSS with no dependency; (2) a console where `> load coreloom-uml` types itself and the project prints as a boot log: long prose in mono reads badly, the captures do not fit, and it takes the place of the terminal app planned for later; (3) a 3D object per project, as the Skills brain: no model exists, and three.js would load for two projects. **Chosen: 1**, by Matthieu.
 
 ## 6. Windows
 
