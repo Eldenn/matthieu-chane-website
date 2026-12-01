@@ -50,7 +50,11 @@ export function Skills() {
       <ul className="skills__groups" role="list">
         {skills.groups.map((group) => (
           <li key={group.id} className="skills__group" data-group={group.id}>
-            <h3 className="hud">{group.label}</h3>
+            <h3 className="hud">
+              {group.label}
+              {/* The list below already tells assistive technology how many it holds. */}
+              <span aria-hidden="true"> · {String(group.items.length).padStart(2, '0')}</span>
+            </h3>
             <ul className="skills__items" role="list">
               {group.items.map((item) => (
                 <li key={item}>{item}</li>
