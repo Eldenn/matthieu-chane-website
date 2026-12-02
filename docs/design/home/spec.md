@@ -89,7 +89,7 @@ The magenta rule appears **once on the page**, in Contact. No other glow anywher
 ### 2.3 Nav
 
 - The site's nav is in the bar of the site's window, between its title tab and its controls (`docs/design/os/spec.md` §4, §5.1): `<nav aria-label="Navigation principale">`. It is not a band of the page: the bar does not scroll, so the links stay on screen while the site does, and the page starts at the hero.
-- The list of in-page links, JetBrains Mono 12px, uppercase, `letter-spacing: .14em`, colour `--os`, hover and focus colour `--signal`, no underline (§8). Links, in this order: **Parcours, Projets, Contact, Colophon** (`copy.md` N-\*). Every `href="#…"` targets an existing `id`. These are interface labels (BRAND §8 navigation), not HUD. Each link is 44px high, the bar's height.
+- The list of in-page links, JetBrains Mono 12px, uppercase, `letter-spacing: .14em`, colour `--os`, hover and focus colour `--signal`, no underline (§8). Links, in this order: **Parcours, Projets, Contact** (`copy.md` N-\*); Colophon comes back as the fourth when its section is shown again (§2.9). Every `href="#…"` targets an existing `id`. These are interface labels (BRAND §8 navigation), not HUD. Each link is 44px high, the bar's height.
 - No monogram and no link to the top of the page: the monogram is the taskbar's launcher, one band below, and the logotype is the hero's.
 - Under 700px, where the window fills the desk: the links take a second row of the bar, under the title tab and the controls, `flex-wrap: wrap`, gap 0 16px. No horizontal scroll.
 - In a floating window too narrow for the four links, the list scrolls sideways inside the bar.
@@ -285,6 +285,8 @@ Background `--petrole`, `position: relative; overflow: clip`. (v1 had `--nuit`; 
 - Links open in the same tab (no `target="_blank"`, so no "new window" announcement needed). `rel="me"` on all five (identity links); the first is a `mailto:` link.
 
 ### 2.9 Colophon (`#colophon`, Night)
+
+**Hidden for now.** The section is rendered with the `hidden` attribute and the nav has no Colophon link (Parcours, Projets, Contact). What follows describes the section as it shows once `hidden` is removed and the link is back.
 
 Background `--nuit`, `border-top: 1px solid var(--petrole-trait)`. Last section of `<main>`: after Contact, so the recruiter's path (project, then contact) is not made longer. Motif budget: **zero** (§2.1).
 
