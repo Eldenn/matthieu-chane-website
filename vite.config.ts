@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { createReadStream, readFileSync } from 'node:fs'
+import { resolve, sep } from 'node:path'
 
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
@@ -88,6 +89,24 @@ export default defineConfig({
     __STREAK_COMMITS__: JSON.stringify(streakCommits(activity, buildHashes())),
   },
   plugins: [
+    {
+      // In development, Nitro hands Vite only the extensions it knows: a .glb would get the page's
+      // 404. Served here, as is, from the project.
+      name: 'serve-glb',
+      apply: 'serve',
+      configureServer(server) {
+        const root = resolve(server.config.root) + sep
+        server.middlewares.use((req, res, next) => {
+          // With a query (`?url`), it is the module that gives the address: Vite's own.
+          const file = resolve(root, '.' + decodeURIComponent(req.url ?? ''))
+          if (!file.endsWith('.glb') || !file.startsWith(root)) return next()
+          res.setHeader('content-type', 'model/gltf-binary')
+          createReadStream(file)
+            .on('error', () => next())
+            .pipe(res)
+        })
+      },
+    },
     tailwindcss(),
     tanstackStart({
       // Every page is rendered to HTML at build time, starting from "/" and following its links:

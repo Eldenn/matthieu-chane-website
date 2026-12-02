@@ -3,11 +3,15 @@
 // skills.tsx, the first time the window is wide enough to show it.
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 import type { SkillGroupId } from '@/content/types'
 
-const MODEL_URL = '/skills/brain.glb'
+// 0.9 MB: geometry in meshopt, textures in WebP (the 2.7 MB original, compressed with
+// `gltf-transform optimize --compress meshopt --texture-compress webp --simplify false`).
+// Imported rather than in public/: the build fingerprints it, so it is cached for good.
+import MODEL_URL from './brain.glb?url'
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
 /**
@@ -62,7 +66,7 @@ export async function mountBrain(
   const dispose = () => cleanups.forEach((cleanup) => cleanup())
   let model: THREE.Object3D
   try {
-    model = (await new GLTFLoader().loadAsync(MODEL_URL)).scene
+    model = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(MODEL_URL)).scene
   } catch (error) {
     dispose()
     throw error

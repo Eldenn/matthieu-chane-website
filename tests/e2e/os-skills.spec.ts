@@ -10,7 +10,8 @@ const GROUPS = ['backend', 'frontend', 'data', 'devops', 'ai', 'practices', 'pas
 function brainRequests(page: Page) {
   const urls: string[] = []
   page.on('request', (request) => {
-    if (/skills-brain|brain\.glb/.test(new URL(request.url()).pathname)) urls.push(request.url())
+    if (/skills-brain|brain-[\w-]+\.glb/.test(new URL(request.url()).pathname))
+      urls.push(request.url())
   })
   return urls
 }
@@ -38,7 +39,7 @@ test('the brain loads when the window opens, and ties one line to each group', a
   expect(requests).toEqual([])
   await openApp(page, 'skills')
   await expect(page.locator('.skills[data-brain]')).toBeVisible()
-  expect(requests.some((url) => url.endsWith('/skills/brain.glb'))).toBe(true)
+  expect(requests.some((url) => /\/brain-[\w-]+\.glb$/.test(url))).toBe(true)
   await expect(page.locator('.skills__stage canvas')).toBeVisible()
   await expect(page.locator('.skills__stage')).toHaveAttribute('aria-hidden', 'true')
   const lines = page.locator('.skills__links polyline')
