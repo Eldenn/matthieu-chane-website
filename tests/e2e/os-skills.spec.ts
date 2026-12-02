@@ -34,6 +34,8 @@ test.describe('without JavaScript', () => {
 })
 
 test('the brain loads when the window opens, and ties one line to each group', async ({ page }) => {
+  // The CI draws WebGL in software: with the brain turning, every step takes one to two seconds.
+  test.slow()
   const requests = brainRequests(page)
   await openDesktop(page)
   expect(requests).toEqual([])
