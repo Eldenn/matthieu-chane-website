@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 
 import { fold, openHome, SECTION_IDS } from './support/home'
 
-test('the nav lists Parcours, Projets, Contact, Colophon and every in-page link has a target', async ({
+test('the nav lists Parcours, Projets, Contact and every in-page link has a target', async ({
   page,
 }) => {
   await openHome(page)
@@ -15,10 +15,9 @@ test('the nav lists Parcours, Projets, Contact, Colophon and every in-page link 
     ['Parcours', '#parcours'],
     ['Projets', '#projets'],
     ['Contact', '#contact'],
-    ['Colophon', '#colophon'],
   ])
   const sections = await page
-    .locator('#contenu > section[id]')
+    .locator('#contenu > section[id]:not([hidden])')
     .evaluateAll((els) => els.map((el) => el.id))
   expect(sections).toEqual(['top', ...SECTION_IDS])
   // Every href="#…" of the page resolves to an element; no #piliers is left anywhere.
@@ -29,7 +28,7 @@ test('the nav lists Parcours, Projets, Contact, Colophon and every in-page link 
   )
   expect(dangling).toEqual([])
   await expect(page.locator('#piliers, [href="#piliers"]')).toHaveCount(0)
-  // One h2 per section, in order, named by aria-labelledby.
+  // One h2 per section, in order, named by aria-labelledby (the colophon is there, hidden).
   const heads = await page
     .locator('#contenu > section[aria-labelledby]')
     .evaluateAll((els) =>

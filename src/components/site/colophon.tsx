@@ -17,12 +17,18 @@ function Row({ term, children }: { term: string; children: React.ReactNode }) {
  * The colophon (spec §2.9): how this page is made, as rules the visitor can check on the page.
  * No motif. The "Stries" row exists only when the hero streaks are drawn from commit data, and
  * says how many commits they draw.
+ * Hidden for now (spec §2.9): it stays in the document, not on the page, and has no nav link.
  */
 export function Colophon() {
   const { colophon } = useContent()
   const { fonts, colours, motion, motifs, streaks } = colophon
   return (
-    <section id="colophon" aria-labelledby="colophon-title" className="section section--nuit">
+    <section
+      id="colophon"
+      aria-labelledby="colophon-title"
+      className="section section--nuit"
+      hidden
+    >
       <div className="container">
         <SectionHead id="colophon-title" title={colophon.title}>
           <div className="section-intro reveal">

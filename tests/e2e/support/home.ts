@@ -31,8 +31,8 @@ export const DECORATIVE_SELECTORS = [
   '.swatch',
 ]
 
-/** The sections of <main> after the hero, in order (spec.md §2). */
-export const SECTION_IDS = ['parcours', 'projets', 'contact', 'colophon']
+/** The shown sections of <main> after the hero, in order (spec.md §2). `#colophon` is hidden. */
+export const SECTION_IDS = ['parcours', 'projets', 'contact']
 
 /** Visible text with French no-break spaces folded to plain spaces. */
 export const fold = (text: string) =>

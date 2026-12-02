@@ -35,13 +35,13 @@ Content lives in `src/content/fr.ts` (typed by a shared interface, so an English
 
 ## 2. Navigation
 
-| ID      | Text                                 | Source |
-| ------- | ------------------------------------ | ------ |
-| N-LABEL | `aria-label="Navigation principale"` | UI     |
-| N-1     | `Parcours` → `#parcours`             | UI     |
-| N-2     | `Projets` → `#projets`               | UI     |
-| N-3     | `Contact` → `#contact`               | UI     |
-| N-4     | `Colophon` → `#colophon`             | UI     |
+| ID      | Text                                                                             | Source |
+| ------- | -------------------------------------------------------------------------------- | ------ |
+| N-LABEL | `aria-label="Navigation principale"`                                             | UI     |
+| N-1     | `Parcours` → `#parcours`                                                         | UI     |
+| N-2     | `Projets` → `#projets`                                                           | UI     |
+| N-3     | `Contact` → `#contact`                                                           | UI     |
+| N-4     | `Colophon` → `#colophon` (not shown while the section is hidden, `spec.md` §2.9) | UI     |
 
 The v1 link `Piliers` → `#piliers` is removed.
 

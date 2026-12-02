@@ -42,14 +42,13 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
   }
   const labels = stops.map((s) => s.label)
 
-  // The first stops, in order: skip link, then the bar of the site's window: the four nav links
+  // The first stops, in order: skip link, then the bar of the site's window: the three nav links
   // and its three controls. The desktop's icons are under the maximised window: no stop.
-  expect(labels.slice(0, 8)).toEqual([
+  expect(labels.slice(0, 7)).toEqual([
     'a:Aller au contenu',
     'a:Parcours',
     'a:Projets',
     'a:Contact',
-    'a:Colophon',
     'button:Réduire Site',
     'button:Restaurer Site',
     'button:Fermer Site',
@@ -57,7 +56,7 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
   // Then every other stop, in order (spec.md §2.7: the project text before the demo's buttons;
   // the demo shows Accepter and Refuser in its pending state, its other buttons are hidden; the
   // colophon has no link; the footer has the source link).
-  expect(labels.slice(8)).toEqual([
+  expect(labels.slice(7)).toEqual([
     'a:Voir les projets',
     // The career tracks: one link per entry, in the entries' order.
     expect.stringMatching(/Lead Tech/),
@@ -89,7 +88,7 @@ test('tab order reaches nav, CTA, project, demo, contact and footer, focus alway
   // yellow hero (cyan on yellow is about 1.2:1, under the 3:1 of WCAG 1.4.11).
   // The desktop's own controls have its inset ring (os-a11y.spec.ts).
   // So have the nav links, which sit in the window's bar.
-  const inBar = /^(button:(.* Site|Applications)|a:(Parcours|Projets|Contact|Colophon))$/
+  const inBar = /^(button:(.* Site|Applications)|a:(Parcours|Projets|Contact))$/
   for (const stop of stops.filter((s) => !inBar.test(s.label))) {
     expect(stop, stop.label).toMatchObject({
       outlineStyle: 'solid',

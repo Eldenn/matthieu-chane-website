@@ -28,7 +28,6 @@ export const fr = frenchSpacing<SiteContent>({
       { label: 'Parcours', href: '#parcours' },
       { label: 'Projets', href: '#projets' },
       { label: 'Contact', href: '#contact' },
-      { label: 'Colophon', href: '#colophon' },
     ],
   },
   hud: {
