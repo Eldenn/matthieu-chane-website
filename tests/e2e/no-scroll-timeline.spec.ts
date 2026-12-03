@@ -25,7 +25,7 @@ test('without animation-timeline support every section is visible and in place',
       .map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`),
   )
   expect(notFinal).toEqual([])
-  expect(await page.locator('.demo').count()).toBe(1)
+  expect(await page.locator('#projets .demo').count()).toBe(1)
   // The magenta rule is drawn (S6 not applied); its opacity breathes with C4, which is allowed.
   expect(await page.locator('.rule__line').evaluate((el) => getComputedStyle(el).transform)).toBe(
     'none',

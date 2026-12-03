@@ -38,7 +38,8 @@ test('the prerendered HTML ships the pending state and its status sentence', asy
   expect(root).not.toContain('data-demo-ready')
   const status = html.match(/<p[^>]*role="status"[^>]*>([^<]*)<\/p>/)
   expect(status?.[1] && fold(status[1].replace(/&#x27;|&#39;/g, "'"))).toBe(STATUS.pending)
-  expect(html.match(/role="status"/g)).toHaveLength(1)
+  // One per demo: the home page's and the Projets app's (docs/design/os/spec.md §5.4).
+  expect(html.match(/role="status"/g)).toHaveLength(2)
 })
 
 test('the demo is a named group of native buttons, nothing points to its status', async ({
@@ -226,7 +227,7 @@ test('the status is not announced at load and is replaced exactly once per actio
     const log: { at: number; text: string; records: number }[] = []
     ;(window as unknown as { __status: typeof log }).__status = log
     document.addEventListener('DOMContentLoaded', () => {
-      const status = document.querySelector('.demo [role="status"]')
+      const status = document.querySelector('#projets .demo [role="status"]')
       if (!status) return
       new MutationObserver((records) =>
         log.push({
@@ -298,7 +299,7 @@ test('20 s without input: still pending, nothing in the demo moves or changes', 
     const w = window as unknown as { __demoMutations: number }
     w.__demoMutations = 0
     new MutationObserver((records) => (w.__demoMutations += records.length)).observe(
-      document.querySelector('.demo')!,
+      document.querySelector('#projets .demo')!,
       { subtree: true, childList: true, characterData: true, attributes: true },
     )
   })
@@ -469,7 +470,7 @@ for (const width of [360, 400]) {
     const [accept, reject] = await page.evaluate(() =>
       (['accept', 'reject'] as const).map((d) => {
         const r = document
-          .querySelector(`.demo button[data-decision="${d}"]`)!
+          .querySelector(`#projets .demo button[data-decision="${d}"]`)!
           .getBoundingClientRect()
         return { y: Math.round(r.top), width: r.width, height: r.height }
       }),

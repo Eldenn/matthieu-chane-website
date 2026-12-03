@@ -57,9 +57,9 @@ export const TOUR: { decision: Decision; from: DemoState; to: DemoState }[] = [
   { decision: 'reset', from: 'rejected', to: 'pending' },
 ]
 
-export const demo = (page: Page) => page.locator('.demo')
+export const demo = (page: Page) => page.locator('#projets .demo')
 export const button = (page: Page, decision: Decision) =>
-  page.locator(`.demo button[data-decision="${decision}"]`)
+  page.locator(`#projets .demo button[data-decision="${decision}"]`)
 
 /** Opens the homepage and waits for the hydrated demo, scrolled into view. */
 export async function openDemo(page: Page) {
@@ -123,8 +123,8 @@ export interface DemoSnapshot {
 
 export function readDemo(page: Page): Promise<DemoSnapshot> {
   return page.evaluate(() => {
-    const root = document.querySelector('.demo')!
-    const added = root.querySelector('.demo__added')
+    const root = document.querySelector('#projets .demo')!
+    const added = root.querySelector('#projets .demo__added')
     const code = (list: Element) =>
       [...list.querySelectorAll('.demo__line')].map(
         (li) => li.querySelector('code')?.textContent ?? '',

@@ -25,7 +25,7 @@ for (const width of [1280, 400]) {
     // the viewport are not reported).
     await page.goto('/#projets')
     await expect(page.locator('html')).toHaveAttribute('data-intro', 'done', { timeout: 10_000 })
-    await expect(page.locator('.demo')).toHaveAttribute('data-demo-ready', /.*/)
+    await expect(page.locator('#projets .demo')).toHaveAttribute('data-demo-ready', /.*/)
     await page.waitForTimeout(300)
     const projet = (await readShifts(page)).filter((s) =>
       s.nodes.some((n) => n.startsWith('projet ')),

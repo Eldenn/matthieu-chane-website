@@ -185,9 +185,9 @@ A card (`.card project__panel`: `--petrole-clair`, 1px `--petrole-trait`, `--cut
 
 ```html
 <div class="card project__panel">
-  <div class="demo" data-demo data-state="pending" role="group" aria-labelledby="demo-title">
+  <div class="demo" data-demo data-state="pending" role="group" aria-labelledby="{id}">
     <!-- data-demo-ready is added by React after hydration (see "Without JS") -->
-    <h3 id="demo-title" class="demo__title">L'IA propose, l'humain valide.</h3>
+    <h3 id="{id}" class="demo__title">L'IA propose, l'humain valide.</h3>
     <p class="demo__principle">Rien n'est appliqué sans accord.</p>
     <p class="demo__note">Simulation : aucun modèle n'est appelé, la vue est un exemple fictif.</p>
 
@@ -226,7 +226,7 @@ A card (`.card project__panel`: `--petrole-clair`, 1px `--petrole-trait`, `--cut
 </div>
 ```
 
-- `role="group"` named by the panel's `h3` (`aria-labelledby`). No `aria-describedby` on the group.
+- `role="group"` named by the panel's `h3` (`aria-labelledby`). No `aria-describedby` on the group. Its id is generated (`useId`): the demo is also in the Projets app (`docs/design/os/spec.md` §5.4).
 - `data-state` on `.demo` is always one of `pending`, `accepted`, `rejected`, `undone`. The prerendered HTML ships `pending`.
 - The view is real content: lists of lines, readable in `textContent`. The proposed state is said by text (the `+` sign and the hidden label "Lignes proposées :"), never by colour alone, never only by `<ins>`/`<del>` (most screen readers do not read them).
 - The SVG sketch is decorative (`aria-hidden="true"`): the code lines carry the same information.
