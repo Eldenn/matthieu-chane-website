@@ -22,7 +22,7 @@ import { useContent } from '@/lib/i18n'
  * the portrait at its top.
  */
 function Cv() {
-  const { career } = useContent()
+  const { career, portrait } = useContent()
   return (
     <div className="cv">
       <p className="cv__intro">{career.intro}</p>
@@ -40,7 +40,7 @@ function Cv() {
         ))}
       </ol>
       <div className="cv__side">
-        <img className="cv__portrait" {...career.portrait} loading="lazy" decoding="async" />
+        <img className="cv__portrait" {...portrait} loading="lazy" decoding="async" />
         <CareerSide tags />
       </div>
     </div>

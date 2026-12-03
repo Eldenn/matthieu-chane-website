@@ -285,6 +285,31 @@
   flex-direction: column;
   gap: 4px;
 }
+/* The portrait (spec §2.4): beside the text, under the logo's clear space, down to the hero's
+   bottom edge. Its ground is --signal, so it has no edge of its own; its right strip, the hazard
+   bands of the picture, is cropped: the hero's bands are the streaks. Only where the text keeps
+   its width beside it. */
+.hero__portrait {
+  display: none;
+}
+@container (width >= 1200px) {
+  .hero__body {
+    align-self: stretch;
+    padding-inline-end: 296px;
+  }
+  .hero__portrait {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: block;
+    width: auto;
+    max-width: 280px;
+    height: calc(100% + min(var(--section-pad), 7svh));
+    aspect-ratio: 91 / 100;
+    object-fit: cover;
+    object-position: left;
+  }
+}
 /* What the data streaks are, beside them: on the role line's row, ending 24px before the block
    (no text on the streaks, BRAND §7). It names the group being read (H7). Only where the row has
    room for it next to the role line. */
