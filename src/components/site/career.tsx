@@ -97,17 +97,34 @@ export function LogEntry({ entry }: { entry: CareerEntry }) {
   )
 }
 
-export function Facts({ facts }: { facts: SiteContent['career']['facts'] }) {
+/** `tags` sets a mono fact (the stack) as mono tags, one per value (the desktop's CV app). */
+export function Facts({
+  facts,
+  tags = false,
+}: {
+  facts: SiteContent['career']['facts']
+  tags?: boolean
+}) {
   return (
     <dl className="facts">
       {facts.map((fact) => (
         <div key={fact.term}>
           <dt>{fact.term}</dt>
-          {fact.values.map((value) => (
-            <dd key={value} className={fact.mono ? 'facts__mono' : undefined}>
-              {value}
-            </dd>
-          ))}
+          {fact.values.map((value) =>
+            tags && fact.mono ? (
+              <dd key={value}>
+                <ul className="skills__items" role="list">
+                  {value.split(' / ').map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </dd>
+            ) : (
+              <dd key={value} className={fact.mono ? 'facts__mono' : undefined}>
+                {value}
+              </dd>
+            ),
+          )}
         </div>
       ))}
     </dl>
@@ -115,7 +132,7 @@ export function Facts({ facts }: { facts: SiteContent['career']['facts'] }) {
 }
 
 /** "Ma façon de travailler" and the facts. */
-export function CareerSide() {
+export function CareerSide({ tags = false }: { tags?: boolean }) {
   const { career } = useContent()
   return (
     <>
@@ -125,7 +142,7 @@ export function CareerSide() {
           <li key={item}>{item}</li>
         ))}
       </ul>
-      <Facts facts={career.facts} />
+      <Facts facts={career.facts} tags={tags} />
     </>
   )
 }

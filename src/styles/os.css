@@ -311,6 +311,190 @@
   background: var(--nuit);
 }
 
+/* ---- CV (docs/design/os/spec.md §5.5) -------------------------------------------------------------- */
+/* A file: the log as a timeline of cut cards; from 720px of app width, the sheet stands beside it
+   and stays in sight while the log scrolls. A container cannot answer its own query: .cv is a
+   flex row that wraps, and the query sets its children's bases (as the rack does). */
+.cv {
+  display: flex;
+  flex: 1 0 auto;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+  align-self: stretch;
+  container-type: inline-size;
+}
+/* Its whole own line (no max-width, or the log would share it); the text wraps at 62ch. */
+.cv__intro {
+  flex: 0 0 100%;
+  padding-right: max(0px, 100% - 62ch);
+  padding-left: 12px;
+  border-left: 2px solid var(--signal);
+  font: 600 var(--type-lead) / 1.35 var(--font-text);
+  color: var(--os);
+}
+.cv__log,
+.cv__side {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+/* The timeline: a line down the left, a diamond (the cut's 45°) on it per entry. */
+.cv__log {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0 0 0 28px;
+  list-style: none;
+}
+.cv__log::before {
+  content: '';
+  position: absolute;
+  inset: 8px auto 8px 6px;
+  width: 1px;
+  background: var(--petrole-trait);
+}
+.cv__entry {
+  position: relative;
+}
+.cv__entry::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: -26px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--acier);
+  background: var(--nuit);
+  transform: rotate(45deg);
+}
+/* Still open: the diamond is filled. */
+.cv__entry[data-open]::before {
+  border-color: var(--signal);
+  background: var(--signal);
+}
+/* The card: two clipped layers, the 1px border follows the cut (as .card and the cartridges). */
+.cv__card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 16px 20px 20px;
+}
+.cv__card::before,
+.cv__card::after {
+  content: '';
+  position: absolute;
+  clip-path: var(--cut);
+}
+.cv__card::after {
+  inset: 0;
+  z-index: -2;
+  background: var(--petrole-trait);
+  transition: background-color var(--dur-hover) var(--ease-out);
+}
+.cv__card::before {
+  inset: 1px;
+  z-index: -1;
+  background: var(--petrole-clair);
+}
+.cv__entry:hover .cv__card::after {
+  background: var(--cyan);
+}
+.cv__card > :not(.cv__meta, .log__dates) {
+  grid-column: 1 / -1;
+}
+.cv__card h3 {
+  margin-top: 8px;
+  font-size: clamp(22px, 3cqi, 28px);
+}
+.cv__meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--cyan);
+}
+/* The track: an outlined tab; the open entries', the filled, cut --signal tab of the active window. */
+.cv__track {
+  padding: 2px 8px;
+  border: 1px solid var(--petrole-trait);
+  color: var(--platine);
+}
+.cv__entry[data-open] .cv__track {
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--nuit);
+  clip-path: var(--cut-sm);
+}
+.cv__card .log__dates {
+  justify-self: end;
+  text-align: end;
+  color: var(--acier);
+}
+.cv__entry[data-open] .log__dates {
+  color: var(--signal);
+}
+.cv__card .log__outcome {
+  margin-top: 8px;
+  font-size: var(--type-body);
+}
+.cv__card .log__details {
+  font-size: var(--type-small);
+}
+/* The sheet: a --nuit screen, as the Projets reader. */
+.cv__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--petrole-trait);
+  background: var(--nuit);
+}
+.cv__side h3 {
+  font-size: 22px;
+  color: var(--signal);
+}
+.cv__side .way li {
+  position: relative;
+  padding-left: 20px;
+  font-size: var(--type-small);
+}
+.cv__side .way li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--cyan);
+  transform: rotate(45deg);
+}
+.cv__side .facts {
+  padding-top: 16px;
+  border-top: 1px solid var(--petrole-trait);
+}
+.cv__side .facts dt {
+  font: 400 var(--type-hud) / 1.4 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--acier);
+}
+.cv__side .facts dd {
+  font-size: var(--type-small);
+}
+@container (width >= 720px) {
+  .cv__log {
+    flex-basis: 0;
+  }
+  .cv__side {
+    position: sticky;
+    top: 0;
+    flex: 0 0 300px;
+  }
+}
+
 /* ---- Skills (docs/design/os/spec.md §5.3) ---------------------------------------------------------- */
 /* The list of skills is the content. With the brain mounted ([data-brain], set by skills.tsx) and
    640px of room, the groups stand on both sides of it and a line ties each one to its area. */

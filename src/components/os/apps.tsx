@@ -16,19 +16,32 @@ import { useContent } from '@/lib/i18n'
 // one shows content the home page already has, through the home page's own components
 // (docs/design/os/spec.md §5).
 
+/**
+ * The CV app (docs/design/os/spec.md §5.5): a file. The log as a timeline of cut cards, each with
+ * its rank and its track; beside it, once the app is wide enough, a sheet that stays in sight.
+ */
 function Cv() {
   const { career } = useContent()
   return (
-    <>
-      <ol className="log">
-        {career.entries.map((entry) => (
-          <li key={entry.id} className="log__entry">
-            <LogEntry entry={entry} />
+    <div className="cv">
+      <p className="cv__intro">{career.intro}</p>
+      <ol className="cv__log" role="list">
+        {career.entries.map((entry, index) => (
+          <li key={entry.id} className="cv__entry" data-open={entry.end.datetime ? undefined : ''}>
+            <div className="cv__card">
+              <p className="cv__meta hud">
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <span className="cv__track">{career.tracks.lanes[entry.track]}</span>
+              </p>
+              <LogEntry entry={entry} />
+            </div>
           </li>
         ))}
       </ol>
-      <CareerSide />
-    </>
+      <div className="cv__side">
+        <CareerSide tags />
+      </div>
+    </div>
   )
 }
 
