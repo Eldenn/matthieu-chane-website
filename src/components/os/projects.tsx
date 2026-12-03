@@ -1,5 +1,6 @@
 import * as React from 'react'
 
+import { Demo } from '@/components/site/demo'
 import { Captures, ProjectText } from '@/components/site/project'
 import { useContent } from '@/lib/i18n'
 
@@ -13,7 +14,8 @@ const KEY_STEPS: Record<string, number> = {
 /**
  * The Projets app (docs/design/os/spec.md §5.4). The list of projects is the whole content, and
  * all there is before the script runs. Hydrated, it is a rack: one cartridge per project (the
- * tabs pattern), and the reader shows the sheet of the one that is loaded.
+ * tabs pattern), and the reader shows the sheet of the one that is loaded: its text and, beside
+ * it when there is room, its pictures.
  */
 export function Projects() {
   const { projects, os } = useContent()
@@ -95,7 +97,7 @@ export function Projects() {
         {projects.items.map((project, index) => (
           <div
             key={project.name}
-            className="rack__sheet project__text"
+            className="rack__sheet"
             {...(ready && {
               role: 'tabpanel',
               id: `${id}-sheet-${index}`,
@@ -103,8 +105,21 @@ export function Projects() {
               hidden: index !== selected,
             })}
           >
-            <ProjectText project={project} tags />
-            {project.captures && <Captures captures={project.captures} />}
+            <div className="project__text">
+              <ProjectText project={project} tags />
+            </div>
+            {/* What the home page shows beside the text: the demo of the first project, the
+                captures of one that has some. */}
+            {(index === 0 || project.captures) && (
+              <div className="rack__visual">
+                {index === 0 && (
+                  <div className="card project__panel">
+                    <Demo />
+                  </div>
+                )}
+                {project.captures && <Captures captures={project.captures} />}
+              </div>
+            )}
           </div>
         ))}
       </div>

@@ -539,9 +539,25 @@
 .rack__ok {
   color: var(--signal);
 }
-/* .project__text sets a display, which would show a hidden sheet. */
+/* A sheet: the text, then what illustrates it (the demo, the captures); side by side from 1000px
+   of app width, below. */
+.rack__sheet {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+}
+/* The display above would show a hidden sheet. */
 .rack__sheet[hidden] {
   display: none;
+}
+.rack__visual {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+/* The home page's scroll-driven corner cut (S4) is not played here: the card is in place. */
+.rack :is(.card, .card::before, .card::after) {
+  animation: none;
 }
 @container (width >= 640px) {
   /* The rack stays in sight while the sheet scrolls. */
@@ -560,6 +576,11 @@
   }
   .rack__cartridge[aria-selected='true'] {
     transform: translateX(8px);
+  }
+}
+@container (width >= 1000px) {
+  .rack__sheet {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   }
 }
 /* O6: the loading of a cartridge the visitor chose, once. The bar fills while the sheet is held

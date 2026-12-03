@@ -980,6 +980,8 @@
 }
 .demo__sketch {
   display: block;
+  /* Its shapes are outlines: no element of the sketch keeps the initial black fill. */
+  fill: none;
   width: 100%;
   height: auto;
   margin-block: 16px;

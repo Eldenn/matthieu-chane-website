@@ -25,6 +25,7 @@ test.describe('without JavaScript', () => {
       ['AdonisJS v7', 'React 19', 'TypeScript strict', 'pnpm', 'Turborepo'],
     )
     await expect(app(page).locator('.capture')).toHaveCount(3)
+    await expect(app(page).locator('.demo__status')).toBeVisible()
     await expect(app(page).locator('a[href="https://github.com/Eldenn/coreloom-ui"]')).toBeVisible()
     await expect(app(page).getByRole('tablist')).toHaveCount(0)
   })
@@ -64,6 +65,31 @@ test('a cartridge is loaded by a click, and the reader shows its project alone',
   // Loading the loaded cartridge again plays nothing.
   await tabs.nth(1).click()
   expect(await rackAnimations(page)).toEqual([])
+})
+
+test('a sheet stands its text beside the demo or the captures, and the demo works there', async ({
+  page,
+}) => {
+  await openDesktop(page)
+  await openApp(page, 'projet')
+  const beside = async (visual: string) => {
+    const text = (await app(page).locator('.project__text:visible').boundingBox())!
+    const box = (await app(page).locator(`${visual}:visible`).first().boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(text.x + text.width)
+    expect(Math.abs(box.y - text.y)).toBeLessThanOrEqual(1)
+  }
+  const demo = app(page).getByRole('group', { name: "L'IA propose, l'humain valide." })
+  await beside('.project__panel')
+  await demo.getByRole('button', { name: 'Accepter' }).click()
+  await expect(demo).toHaveAttribute('data-state', 'accepted')
+  // The home page's demo is another one, with its own name and its own state.
+  await expect(page.locator('#projets .demo')).toHaveAttribute('data-state', 'pending')
+  const ids = await page.locator('.demo__title').evaluateAll((els) => els.map((el) => el.id))
+  expect(new Set(ids).size).toBe(2)
+
+  await app(page).getByRole('tab').nth(1).click()
+  await expect(demo).toBeHidden()
+  await beside('.captures')
 })
 
 test('the arrows load the next cartridge, wrapping; only the loaded one is a tab stop', async ({
@@ -109,8 +135,12 @@ test('at 400px the cartridges stand above the reader, with no overflow', async (
   for (const tab of await tabs.all()) {
     expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
+  // No room beside the text: the captures stand under it.
   await tabs.nth(1).click()
   await expect(sheet(page, 'Coreloom UI')).toBeVisible()
+  const text = (await app(page).locator('.project__text:visible').boundingBox())!
+  const captures = (await app(page).locator('.captures:visible').boundingBox())!
+  expect(captures.y).toBeGreaterThanOrEqual(text.y + text.height)
   const overflows = await app(page)
     .locator('.os-window__body')
     .evaluate((el) => el.scrollWidth > el.clientWidth)

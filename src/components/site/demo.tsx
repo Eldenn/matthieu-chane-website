@@ -61,6 +61,8 @@ export function Demo() {
   const [via, setVia] = React.useState<DemoDecision | null>(null)
   const [ready, setReady] = React.useState(false)
   const buttons = React.useRef(new Map<DemoDecision, HTMLButtonElement>())
+  // The demo is on the home page and in the Projets app: each one names itself.
+  const titleId = React.useId()
 
   React.useEffect(() => {
     setReady(true)
@@ -93,9 +95,9 @@ export function Demo() {
       data-state={state}
       data-demo-ready={ready ? '' : undefined}
       role="group"
-      aria-labelledby="demo-title"
+      aria-labelledby={titleId}
     >
-      <h4 id="demo-title" className="demo__title">
+      <h4 id={titleId} className="demo__title">
         {demo.title}
       </h4>
       <p className="demo__principle">{demo.principle}</p>

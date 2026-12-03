@@ -873,7 +873,7 @@ test.describe('first visit', () => {
     await recordBoot(page)
     await page.goto('/')
     await waitBootPlaying(page)
-    await expect(page.locator('.demo')).toHaveAttribute('data-demo-ready', /.*/)
+    await expect(page.locator('#projets .demo')).toHaveAttribute('data-demo-ready', /.*/)
     expect(await page.locator('html').getAttribute('data-boot')).toBe('playing')
     const info = await page.evaluate(() => {
       const c = (
