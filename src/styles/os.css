@@ -452,6 +452,14 @@
   border: 1px solid var(--petrole-trait);
   background: var(--nuit);
 }
+/* The portrait: the sheet's width beside the log, no wider under it; the cut corner. */
+.cv__portrait {
+  display: block;
+  width: 100%;
+  max-width: 252px;
+  height: auto;
+  clip-path: var(--cut);
+}
 .cv__side h3 {
   font-size: 22px;
   color: var(--signal);

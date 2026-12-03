@@ -160,6 +160,12 @@ export const fr = frenchSpacing<SiteContent>({
       label: 'Frise du parcours',
       lanes: { employee: 'Salarié', freelance: 'Freelance', mentor: 'Mentor' },
     },
+    portrait: {
+      alt: 'Portrait de Matthieu Chane, imprimé en sérigraphie sur fond jaune : cheveux longs, lunettes rondes, moustache en crocs.',
+      src: '/brand/portrait-signal.webp',
+      width: 640,
+      height: 640,
+    },
     way: {
       title: 'Ma façon de travailler',
       items: [

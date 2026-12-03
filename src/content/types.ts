@@ -193,6 +193,8 @@ export interface SiteContent {
     entries: CareerEntry[]
     /** The chart above the entries: its accessible name and its lane labels. */
     tracks: { label: string; lanes: Record<CareerTrack, string> }
+    /** Matthieu's portrait, served by the site itself (public/); shown on the CV app's sheet. */
+    portrait: { alt: string; src: string; width: number; height: number }
     way: { title: string; items: string[] }
     facts: { term: string; values: string[]; mono?: boolean }[]
   }
