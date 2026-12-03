@@ -226,6 +226,33 @@ Captures (`spec.md` §2.7.2), taken from the public Storybook on 2026-11-30:
 
 Each links to `https://eldenn.github.io/coreloom-ui/storybook/?path=/story/<story>`. Source: Matthieu (2026-11-30, the Storybook as the illustration of Coreloom UI); the choice of the three stories is a proposal.
 
+### 6.2 Duelheim
+
+Source: the game's site, `https://duelheim.io/`, read on 2026-12-03; the stack is read from the game's repository. The French texts are proposals until Matthieu rereads them.
+
+| ID       | Text                                                                                                                                                                                                                                                                                                        | Source     |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| D-NAME   | `Duelheim` (`h3`)                                                                                                                                                                                                                                                                                           | site       |
+| D-SLOGAN | `La demeure du duel tactique`                                                                                                                                                                                                                                                                               | site       |
+| D-WHAT   | `Duelheim est un jeu de duels tactiques au tour par tour, sur une grille isométrique. Les parties durent quelques minutes : chaque tour est limité dans le temps et, avant de lancer un sort, le jeu montre son résultat (dégâts, combo, points de vie restants).`                                          | site       |
+| D-PLAY   | `Huit classes aux styles opposés ont chacune leurs sorts et un coup spécial à charger en combat. Un sort pose un état sur la cible, un autre en tire profit : ce sont les combos. Treize arènes changent le plan de jeu : la hauteur allonge les sorts, obstacles et falaises font mal à qui y est poussé.` | site       |
+| D-WHERE  | `On y joue seul contre le bot ou en ligne contre d'autres joueurs, sur Android ou dans le navigateur.`                                                                                                                                                                                                      | site       |
+| D-STATUS | `Le jeu est en développement : l'équilibrage et le contenu évoluent à chaque version.`                                                                                                                                                                                                                      | site       |
+| D-STACK  | `TypeScript / Phaser / Colyseus / Capacitor / AdonisJS / PostgreSQL`                                                                                                                                                                                                                                        | repository |
+| D-META   | `Android 7.0 ou plus récent (APK), ou dans le navigateur.`                                                                                                                                                                                                                                                  | site       |
+| D-CTA    | Visible `Voir le site`; `aria-label="Voir le site de Duelheim"`; `href="https://duelheim.io/"` (the repository is private)                                                                                                                                                                                  | UI         |
+
+Captures (`spec.md` §2.7.2), the site's own screenshots, copied on 2026-12-03; the names are French, so they carry no `lang`:
+
+| ID          | Name              | `alt`                                                                                                                  | File                |
+| ----------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| D-CAP-LABEL | —                 | `aria-label="Captures de Duelheim en combat"` on the list                                                              | —                   |
+| D-CAP-1     | `Aperçu de combo` | `Combat en jeu : l'Élémentaliste vise un Gardien avec Boule de feu ; l'aperçu annonce 20 dégâts, combo, PV 130 → 110.` | `apercu-combo.webp` |
+| D-CAP-2     | `Ruée`            | `Ruée du Brutalisateur : il fonce au contact et fragilise sa cible.`                                                   | `ruee.webp`         |
+| D-CAP-3     | `Cataclysme`      | `Coup spécial de l'Élémentaliste : Cataclysme.`                                                                        | `cataclysme.webp`   |
+
+Each links to the game in the browser, `https://play.duelheim.io/`. The choice of the three screenshots is a proposal.
+
 No eyebrow (v1 J-EYEBROW `03 // PROJET PHARE // EN COURS` is removed; "en cours" is in J-STATUS). No user count, no star count, no download count, no "production-ready", no mention of the project it derives from (§1 l.49, l.51).
 
 ### Demo panel (`spec.md` §2.7.1)
