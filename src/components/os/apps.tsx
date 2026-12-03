@@ -18,10 +18,11 @@ import { useContent } from '@/lib/i18n'
 
 /**
  * The CV app (docs/design/os/spec.md §5.5): a file. The log as a timeline of cut cards, each with
- * its rank and its track; beside it, once the app is wide enough, a sheet that stays in sight.
+ * its rank and its track; beside it, once the app is wide enough, a sheet that stays in sight,
+ * the portrait at its top.
  */
 function Cv() {
-  const { career } = useContent()
+  const { career, portrait } = useContent()
   return (
     <div className="cv">
       <p className="cv__intro">{career.intro}</p>
@@ -39,6 +40,7 @@ function Cv() {
         ))}
       </ol>
       <div className="cv__side">
+        <img className="cv__portrait" {...portrait} loading="lazy" decoding="async" />
         <CareerSide tags />
       </div>
     </div>

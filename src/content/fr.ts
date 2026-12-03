@@ -78,6 +78,12 @@ export const fr = frenchSpacing<SiteContent>({
       ui: 'UI',
     },
   },
+  portrait: {
+    alt: 'Portrait de Matthieu Chane, imprimé en sérigraphie sur fond jaune : cheveux longs, lunettes rondes, moustache en crocs.',
+    src: '/brand/portrait-signal.webp',
+    width: 640,
+    height: 640,
+  },
   career: {
     title: 'Parcours',
     intro: "J'ai plus de 7 ans d'expérience en développement web et mobile.",

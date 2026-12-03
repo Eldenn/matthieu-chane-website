@@ -187,6 +187,8 @@ export interface SiteContent {
     terms: Record<'build' | 'net' | 'assets' | 'ui', string>
     steps: Record<BootStep, string>
   }
+  /** Matthieu's portrait, served by the site itself (public/): the hero and the CV app's sheet. */
+  portrait: { alt: string; src: string; width: number; height: number }
   career: {
     title: string
     intro: string

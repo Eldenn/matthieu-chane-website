@@ -54,9 +54,12 @@ function useStreakReadout() {
   return { mark, handlers: { onPointerMove: read, onPointerDown: read, onPointerLeave: clear } }
 }
 
-/** The Signal-mode hero: role line, the logotype as the h1, tagline, one CTA, the live HUD. */
+/**
+ * The Signal-mode hero: role line, the logotype as the h1, tagline, one CTA, the live HUD and,
+ * where there is room beside them, the portrait.
+ */
 export function Hero() {
-  const { hero, hud } = useContent()
+  const { hero, hud, portrait } = useContent()
   const read = useStreakReadout()
   const commit = read.mark && streakCommits?.[read.mark.index]
   return (
@@ -100,6 +103,8 @@ export function Hero() {
               />
             </p>
           </div>
+          {/* Lazy: not fetched where it is not shown (under 1200px of hero width). */}
+          <img className="hero__portrait" {...portrait} loading="lazy" decoding="async" />
         </div>
       </div>
       {dataStreaks && (
