@@ -121,7 +121,7 @@ What Matthieu decided: a cyberpunk-style OS with icons, each opening a window on
   - A task button brings a background or minimised window to the front; on the active window it minimises it.
 - **Launcher**: a menu on the monogram listing every app, the site included. It is how an app is opened when a maximised window covers the icons. Menu-button pattern: click, Enter, Space or ArrowUp opens it with focus on the first item; ArrowUp and ArrowDown move, wrapping; Escape closes and returns focus to the launcher; choosing an item, clicking outside or tabbing out closes it.
 - **Apps in this version** (`src/components/os/apps.tsx`), from existing content through the home page's own components, except Skills:
-  - CV: the career log, "Ma façon de travailler", the facts (not the tracks chart).
+  - CV: a file: the career log as a timeline, beside a sheet with "Ma façon de travailler" and the facts (§5.5; not the tracks chart).
   - Skills: every skill of the CV, tied to a 3D brain (§5.3).
   - Projets: a rack of cartridges, one per project, loaded into a reader (§5.4).
   - Contact: the status and the five links.
@@ -157,6 +157,16 @@ Matthieu's request (2026-12-01): make the Projets app stylish, cyberpunk and ori
 - **Not in this version**: an empty reader waiting for a first cartridge (a click before any content), a counter in the loading line, sound, a demo for the projects that have none.
 
 Approaches considered: (1) the rack of cartridges and its reader, in React and CSS with no dependency; (2) a console where `> load coreloom-uml` types itself and the project prints as a boot log: long prose in mono reads badly, the captures do not fit, and it takes the place of the terminal app planned for later; (3) a 3D object per project, as the Skills brain: no model exists, and three.js would load for two projects. **Chosen: 1**, by Matthieu.
+
+### 5.5 CV
+
+Matthieu's request (2026-12-02): a CV app styled cyberpunk, easier to read.
+
+- **Content**: `career`, unchanged; the app adds no fact and no label. The intro, then the log, then the sheet.
+- **The log** is a timeline: a 1px `--petrole-trait` line down the left, a 45° diamond on it per entry (outlined `--acier`, filled `--signal` while the position is open). Each entry is a `--petrole-clair` card with the cut corner and a 1px `--petrole-trait` border (on pseudo-elements, as the cartridges), `--cyan` under the pointer. Its top row: the rank on two digits (`aria-hidden`: the list already numbers), the track (`career.tracks.lanes`) as an outlined tab, filled and cut `--signal` while open, and the dates on the right, `--signal` while open. An open position is told by more than colour: the filled diamond and tab, and its end date `aujourd'hui`.
+- **The sheet**: a `--nuit` screen with a 1px `--petrole-trait` border, as the Projets reader: "Ma façon de travailler" in `--signal`, its items marked with small `--cyan` diamonds, then the facts, their terms in HUD style and the stack as mono tags (the Skills app's tags, split on its slashes).
+- **Layout**: from 720px of app width (container query) the sheet stands at 300px to the right of the log and stays in sight while the log scrolls; under it, it follows the log.
+- **Window**: CV opens large, as Projets does: the sheet needs the room.
 
 ## 6. Windows
 

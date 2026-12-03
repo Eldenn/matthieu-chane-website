@@ -14,9 +14,9 @@ const COMPACT = '(width < 700px)'
 
 /** The app that is open, maximised, when the page loads: the site itself. */
 const FIRST_APP = 'site'
-/** The apps whose window opens large: the site is a page, Skills draws around a 3D brain, and
- * Projets stands a rack beside its reader. */
-const LARGE_APPS = new Set([FIRST_APP, 'skills', 'projet'])
+/** The apps whose window opens large: the site is a page, Skills draws around a 3D brain,
+ * Projets stands a rack beside its reader, and CV its sheet beside the log. */
+const LARGE_APPS = new Set([FIRST_APP, 'skills', 'projet', 'cv'])
 /** The address that asks for the desk with no window open ("bureau"). */
 const DESK_ANCHOR = 'bureau'
 /** A window's id in the document and in the address: the home sections keep the bare names. */
