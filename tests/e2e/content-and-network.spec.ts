@@ -234,6 +234,44 @@ test('the Coreloom UI captures are served by the site and link to their stories'
   )
 })
 
+test('the Duelheim captures are served by the site and link to the game', async ({ page }) => {
+  await openHome(page)
+  const list = page.getByRole('list', { name: 'Captures de Duelheim en combat' })
+  await list.scrollIntoViewIfNeeded()
+  const captures = await list.locator('a').evaluateAll(async (links) =>
+    Promise.all(
+      links.map(async (a) => {
+        const img = a.querySelector('img')!
+        await img.decode()
+        return {
+          name: a.textContent,
+          href: a.getAttribute('href'),
+          target: a.getAttribute('target'),
+          src: img.getAttribute('src'),
+          alt: (img.getAttribute('alt') ?? '').length > 20,
+          sized:
+            img.naturalWidth === Number(img.getAttribute('width')) &&
+            img.naturalHeight === Number(img.getAttribute('height')),
+        }
+      }),
+    ),
+  )
+  expect(captures).toEqual(
+    [
+      ['Aperçu de combo', 'apercu-combo'],
+      ['Ruée', 'ruee'],
+      ['Cataclysme', 'cataclysme'],
+    ].map(([name, file]) => ({
+      name,
+      href: 'https://play.duelheim.io/',
+      target: null,
+      src: `/projects/duelheim/${file}.webp`,
+      alt: true,
+      sized: true,
+    })),
+  )
+})
+
 test('the build values of the HUD are true', async ({ page }) => {
   await openHome(page)
   const version = JSON.parse(readFileSync('package.json', 'utf8')).version as string

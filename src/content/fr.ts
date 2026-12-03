@@ -259,6 +259,55 @@ export const fr = frenchSpacing<SiteContent>({
           ],
         },
       },
+      // From duelheim.io (2026-12-03), the stack from the game's repository: proposals until Matthieu rereads them.
+      {
+        name: 'Duelheim', // D-NAME
+        slogan: { text: 'La demeure du duel tactique' }, // D-SLOGAN
+        paragraphs: [
+          'Duelheim est un jeu de duels tactiques au tour par tour, sur une grille isométrique. Les parties durent quelques minutes : chaque tour est limité dans le temps et, avant de lancer un sort, le jeu montre son résultat (dégâts, combo, points de vie restants).', // D-WHAT
+          'Huit classes aux styles opposés ont chacune leurs sorts et un coup spécial à charger en combat. Un sort pose un état sur la cible, un autre en tire profit : ce sont les combos. Treize arènes changent le plan de jeu : la hauteur allonge les sorts, obstacles et falaises font mal à qui y est poussé.', // D-PLAY
+          "On y joue seul contre le bot ou en ligne contre d'autres joueurs, sur Android ou dans le navigateur.", // D-WHERE
+        ],
+        status:
+          "Le jeu est en développement : l'équilibrage et le contenu évoluent à chaque version.", // D-STATUS
+        stack: 'TypeScript / Phaser / Colyseus / Capacitor / AdonisJS / PostgreSQL', // D-STACK
+        meta: 'Android 7.0 ou plus récent (APK), ou dans le navigateur.', // D-META
+        cta: {
+          label: 'Voir le site',
+          hiddenLabel: ' de Duelheim',
+          href: 'https://duelheim.io/',
+        },
+        // The game's own screenshots, copied from duelheim.io; each links to the game in the browser.
+        captures: {
+          label: 'Captures de Duelheim en combat', // D-CAP-LABEL
+          items: [
+            {
+              name: { text: 'Aperçu de combo' },
+              alt: "Combat en jeu : l'Élémentaliste vise un Gardien avec Boule de feu ; l'aperçu annonce 20 dégâts, combo, PV 130 → 110.",
+              src: '/projects/duelheim/apercu-combo.webp',
+              width: 1600,
+              height: 720,
+              href: 'https://play.duelheim.io/',
+            },
+            {
+              name: { text: 'Ruée' },
+              alt: 'Ruée du Brutalisateur : il fonce au contact et fragilise sa cible.',
+              src: '/projects/duelheim/ruee.webp',
+              width: 1600,
+              height: 720,
+              href: 'https://play.duelheim.io/',
+            },
+            {
+              name: { text: 'Cataclysme' },
+              alt: "Coup spécial de l'Élémentaliste : Cataclysme.",
+              src: '/projects/duelheim/cataclysme.webp',
+              width: 1600,
+              height: 720,
+              href: 'https://play.duelheim.io/',
+            },
+          ],
+        },
+      },
     ],
     demo: {
       title: "L'IA propose, l'humain valide.", // J-PRINCIPLE-H3
