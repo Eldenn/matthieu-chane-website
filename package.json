@@ -1,6 +1,6 @@
 {
   "name": "matthieu-chane-website",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "Personal website of Matthieu Chane: a one-page site built with TanStack Start and Coreloom UI.",
