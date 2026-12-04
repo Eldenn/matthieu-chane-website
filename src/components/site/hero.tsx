@@ -61,6 +61,14 @@ function useStreakReadout() {
 export function Hero() {
   const { hero, hud, portrait } = useContent()
   const read = useStreakReadout()
+  // The portrait's frame is drawn once the picture is there (site.css). It may have loaded
+  // before hydration, when no load event reaches React.
+  const portraitRef = React.useRef<HTMLImageElement>(null)
+  const [portraitLoaded, setPortraitLoaded] = React.useState(false)
+  React.useEffect(() => {
+    const img = portraitRef.current
+    if (img?.complete && img.naturalWidth > 0) setPortraitLoaded(true)
+  }, [])
   const commit = read.mark && streakCommits?.[read.mark.index]
   return (
     <section
@@ -104,7 +112,15 @@ export function Hero() {
             </p>
           </div>
           {/* Lazy: not fetched where it is not shown (under 1200px of hero width). */}
-          <img className="hero__portrait" {...portrait} loading="lazy" decoding="async" />
+          <img
+            ref={portraitRef}
+            className="hero__portrait"
+            {...portrait}
+            loading="lazy"
+            decoding="async"
+            data-loaded={portraitLoaded ? '' : undefined}
+            onLoad={() => setPortraitLoaded(true)}
+          />
         </div>
       </div>
       {dataStreaks && (
