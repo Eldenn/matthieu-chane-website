@@ -1085,6 +1085,7 @@
   margin-block-start: 24px;
   font: 600 clamp(19px, 2.6vw, 24px) / 1.3 var(--font-text);
   color: var(--os);
+  text-wrap: balance;
 }
 /* The single magenta rule of the page, the only glow (BRAND §7.6) */
 .rule {
@@ -1101,7 +1102,7 @@
 }
 .contact__links {
   display: grid;
-  gap: 16px 32px;
+  column-gap: 32px;
   padding: 0;
   list-style: none;
 }
@@ -1110,13 +1111,27 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* The networks are ledger rows; the e-mail, the page's one action, is a full row set larger. */
+.contact__links li + li {
+  border-top: 1px solid var(--petrole-trait);
+}
+.contact__links li:first-child {
+  grid-column: 1 / -1;
+}
+.contact__links li:first-child .out-link {
+  padding-block: 0 20px;
+}
+.contact__links li:first-child .out-link__address {
+  font: 600 clamp(16px, 4.4cqi, 32px) / 1.25 var(--font-text);
+  color: var(--os);
+}
 .out-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 12px;
   align-content: center;
   min-height: 48px;
-  padding-block: 8px;
+  padding-block: 16px;
   text-decoration: none;
 }
 .out-link__name {
@@ -1160,11 +1175,23 @@
   align-items: flex-start;
   gap: 24px;
 }
-.site-footer__id {
+.site-footer__id,
+.site-footer__meta {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
+}
+@media (width >= 700px) {
+  .site-footer__meta {
+    align-items: flex-end;
+    text-align: end;
+  }
+}
+.site-footer__build {
+  flex-basis: 100%;
+  padding-block-start: 16px;
+  border-top: 1px solid var(--petrole-trait);
 }
 .site-footer__logo {
   width: auto;

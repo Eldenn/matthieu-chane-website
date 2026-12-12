@@ -17,13 +17,12 @@ export function SiteFooter() {
             loading="lazy"
             className="site-footer__logo"
           />
-          <p className="site-footer__copy">{footer.copyright(buildInfo.year)}</p>
           <p className="site-footer__tagline" lang={footer.tagline.lang}>
             {footer.tagline.text}
           </p>
-          <p className="hud">
-            <HudSegments segments={buildSegments(hud)} separator={hud.separatorNight} />
-          </p>
+        </div>
+        <div className="site-footer__meta">
+          <p className="site-footer__copy">{footer.copyright(buildInfo.year)}</p>
           <p className="site-footer__source">
             {footer.source.label}
             <ExternalLink href={footer.source.href} className="text-link">
@@ -32,6 +31,9 @@ export function SiteFooter() {
           </p>
           {isProvided(footer.legal) && <p className="site-footer__source">{footer.legal}</p>}
         </div>
+        <p className="hud site-footer__build">
+          <HudSegments segments={buildSegments(hud)} separator={hud.separatorNight} />
+        </p>
       </div>
     </footer>
   )

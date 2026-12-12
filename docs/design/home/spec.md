@@ -280,9 +280,9 @@ Background `--petrole`, `position: relative; overflow: clip`. (v1 had `--nuit`; 
 
 - Streaks on petrol (§7.3 recipe, unchanged, no data) at the right edge, `width: min(24%, 280px)`, 14% under 700px. The content gets `padding-right: calc(<streak width> + 24px)` (16px under 700px) so no text ever sits on the streaks.
 - `h2` "Contact" (`--signal`), no eyebrow.
-- Status line, Chakra Petch 600, `clamp(19px, 2.6vw, 24px)`, `--os`, max 34ch: the official French status (`copy.md` C-STATUS). It is body text, not a HUD label, because it is the most important sentence of the page for a recruiter.
+- Status line, Chakra Petch 600, `clamp(19px, 2.6vw, 24px)`, `--os`, max 34ch, `text-wrap: balance`: the official French status (`copy.md` C-STATUS). It is body text, not a HUD label, because it is the most important sentence of the page for a recruiter.
 - The magenta rule (§7.6), right under the status line, `margin-block: 24px`. Decorative, `aria-hidden="true"`. Motion: `motion.md` S6 and C4.
-- The e-mail address and the four networks as a list of five links (`<ul>`), one per row on mobile, two columns ≥ 700px (`grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px`). Each link: network name (JetBrains Mono 13px uppercase `--os`, `letter-spacing: .14em`) on the first line, the address (`linkedin.com/in/matthieu-chane-wen-ching`, Chakra Petch 15px `--platine`, `overflow-wrap: anywhere`) on the second, and a 1.5px-stroke arrow icon (`aria-hidden`). Hover and focus: name turns `--signal`, the arrow moves 2px up-right. Whole block is the link, min height 48px.
+- The e-mail address and the four networks as a list of five links (`<ul>`), one per row on mobile, two columns ≥ 700px (`grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px`). The e-mail is the page's one action: it takes a full row (`grid-column: 1 / -1`) and its address is set in Chakra Petch 600, `clamp(16px, 4.4cqi, 32px)`, `--os`. The four networks follow as ledger rows, two by two, each row with `border-top: 1px solid var(--petrole-trait)` and `padding-block: 16px`. Each link: network name (JetBrains Mono 13px uppercase `--os`, `letter-spacing: .14em`) on the first line, the address (`linkedin.com/in/matthieu-chane-wen-ching`, Chakra Petch 15px `--platine`, `overflow-wrap: anywhere`) on the second, and a 1.5px-stroke arrow icon (`aria-hidden`). Hover and focus: name turns `--signal`, the arrow moves 2px up-right. Whole block is the link, min height 48px.
 - Links open in the same tab (no `target="_blank"`, so no "new window" announcement needed). `rel="me"` on all five (identity links); the first is a `mailto:` link.
 
 ### 2.9 Colophon (`#colophon`, Night)
@@ -344,10 +344,11 @@ Motion: S2 on the `h2` (as every Night `h2`), S8 on the intro and on each row. N
 
 Background `--petrole`, `border-top: 1px solid var(--petrole-trait)`, `padding-block: 24px`.
 
-- Left: `logotype-horizontal-petrole.svg` at 24px high (about 167px wide, above the 120px threshold), `alt="Matthieu Chane"` (it is not a heading). Then `© <build year> Matthieu Chane`, Chakra Petch 15px `--platine`.
-- Then the tagline as **text**: `Software with taste.` (`lang="en"`, with its full stop, §1 l.72: a full stop in a text), Chakra Petch 600, 15px, `--platine`. Not HUD.
-- Then the HUD build line (`--acier`, 12px): `VERSION x.y.z // COMMIT abc1234 // BUILD AAAA-MM-JJ` (on petrol the separator is `//`).
-- Source code link: see `copy.md` F-SRC (the repository is public).
+Two groups on one row (`justify-content: space-between`), stacked under 700px, then the build line on a row of its own.
+
+- Left: `logotype-horizontal-petrole.svg` at 24px high (about 167px wide, above the 120px threshold), `alt="Matthieu Chane"` (it is not a heading). Under it the tagline as **text**: `Software with taste.` (`lang="en"`, with its full stop, §1 l.72: a full stop in a text), Chakra Petch 600, 15px, `--platine`. Not HUD.
+- Right (end-aligned from 700px): `© <build year> Matthieu Chane`, Chakra Petch 15px `--platine`, then the source code link: see `copy.md` F-SRC (the repository is public).
+- Last row, full width, `border-top: 1px solid var(--petrole-trait)`, `padding-block-start: 16px`: the HUD build line (`--acier`, 12px): `VERSION x.y.z // COMMIT abc1234 // BUILD AAAA-MM-JJ` (on petrol the separator is `//`).
 
 ---
 
