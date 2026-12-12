@@ -50,10 +50,10 @@ function Cv() {
 function Contact() {
   const { contact } = useContent()
   return (
-    <>
+    <div className="contact-app">
       <p className="contact__status">{contact.status}</p>
       <ContactLinks />
-    </>
+    </div>
   )
 }
 
