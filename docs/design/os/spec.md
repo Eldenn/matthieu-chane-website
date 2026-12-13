@@ -124,7 +124,7 @@ What Matthieu decided: a cyberpunk-style OS with icons, each opening a window on
   - CV: a file: the career log as a timeline, beside a sheet with "Ma façon de travailler" and the facts (§5.5; not the tracks chart).
   - Skills: every skill of the CV, tied to a 3D brain (§5.3).
   - Projets: a rack of cartridges, one per project, loaded into a reader (§5.4).
-  - Contact: the status and the five links.
+  - Contact: the status and the five links, at most 45rem wide. The status has the CV intro's `--signal` left border and follows the app's width (`clamp(17px, 3.6cqi, 24px)`). The e-mail, the app's one action, is a cut card (the CV card's two layers, border `--cyan` on hover) whose address follows the app's width too, so it never breaks in a small window. The four networks are one-line rows (name, address, arrow; 44px high, `border-top: 1px solid var(--petrole-trait)` between them), in two columns from 640px of app width. The whole fits the default window without scrolling.
 
 ### 5.3 Skills
 

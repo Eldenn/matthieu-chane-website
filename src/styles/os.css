@@ -312,6 +312,81 @@
 }
 
 /* ---- CV (docs/design/os/spec.md §5.5) -------------------------------------------------------------- */
+/* Contact: the status as the CV's intro, the e-mail as a cut card (the app's one action), then
+   the networks as one-line rows; two columns from 640px of app width. The app is the container:
+   the e-mail's size follows the window, not the screen. */
+.contact-app {
+  display: grid;
+  gap: 16px;
+  align-self: stretch;
+  max-width: 45rem;
+  container-type: inline-size;
+}
+.contact-app .contact__status {
+  max-width: none;
+  margin: 0;
+  padding-right: max(0px, 100% - 62ch);
+  padding-left: 12px;
+  border-left: 2px solid var(--signal);
+  font-size: clamp(17px, 3.6cqi, 24px);
+}
+.contact-app .contact__links {
+  grid-template-columns: minmax(0, 1fr);
+}
+.contact-app .contact__links li:first-child {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: 8px;
+}
+.contact-app .contact__links li:first-child::before,
+.contact-app .contact__links li:first-child::after {
+  content: '';
+  position: absolute;
+  clip-path: var(--cut);
+}
+.contact-app .contact__links li:first-child::after {
+  inset: 0;
+  z-index: -2;
+  background: var(--petrole-trait);
+  transition: background-color var(--dur-hover) var(--ease-out);
+}
+.contact-app .contact__links li:first-child::before {
+  inset: 1px;
+  z-index: -1;
+  background: var(--petrole-clair);
+}
+.contact-app .contact__links li:first-child:hover::after {
+  background: var(--cyan);
+}
+.contact-app .contact__links li:first-child .out-link {
+  padding: 12px 20px 16px;
+}
+.contact-app .contact__links li:nth-child(2) {
+  border-top: 0;
+}
+/* A network: its name, then its address on the same line. */
+.contact-app li + li .out-link {
+  grid-template-columns: 10ch minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 10px;
+}
+.contact-app li + li .out-link__address {
+  grid-column: 2;
+}
+.contact-app li + li .out-link__arrow {
+  grid-column: 3;
+  grid-row: 1;
+}
+@container (width >= 640px) {
+  .contact-app .contact__links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .contact-app .contact__links li:nth-child(3) {
+    border-top: 0;
+  }
+}
+
 /* A file: the log as a timeline of cut cards; from 720px of app width, the sheet stands beside it
    and stays in sight while the log scrolls. A container cannot answer its own query: .cv is a
    flex row that wraps, and the query sets its children's bases (as the rack does). */
