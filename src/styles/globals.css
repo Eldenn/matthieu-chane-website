@@ -2,6 +2,9 @@
 /* Tailwind does not scan the Coreloom components the page does not render (button, separator):
    their utilities would only be dead weight in the stylesheet. */
 @source not '../components/ui';
+/* Nor the agent conventions: the code samples in them would become utilities too. */
+@source not '../../.claude';
+@source not '../../AGENTS.md';
 /* Not coreloom/fonts.css: the site serves the three brand fonts itself (fonts.css). */
 @import './coreloom/tokens.css';
 @import './coreloom/theme.css';
