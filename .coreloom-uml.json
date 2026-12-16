@@ -1,0 +1,63 @@
+{
+  "apiUrl": "http://localhost:3333",
+  "configId": 18016,
+  "generationId": 10561,
+  "revision": 422,
+  "files": [
+    {
+      "path": ".claude/agents/design-ui-designer.md",
+      "blockHash": "sha256:1667f177f93a6983ac6456695d2d6b9ad9f09cdb00457d2b05c3a79f8af1f1d2",
+      "kind": "role"
+    },
+    {
+      "path": ".claude/agents/design-ux-architect.md",
+      "blockHash": "sha256:9ef7636d28dd44a24ebafbc4cce8b5134abc6bf33b31834acdb2276a2864cf3c",
+      "kind": "role"
+    },
+    {
+      "path": ".claude/agents/design-ux-researcher.md",
+      "blockHash": "sha256:b50c7c271f6239f195c4dd869c6fc475dc93724adc86dcf6a93b956fa458fb9a",
+      "kind": "role"
+    },
+    {
+      "path": ".claude/agents/frontend-developer.md",
+      "blockHash": "sha256:2929f15e34515b42b07d6b2541962a26944b3a2aa6cace5a853c168e33b911e7",
+      "kind": "role"
+    },
+    {
+      "path": ".claude/settings.json",
+      "blockHash": "sha256:3c647f4bb0aa37060288d923bfa5bbc4c33b12c69473078ea58bdd1984536bc8",
+      "content": "{\n  \"permissions\": {\n    \"deny\": [\n      \"Read(./.env)\",\n      \"Read(./.env.*)\",\n      \"Read(./secrets/**)\",\n      \"Bash(git push *--force*)\",\n      \"Bash(git push -f *)\",\n      \"Bash(git push * -f)\",\n      \"Bash(git push * -f *)\",\n      \"Bash(rm -rf *)\",\n      \"Bash(rm -fr *)\",\n      \"Bash(npm *)\",\n      \"Bash(yarn *)\",\n      \"Bash(bun *)\"\n    ]\n  }\n}"
+    },
+    {
+      "path": ".devcontainer/devcontainer.json",
+      "blockHash": "sha256:53a421e6dbca3f24c2ffe5ef73122b3c9159b4c215a9290035e835c467266afa",
+      "content": "{\n  \"image\": \"mcr.microsoft.com/devcontainers/javascript-node:5.2.5-24-bookworm@sha256:1bc82e3350b0da52ca1a1b1b2e7527300bc6fdfd778287e0eed564203d66a68c\",\n  \"remoteUser\": \"node\",\n  \"runArgs\": [\n    \"--cap-add=NET_ADMIN\",\n    \"--cap-add=NET_RAW\"\n  ],\n  \"workspaceMount\": \"source=${localWorkspaceFolder},target=/workspace,type=bind\",\n  \"workspaceFolder\": \"/workspace\",\n  \"mounts\": [\n    \"source=${localWorkspaceFolder}/.devcontainer,target=/workspace/.devcontainer,type=bind,readonly\"\n  ],\n  \"containerEnv\": {\n    \"DISABLE_AUTOUPDATER\": \"1\",\n    \"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC\": \"1\"\n  },\n  \"postCreateCommand\": \"sudo apt-get update && sudo apt-get install -y --no-install-recommends iptables ipset && sudo install -o root -g root -m 0644 .devcontainer/init-firewall.sh /usr/local/sbin/init-firewall.sh && npm install -g @anthropic-ai/claude-code@2.1.322\",\n  \"postStartCommand\": \"sudo /usr/bin/bash /usr/local/sbin/init-firewall.sh\",\n  \"waitFor\": \"postStartCommand\",\n  \"customizations\": {\n    \"vscode\": {\n      \"settings\": {\n        \"dev.containers.copyGitConfig\": false,\n        \"dev.containers.gitCredentialHelperConfigLocation\": \"none\",\n        \"dev.containers.dockerCredentialHelper\": false\n      }\n    }\n  }\n}"
+    },
+    {
+      "path": ".devcontainer/init-firewall.sh",
+      "blockHash": "sha256:94047f09b1e3dbe4bcdab1672b70ae95c3dc54bc7d90b4a3abba11f19a1ee704"
+    },
+    {
+      "path": ".githooks/commit-msg",
+      "blockHash": "sha256:af1215aa0dbdfd62accf97eede1d4e6b352de6e82e353be85a6bd44e2a091c0d"
+    },
+    {
+      "path": ".github/workflows/agent-conventions.yml",
+      "blockHash": "sha256:9b0f04507baaf8bd16bd4244ca5d2d44d5af3eed4ca6a2540d6c2e51953fe097"
+    },
+    {
+      "path": ".mcp.json",
+      "blockHash": "sha256:678c26e2849b4204b33098ac88adceb3b424a20c83186b75c01141a5320e173f",
+      "content": "{\n  \"mcpServers\": {\n    \"context7\": {\n      \"type\": \"stdio\",\n      \"command\": \"coreloom-uml\",\n      \"args\": [\n        \"mcp\",\n        \"run\",\n        \"context7\"\n      ]\n    },\n    \"coreloom-uml\": {\n      \"type\": \"stdio\",\n      \"command\": \"coreloom-uml\",\n      \"args\": [\n        \"mcp\",\n        \"run\",\n        \"coreloom-uml\"\n      ]\n    }\n  }\n}"
+    },
+    {
+      "path": "AGENTS.md",
+      "blockHash": "sha256:120198bcf8d812eb6a32703c0d53da6e4e7b961b8cccf81ab657f9c8d29ffe0c"
+    },
+    {
+      "path": "CLAUDE.md",
+      "blockHash": "sha256:19495d9d3a01c639947b592f412a30086746529fed15c07a9514f8e5a5ef56d7"
+    }
+  ]
+}
